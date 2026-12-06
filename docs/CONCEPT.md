@@ -4,6 +4,55 @@ Agreed 6 Dec 2026. This is the spec. Change it only with Keval's agreement, and 
 `DECISIONS.md`. (A copy with a diagram lives in Claude Docs: https://claude.ai/artifact/MDksMoYR7xqbvPVHwibuh6 —
 this file is the source of truth.)
 
+## Revision 2 (6 Dec 2026, after the first playtest): read this first
+
+Keval's first playtest: steering, camera and smoothness passed, but he could never get busted (free gun, police died in
+two shots), level-ups every 10-15 s felt cheap, his own mines and oil couldn't hurt him, and coin bags everywhere had no
+risk. He chose option B. **Where this section and older sections disagree, this section wins.**
+
+**New hook:** heists and GTA-style heat. You rob guarded loot, the heat rises, the police get more numerous, smarter
+and tougher; build your getaway car in the garage between runs, and earn run-only boosts by pulling off heists.
+
+### The run
+
+- **Heat and stars 0-5.** A run starts at 0 stars: police are out on patrol but not chasing you. Crimes add heat:
+  robbing loot (a lot), wrecking a police car, ramming one. Heat sets the stars. Lie low (no police chasing you
+  nearby) and heat cools down slowly; stars can drop back.
+- **Stars scale the police:** more cars at once, more health, faster, smarter (interceptors aim ahead to box you in),
+  spike strips from 2 stars, roadblocks from 3, heavier pressure at 4-5 (helicopters and tanks come in Phase 2).
+- **Loot is guarded.** No scattered coin bags. A few loot sites (cash vans) sit in the world, each guarded by police
+  cars. Drive into one to rob it: cash, a big heat jump, the guards give chase. A gold arrow points to the nearest.
+- **Wrecked police drop a little cash.**
+- **Run-only boosts from heists:** each robbed loot site drops a crate; picking it up pauses the game and offers 1 of 3
+  boosts for this run only (repair, nitro, shield charges, overdrive, armour plating, grip). That's about 3-5 picks a
+  run, all earned. No XP bar, no level-ups mid-run.
+- **Your own weapons are real:** your mines blow you up too and your oil spins you out too, like the police.
+- **Bust:** health 0. You keep the cash you made; it's banked for the garage.
+
+### Between runs: the garage
+
+- **No weapons at the start.** Your car is your only weapon (ram police into things).
+- **Player level** rises with XP from heists and wrecks, across runs. Weapons **unlock at a player level** and are
+  then **bought with cash**, then **upgraded** (levels 1-5) with cash.
+- **2 weapon slots** to start: you choose which owned weapons go on the car for the next run.
+- **Car upgrades** bought with cash: max health, armour, engine (speed), grip (turning).
+
+| Weapon | Unlocks at level | Notes |
+| --- | --- | --- |
+| Oil slick | 2 | Spins out police behind you (and you, if you drive into it) |
+| Roof gun | 3 | Slower and weaker than the first prototype; police can take several hits |
+| Mines | 4 | Hurt you too |
+| EMP pulse | 6 | Stuns police round you |
+
+Exact prices, unlock levels and police stats live in `src/sim/Tuning.ts` and are set with bot runs.
+
+### Changes to scope
+
+- Mid-run level-up cards: **removed** (replaced by heist crates).
+- Scattered coin bags: **removed** (replaced by guarded loot + wreck cash).
+- Garage moves from Phase 2 into the prototype (it is now part of the core loop).
+- Car selection (6 cars) stays in Phase 2.
+
 ## Pitch
 
 A solo getaway game for phones and web portals: your car drives itself, you steer left and right, and your weapons

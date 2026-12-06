@@ -5,6 +5,7 @@ Keval and add a new row (don't delete the old one).
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 6 Dec 2026 | Revision 2 (option B): heists of guarded loot + GTA-style heat (stars 0-5, rise with crimes, cool when lying low); weapons unlocked by player level and bought/upgraded with cash in a garage between runs (2 slots); run-only boosts only from heist crates; no mid-run level-ups; own mines and oil hurt you; no scattered coin bags; police scale with stars. Replaces the survivor-style level-up loop | First playtest: could never get busted, level-ups every 10-15 s felt cheap, no risk. Keval wanted upgrades between runs; B keeps some in-run variety (earned crates) so runs don't all feel the same |
 | 6 Dec 2026 | Every level-up heals 4 health; XP needed rises by 10 per level (first 10) | Without healing, bot runs ended at ~1.4 min; a bigger heal (10) snowballed to 8+ min. These values give ~3-3.5 min at stars 1-3 |
 | 6 Dec 2026 | Obstacle density 2-5 rocks + 3-7 trees per 60 m chunk; crash damage 9, rams 7 / 10 | Obstacles caused most damage at first; thinner world keeps rocks a tool, not a wall |
 | 6 Dec 2026 | Builds deploy to GitHub Pages from `main` (https://kevaldhol24.github.io/Getaway/), not Cloudflare previews | Keval enabled Pages; a public repo needs no secrets; one link to remember |
