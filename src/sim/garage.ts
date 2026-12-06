@@ -1,0 +1,111 @@
+import type { CarUpgradeId, Loadout, Run, WeaponId } from './state';
+import { GARAGE, XP } from './Tuning';
+
+/** What the player keeps between runs (saved in the browser by `core/Profile.ts`). */
+export interface Profile {
+  version: 2;
+  cash: number;
+  xp: number;
+  level: number;
+  /** Owned weapons and their level (1..5). */
+  weapons: Partial<Record<WeaponId, number>>;
+  /** Weapons on the car next run (at most `GARAGE.slots`). */
+  equipped: WeaponId[];
+  car: Record<CarUpgradeId, number>;
+  best: number;
+  runs: number;
+}
+
+export const WEAPON_ORDER: WeaponId[] = ['oil', 'gun', 'mines', 'emp'];
+export const CAR_ORDER: CarUpgradeId[] = ['health', 'armour', 'engine', 'grip'];
+export const MAX_LEVEL = 5;
+
+export const WEAPON_INFO: Record<WeaponId, { name: string; about: string; colour: string; icon: string }> = {
+  oil: { name: 'Oil slick', about: 'Drops oil behind you; police spin out. So do you, if you drive into it.', colour: '#3a3f55', icon: 'O' },
+  gun: { name: 'Roof gun', about: 'Shoots the nearest police car. Twin barrels at level 4.', colour: '#ffb020', icon: 'G' },
+  mines: { name: 'Mines', about: 'Drops mines that blow chasers into scrap. And you, if you go over one.', colour: '#e8463c', icon: 'M' },
+  emp: { name: 'EMP pulse', about: 'Stuns every police car near you for a moment.', colour: '#3fb8ff', icon: 'E' },
+};
+
+export const CAR_INFO: Record<CarUpgradeId, { name: string; about: string }> = {
+  health: { name: 'Max health', about: `+${GARAGE.car.health.per} health per level` },
+  armour: { name: 'Armour', about: `${Math.round(GARAGE.car.armour.per * 100)}% less damage per level` },
+  engine: { name: 'Engine', about: `+${Math.round(GARAGE.car.engine.per * 100)}% top speed per level` },
+  grip: { name: 'Tyres', about: `Turn ${Math.round(GARAGE.car.grip.per * 100)}% tighter per level` },
+};
+
+export function newProfile(): Profile {
+  return { version: 2, cash: 0, xp: 0, level: 1, weapons: {}, equipped: [], car: { health: 0, armour: 0, engine: 0, grip: 0 }, best: 0, runs: 0 };
+}
+
+/** XP needed to go from `level` to the next. */
+export const xpToNext = (level: number) => XP.first + XP.more * (level - 1);
+
+export function loadoutOf(p: Profile): Loadout {
+  const weapons: Loadout['weapons'] = {};
+  for (const id of p.equipped) if (p.weapons[id]) weapons[id] = p.weapons[id];
+  return { weapons, car: { ...p.car } };
+}
+
+/** Banks a finished run: cash, XP, level-ups, best score. Returns the weapons that unlocked. */
+export function bankRun(p: Profile, run: Run, score: number): { levels: number; unlocked: WeaponId[] } {
+  p.cash += run.cash;
+  p.xp += run.xp;
+  p.runs++;
+  p.best = Math.max(p.best, score);
+  const before = p.level;
+  while (p.xp >= xpToNext(p.level)) {
+    p.xp -= xpToNext(p.level);
+    p.level++;
+  }
+  const unlocked = WEAPON_ORDER.filter((id) => GARAGE.weapons[id].unlock > before && GARAGE.weapons[id].unlock <= p.level);
+  return { levels: p.level - before, unlocked };
+}
+
+export type WeaponState = 'locked' | 'buy' | 'owned';
+export function weaponState(p: Profile, id: WeaponId): WeaponState {
+  if (p.weapons[id]) return 'owned';
+  return p.level >= GARAGE.weapons[id].unlock ? 'buy' : 'locked';
+}
+
+/** Price of the next step for a weapon (buy, or the next level), or null if locked / maxed. */
+export function weaponPrice(p: Profile, id: WeaponId): number | null {
+  const g = GARAGE.weapons[id];
+  const lvl = p.weapons[id] ?? 0;
+  if (lvl === 0) return p.level >= g.unlock ? g.price : null;
+  return lvl < MAX_LEVEL ? g.upgrades[lvl - 1] : null;
+}
+
+/** Buys or upgrades a weapon. A newly bought weapon is equipped if a slot is free. */
+export function buyWeapon(p: Profile, id: WeaponId): boolean {
+  const price = weaponPrice(p, id);
+  if (price === null || p.cash < price) return false;
+  p.cash -= price;
+  p.weapons[id] = (p.weapons[id] ?? 0) + 1;
+  if (p.weapons[id] === 1 && p.equipped.length < GARAGE.slots) p.equipped.push(id);
+  return true;
+}
+
+export function carPrice(p: Profile, id: CarUpgradeId): number | null {
+  const lvl = p.car[id];
+  return lvl < MAX_LEVEL ? GARAGE.car[id].prices[lvl] : null;
+}
+
+export function buyCar(p: Profile, id: CarUpgradeId): boolean {
+  const price = carPrice(p, id);
+  if (price === null || p.cash < price) return false;
+  p.cash -= price;
+  p.car[id]++;
+  return true;
+}
+
+/** Puts an owned weapon on the car or takes it off. When the slots are full, the oldest one comes off. */
+export function toggleEquip(p: Profile, id: WeaponId): void {
+  if (!p.weapons[id]) return;
+  const at = p.equipped.indexOf(id);
+  if (at >= 0) p.equipped.splice(at, 1);
+  else {
+    if (p.equipped.length >= GARAGE.slots) p.equipped.shift();
+    p.equipped.push(id);
+  }
+}

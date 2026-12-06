@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import type { Run } from '../sim/state';
 import type { Settings } from '../core/Settings';
 import {
-  INTERCEPTOR_CAR, LIGHT, PATROL_CAR, PLAYER_CAR, bagGeometry, blobTexture, grassTexture, mineGeometry, rockGeometry,
-  spikeGeometry, treeGeometry,
+  INTERCEPTOR_CAR, LIGHT, PATROL_CAR, PLAYER_CAR, blobTexture, grassTexture, mineGeometry, rockGeometry,
+  spikeGeometry, treeGeometry, vanGeometry,
 } from './models';
 
 const dummy = new THREE.Object3D();
@@ -48,6 +48,7 @@ export class View {
   private groundTex: THREE.Texture;
   private playerMesh: THREE.Mesh;
   private playerShadow: THREE.Mesh;
+  private shield: THREE.Mesh;
   private pools: Record<string, Pool> = {};
   private particles: Particle[] = [];
   private rings: Ring[] = [];
@@ -89,7 +90,8 @@ export class View {
     this.playerMesh = new THREE.Mesh(PLAYER_CAR(), matte());
     this.playerShadow = new THREE.Mesh(shadowGeo, shadowMat);
     this.playerShadow.scale.set(5, 1, 3.2);
-    this.scene.add(this.playerMesh, this.playerShadow);
+    this.shield = new THREE.Mesh(new THREE.SphereGeometry(2.6, 20, 12), new THREE.MeshBasicMaterial({ color: 0xc46bff, transparent: true, opacity: 0.25, depthWrite: false }));
+    this.scene.add(this.playerMesh, this.playerShadow, this.shield);
 
     const add = (name: string, pool: Pool) => {
       this.pools[name] = pool;
@@ -104,7 +106,9 @@ export class View {
     add('carShadow', new Pool(shadowGeo, shadowMat, 80));
     add('red', new Pool(LIGHT(), new THREE.MeshBasicMaterial({ color: 0xff2a2a }), 80));
     add('blue', new Pool(LIGHT(), new THREE.MeshBasicMaterial({ color: 0x2a7bff }), 80));
-    add('bag', new Pool(bagGeometry(), matte(), 40));
+    add('van', new Pool(vanGeometry(), matte(), 6));
+    add('lootRing', new Pool(new THREE.RingGeometry(3.2, 3.8, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd84a, transparent: true, opacity: 0.8, depthWrite: false }), 6));
+    add('beacon', new Pool(new THREE.CylinderGeometry(0.6, 0.6, 1, 10, 1, true).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: 0xffe27a, transparent: true, opacity: 0.25, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }), 6));
     add('bullet', new Pool(new THREE.SphereGeometry(0.22, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffe27a }), 80));
     add('slick', new Pool(new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x15161c, transparent: true, opacity: 0.82, depthWrite: false }), 30));
     add('mine', new Pool(mineGeometry(), matte(), 20));
@@ -165,7 +169,12 @@ export class View {
         this.burst(e.x, e.z, 18, [0xff6a2a, 0xffc23a, 0x333333], 14);
         if (settings.shake) this.shake = Math.max(this.shake, 0.6);
       } else if (e.type === 'emp') this.rings.push({ x: e.x, z: e.z, r: e.r, t: 0, max: 0.45, color: 0x5fd0ff });
-      else if (e.type === 'pickup') this.burst(e.x, e.z, 8, [0xffd84a, 0xfff2a0], 5);
+      else if (e.type === 'rob') {
+        this.burst(e.x, e.z, 26, [0xffd84a, 0x3b7049, 0xfff2a0], 12);
+        this.flash(e.x, e.z, 4);
+        if (settings.shake) this.shake = Math.max(this.shake, 0.4);
+      } else if (e.type === 'blocked') this.rings.push({ x: e.x, z: e.z, r: 4, t: 0, max: 0.35, color: 0xc46bff });
+      else if (e.type === 'oil') this.burst(e.x, e.z, 10, [0x15161c, 0x3a3f55], 6);
       else if (e.type === 'spikes') this.burst(e.x, e.z, 10, [0x333333, 0xffcc00], 6);
     }
   }
@@ -245,6 +254,9 @@ export class View {
     this.playerMesh.rotation.x = run.steer * 0.06;
     this.playerShadow.position.set(car.x, 0.04, car.z);
     this.playerShadow.rotation.y = -car.heading;
+    this.shield.visible = car.shields > 0;
+    this.shield.position.set(car.x, 0.8, car.z);
+    this.shield.scale.setScalar(1 + Math.sin(this.time * 6) * 0.04);
 
     const flashOn = Math.floor(this.time * 6) % 2 === 0;
     for (const p of run.police) {
@@ -261,18 +273,25 @@ export class View {
       const lz = Math.sin(p.heading) * -0.6;
       const sx = -Math.sin(p.heading) * 0.3;
       const sz = Math.cos(p.heading) * 0.3;
+      // Light bars flash only on police that are after you (or in a roadblock).
       const stunned = p.stun > 0 && Math.floor(this.time * 12) % 2 === 0;
-      if (!stunned) {
+      if (!stunned && (p.role === 'chase' || p.role === 'block')) {
         (flashOn ? P.red : P.blue).put(p.x + lx + sx, 1.82, p.z + lz + sz, rot);
         (flashOn ? P.blue : P.red).put(p.x + lx - sx, 1.82, p.z + lz - sz, rot);
       }
     }
-    for (const b of run.bags) P.bag.put(b.x, Math.sin(this.time * 3 + b.id) * 0.2 + 0.1, b.z, this.time * 1.5 + b.id);
+    for (const l of run.loot) {
+      P.van.put(l.x, 0, l.z, -l.heading);
+      const pulse = 1 + Math.sin(this.time * 4 + l.id) * 0.08;
+      P.lootRing.put(l.x, 0.06, l.z, this.time, pulse);
+      P.beacon.put(l.x, 0, l.z, 0, 1, 14, 1);
+      P.carShadow.put(l.x, 0.04, l.z, -l.heading, 6, 1, 3.6);
+    }
     for (const b of run.bullets) P.bullet.put(b.x, 1.3, b.z);
     for (const s of run.slicks) P.slick.put(s.x, 0.05, s.z, 0, s.r * Math.min(1, s.life * 2), 1, s.r * Math.min(1, s.life * 2));
     for (const m of run.mines) P.mine.put(m.x, 0, m.z, this.time);
     for (const s of run.spikes) P.spike.put(s.x, 0.02, s.z, -s.angle, s.half * 2, 1, 1);
-    for (const k of ['patrol', 'interceptor', 'wreck', 'carShadow', 'red', 'blue', 'bag', 'bullet', 'slick', 'mine', 'spike']) P[k].end();
+    for (const k of ['patrol', 'interceptor', 'wreck', 'carShadow', 'red', 'blue', 'van', 'lootRing', 'beacon', 'bullet', 'slick', 'mine', 'spike']) P[k].end();
   }
 
   private drawEffects(dt: number): void {
@@ -299,6 +318,7 @@ export class View {
       m.visible = true;
       m.position.set(r.x, 0.3, r.z);
       m.scale.setScalar(r.r * (0.3 + 0.7 * k));
+      (m.material as THREE.MeshBasicMaterial).color.setHex(r.color);
       (m.material as THREE.MeshBasicMaterial).opacity = 1 - k;
     });
     this.flashMeshes.forEach((m) => (m.visible = false));

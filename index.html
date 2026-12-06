@@ -10,42 +10,52 @@
 <body>
 <div id="game"></div>
 <div id="touch-hint"><div class="half left"><span>Hold to turn left</span></div><div class="half right"><span>Hold to turn right</span></div></div>
-<div id="hud">
+<div id="hud" class="hidden">
   <div class="top">
     <div class="left">
       <div class="bar hp"><div class="fill"></div><span class="label">Health</span></div>
-      <div class="stats"><span class="coins">0</span> coins · <span class="takedowns">0</span> takedowns</div>
+      <div class="shields"></div>
+      <div class="stats"><span class="cash">$0</span> · <span class="takedowns">0</span> wrecked</div>
     </div>
     <div class="mid">
       <div class="stars"></div>
+      <div class="heat"></div>
       <div class="time">0:00</div>
     </div>
     <div class="right">
       <button class="icon" id="btn-pause" aria-label="Pause">II</button>
     </div>
   </div>
-  <div class="xp"><div class="fill"></div><span class="lvl">Lv 1</span></div>
+  <div class="toast"></div>
   <div class="combo"></div>
   <div class="arrows"></div>
   <div class="flash"></div>
   <pre class="perf"></pre>
 </div>
 
-<div class="screen" id="start">
-  <div class="panel">
-    <h1>Getaway</h1>
-    <p class="sub">Prototype</p>
-    <p>Your car drives itself and your weapons fire on their own.<br />Steer to dodge, lead the police into rocks and trees, grab coin bags, and pick an upgrade at every level-up.</p>
-    <p class="controls"><b>Phone:</b> hold the left or right half of the screen.<br /><b>Keyboard:</b> A / D or arrow keys. P to pause.</p>
-    <button class="primary" id="btn-start">Drive</button>
-    <p class="best"></p>
+<div class="screen" id="garage">
+  <div class="panel garage">
+    <div class="g-head">
+      <div>
+        <h1>Getaway</h1>
+        <div class="g-level"><span class="lvl">Level 1</span><div class="xpbar"><div class="fill"></div></div><span class="xptext"></span></div>
+      </div>
+      <div class="g-cash">$0</div>
+    </div>
+    <p class="g-tip">Rob the <b>cash vans</b> (follow the gold arrow). Every robbery and every wrecked police car raises your <b>wanted level</b>. Get away from the police for a few seconds and it cools down. Buy and upgrade weapons here between runs.</p>
+    <h3>Weapons <span class="slots"></span></h3>
+    <div class="g-list" id="g-weapons"></div>
+    <h3>Car</h3>
+    <div class="g-list" id="g-car"></div>
+    <button class="primary" id="btn-drive">Drive</button>
+    <div class="g-foot"><button class="link" id="btn-settings">Settings</button><span class="best"></span></div>
   </div>
 </div>
 
-<div class="screen hidden" id="levelup">
+<div class="screen hidden" id="crate">
   <div class="panel wide">
-    <h2>Level up</h2>
-    <p class="sub">Pick one</p>
+    <h2>Heist crate</h2>
+    <p class="sub">Pick one for this run</p>
     <div class="cards"></div>
   </div>
 </div>
@@ -54,14 +64,15 @@
   <div class="panel">
     <h1 class="bad">Busted</h1>
     <div class="result"></div>
-    <button class="primary" id="btn-again">Drive again</button>
-    <p class="hint">or press Space</p>
+    <div class="unlocks"></div>
+    <button class="primary" id="btn-garage">Garage</button>
+    <button class="secondary" id="btn-again">Drive again</button>
   </div>
 </div>
 
 <div class="screen hidden" id="pause">
   <div class="panel">
-    <h2>Paused</h2>
+    <h2 class="pause-title">Paused</h2>
     <div class="settings">
       <div class="row"><span>Camera tilt</span><div class="seg" data-key="tilt"><button data-v="90">Top</button><button data-v="60">60°</button><button data-v="45">45°</button></div></div>
       <div class="row"><span>Camera turns with car</span><div class="seg" data-key="rotate"><button data-v="false">Off</button><button data-v="true">On</button></div></div>
@@ -70,7 +81,7 @@
       <div class="row"><span>Performance stats</span><div class="seg" data-key="stats"><button data-v="false">Off</button><button data-v="true">On</button></div></div>
     </div>
     <button class="primary" id="btn-resume">Resume</button>
-    <button class="secondary" id="btn-quit">Restart run</button>
+    <button class="secondary" id="btn-quit">End run</button>
   </div>
 </div>
 <script type="module" src="./src/main.ts"></script>

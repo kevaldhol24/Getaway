@@ -4,39 +4,38 @@
 
 | Item | State |
 | --- | --- |
-| Stage | Prototype playable; waiting for Keval's playtest and the kill gate |
+| Stage | Prototype, revision 2 (heists + heat + garage); waiting for Keval's second playtest |
 | Live build | https://kevaldhol24.github.io/Getaway/ (add `?stats` for fps) |
 | Engine | Three.js + TypeScript + Vite |
-| Version | 0.1.0 (prototype) |
-| Kill gate | Not reached: needs 5+ runs on Keval's phone |
+| Version | 0.2.0 (prototype) |
+| Kill gate | Retry after revision 2 (first playtest: controls, camera, smoothness passed; difficulty and progression failed) |
 
-## What the prototype has
+## What the prototype has (revision 2)
 
-- Endless grassland (seeded chunks) with rocks and trees; box-style toy cars, no sound.
-- Auto-drive; steer by holding the left/right half of the screen, A/D or arrows.
-- Patrol cars and interceptors that chase and ram; wanted 1-3 stars over time; spike strips at 2 stars,
-  roadblocks at 3.
-- Health; busted at 0. Coin bags, XP bar, level-up with 3 cards (game pauses). Each level-up heals 4.
-- Weapons: roof gun (starter), oil slick, mines, EMP. Boosts: armour, magnet, turbo. Up to level 5 each.
-- Takedowns: police crashing into obstacles, each other, roadblocks, or destroyed by weapons; combo multiplier.
-- Busted screen with time, takedowns, best combo, score, best score.
-- Pause screen with the camera toggles (tilt top/60/45, turn-with-car, zoom), shake and stats.
-- Edge arrows for off-screen police (red) and the nearest 3 coin bags (yellow).
+- Garage screen (start and between runs): level + XP, cash, 4 weapons (locked by level, buy, upgrade to 5, equip
+  in 2 slots), 4 car upgrades (health, armour, engine, tyres). Saved in the browser (`getaway.profile`).
+- Run: endless grassland with rocks and trees; auto-drive, hold left/right half to steer.
+- 0 stars at the start; patrol cars cruise and ignore you. Cash vans with police guards; drive into one to rob it
+  (cash, XP, heat, guards chase, a crate). A gold arrow points at each van.
+- Heat → stars 0-5: more chasers, more health, faster, smarter; spike strips from 2 stars, roadblocks from 3.
+  Ramming police and wrecking them add heat. No chaser near for 4 s → heat cools; at 0 stars they give up.
+- Heist crate: pick 1 of 3 run-only boosts (repair, nitro, shield, overdrive, plating, grip).
+- Your own oil spins you out and your own mines hurt you.
+- Busted: results (time, robberies, wrecks, most wanted, cash banked, score), level-ups and unlocks, back to garage.
 
 ## Next steps
 
-1. Keval plays 5+ runs on his phone and reports back (kill-gate questions in `ROADMAP.md`).
-2. Tune from his feedback (steering feel, difficulty, which camera setting).
-3. Run the kill gate (`kill-gate` skill). Pass → Phase 2.
+1. Keval plays several runs (and buys things in the garage) and reports back.
+2. Tune from his feedback; then the kill gate (`kill-gate` skill).
 
 ## Known gaps / risks
 
-- Bot runs only test stars 1-3; runs end around 3-3.5 min. Stars 4-5 (helicopters, tanks) come in Phase 2.
-- Frame rate not yet measured on a real phone (60 fps / 13 draw calls in headless Chrome at phone size).
-- No sound, no art pass, no save beyond the best score.
+- Bot runs (they rob back-to-back and never lie low) last ~1.2 min with no gear, ~1.4 min with mid gear. A human who
+  paces heists should last longer; check against Keval's runs.
+- Progression is fast on purpose (all weapons unlocked in ~5 runs) so the prototype shows the garage quickly.
+- No sound, no art pass, no cloud save.
 
 ## Other KDIT games (context)
 
-- **Fart Rafting** (repo `kevaldhol24/TootRapids`): live on Google Play since late Nov 2026, ~100 installs in its
-  first 10 days. Keeps its own look; not touched by this project.
+- **Fart Rafting** (repo `kevaldhol24/TootRapids`): live on Google Play since late Nov 2026. Keeps its own look.
 - Dropped on 6 Dec 2026: Toot Run, Snow Rush, the Babylon jungle demo, Jungle Golf.

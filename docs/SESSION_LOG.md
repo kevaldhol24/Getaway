@@ -13,6 +13,19 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-06: Revision 2 (heists, heat, garage)
+
+- Done: Keval's first playtest: steering, camera (60°) and smoothness good; he could never get busted (free gun,
+  weak police), level-ups every 10-15 s felt cheap, own mines/oil harmless, coin bags risk-free. He picked option B.
+  Rewrote the run: heat and stars 0-5, guarded cash vans to rob, crates with run-only boosts, police scaling by
+  star, patrols that ignore you until you're wanted, cooling down when no chaser is near, self-damage from your
+  own oil and mines. Added the garage (level unlocks, buy/upgrade/equip weapons in 2 slots, car upgrades) saved in
+  the browser. Removed XP level-ups and coin bags. New screens: garage, heist crate, results with unlocks.
+- Decided: concept revision 2 (DECISIONS.md), plus tuning values and weapon targeting rules.
+- Unfinished / broken: not yet played by Keval; bot can't judge pacing (it never lies low); no sound or art.
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.2.0)
+- Pick up here: Keval's second playtest → tune → kill gate.
+
 ## 2026-12-06: Phase 0 + playable prototype
 
 - Done: scaffolded Vite + TypeScript + Three.js. Wrote the sim in plain TypeScript (`src/sim/`): auto-drive car with

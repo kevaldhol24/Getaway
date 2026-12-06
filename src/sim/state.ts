@@ -1,5 +1,5 @@
 import { mulberry32 } from '../util/rng';
-import { CAR, type PoliceKind } from './Tuning';
+import { CAR, GARAGE, type PoliceKind } from './Tuning';
 
 /**
  * A run's whole state as plain data. The sim (`step.ts`) changes it; views only read it. Plane coordinates: x to
@@ -8,8 +8,18 @@ import { CAR, type PoliceKind } from './Tuning';
  */
 
 export type WeaponId = 'gun' | 'oil' | 'mines' | 'emp';
-export type BoostId = 'armour' | 'magnet' | 'turbo';
-export type UpgradeId = WeaponId | BoostId;
+export type BoostId = 'repair' | 'nitro' | 'shield' | 'overdrive' | 'plating' | 'grip';
+export type CarUpgradeId = 'health' | 'armour' | 'engine' | 'grip';
+
+/** What the garage puts on the car for a run. */
+export interface Loadout {
+  /** Equipped weapons and their level (1..5). */
+  weapons: Partial<Record<WeaponId, number>>;
+  /** Car upgrade levels (0..5). */
+  car: Record<CarUpgradeId, number>;
+}
+
+export const EMPTY_LOADOUT: Loadout = { weapons: {}, car: { health: 0, armour: 0, engine: 0, grip: 0 } };
 
 export interface Car {
   x: number;
@@ -23,11 +33,20 @@ export interface Car {
   invuln: number;
   /** Seconds left of the spike slow-down. */
   slowed: number;
+  /** Seconds left spinning out (own oil), and the spin rate. */
+  spin: number;
+  spinRate: number;
+  /** Hits a shield will still block. */
+  shields: number;
 }
+
+/** What a police car is doing: patrolling (not after you), guarding loot, chasing you, or parked in a roadblock. */
+export type Role = 'patrol' | 'guard' | 'chase' | 'block';
 
 export interface Police {
   id: number;
   kind: PoliceKind;
+  role: Role;
   x: number;
   z: number;
   heading: number;
@@ -41,8 +60,9 @@ export interface Police {
   stun: number;
   /** > 0: a wreck, counting down until it's cleared. */
   wreck: number;
-  /** Parked in a roadblock (never moves). */
-  parked: boolean;
+  /** Loot site it guards (role 'guard'), and its patrol turn (role 'patrol'). */
+  site: number;
+  wander: number;
 }
 
 export interface Obstacle {
@@ -56,110 +76,122 @@ export interface Obstacle {
   rot: number;
 }
 
-export interface Bag { id: number; x: number; z: number }
+export interface LootSite { id: number; x: number; z: number; heading: number }
 export interface Bullet { x: number; z: number; vx: number; vz: number; life: number; damage: number }
-export interface Slick { x: number; z: number; r: number; life: number }
+export interface Slick { x: number; z: number; r: number; life: number; age: number }
 export interface Mine { x: number; z: number; arm: number }
 export interface Spike { x: number; z: number; angle: number; half: number; used: boolean }
 
+export type HitSource = 'obstacle' | 'ram' | 'roadblock' | 'spikes' | 'mine';
+
 export type SimEvent =
   | { type: 'hit'; x: number; z: number; amount: number; source: HitSource }
+  | { type: 'blocked'; x: number; z: number }
   | { type: 'crash'; x: number; z: number }
-  | { type: 'takedown'; x: number; z: number; combo: number }
-  | { type: 'pickup'; x: number; z: number }
+  | { type: 'takedown'; x: number; z: number; combo: number; cash: number }
+  | { type: 'rob'; x: number; z: number; cash: number }
   | { type: 'shot'; x: number; z: number }
   | { type: 'blast'; x: number; z: number; r: number }
   | { type: 'emp'; x: number; z: number; r: number }
   | { type: 'spikes'; x: number; z: number }
-  | { type: 'star'; stars: number }
-  | { type: 'levelup' }
+  | { type: 'oil'; x: number; z: number }
+  | { type: 'star'; stars: number; up: boolean }
+  | { type: 'crate' }
   | { type: 'busted' };
-
-export type HitSource = 'obstacle' | 'ram' | 'roadblock' | 'spikes';
-
-export interface Card { id: UpgradeId; level: number }
 
 export interface Run {
   seed: number;
   rng: () => number;
   time: number;
-  mode: 'playing' | 'levelup' | 'busted';
+  mode: 'playing' | 'crate' | 'busted';
+  loadout: Loadout;
   car: Car;
   /** Steering this step: -1 left (anticlockwise), 0 straight, 1 right. */
   steer: number;
   police: Police[];
   nextId: number;
   spawnTimer: number;
-  /** Run time plus the heat takedowns add: decides the stars. */
   heat: number;
   stars: number;
+  /** Seconds since a chaser was near (for cooling down). */
+  calm: number;
+  ramTimer: number;
   obstacles: Map<string, Obstacle[]>;
   /** Goes up whenever chunks are added or dropped (the view rebuilds its obstacles then). */
   chunkVersion: number;
-  bags: Bag[];
+  loot: LootSite[];
+  lootTimer: number;
   bullets: Bullet[];
   slicks: Slick[];
   mines: Mine[];
   spikes: Spike[];
   spikeTimer: number;
   roadblockTimer: number;
-  /** Owned upgrades and their level (1..5). */
-  owned: Partial<Record<UpgradeId, number>>;
   cooldowns: Partial<Record<WeaponId, number>>;
-  level: number;
+  /** Run-only boosts picked from heist crates (stack counts). */
+  boosts: Partial<Record<BoostId, number>>;
+  /** Crate picks on offer, and how many crates are still waiting. */
+  cards: BoostId[];
+  pendingCrates: number;
+  cash: number;
   xp: number;
-  xpNext: number;
-  cards: Card[];
-  /** Level-ups still waiting (several can come at once). */
-  pendingLevels: number;
-  coins: number;
   takedowns: number;
+  robberies: number;
   combo: number;
   comboTimer: number;
   bestCombo: number;
+  maxStars: number;
   events: SimEvent[];
 }
 
-export function newRun(seed: number): Run {
-  const car: Car = { x: 0, z: 0, heading: -Math.PI / 2, vx: 0, vz: -CAR.speed * 0.6, hp: CAR.maxHp, maxHp: CAR.maxHp, invuln: 0, slowed: 0 };
+export function newRun(seed: number, loadout: Loadout = EMPTY_LOADOUT): Run {
+  const maxHp = CAR.maxHp + loadout.car.health * GARAGE.car.health.per;
+  const car: Car = {
+    x: 0, z: 0, heading: -Math.PI / 2, vx: 0, vz: -CAR.speed * 0.6, hp: maxHp, maxHp, invuln: 0, slowed: 0, spin: 0,
+    spinRate: 0, shields: 0,
+  };
   return {
     seed,
     rng: mulberry32(seed ^ 0x9e3779b9),
     time: 0,
     mode: 'playing',
+    loadout,
     car,
     steer: 0,
     police: [],
     nextId: 1,
     spawnTimer: 2,
     heat: 0,
-    stars: 1,
+    stars: 0,
+    calm: 0,
+    ramTimer: 0,
     obstacles: new Map(),
     chunkVersion: 0,
-    bags: [],
+    loot: [],
+    lootTimer: 0,
     bullets: [],
     slicks: [],
     mines: [],
     spikes: [],
     spikeTimer: 4,
     roadblockTimer: 6,
-    owned: { gun: 1 },
     cooldowns: {},
-    level: 1,
-    xp: 0,
-    xpNext: 10,
+    boosts: {},
     cards: [],
-    pendingLevels: 0,
-    coins: 0,
+    pendingCrates: 0,
+    cash: 0,
+    xp: 0,
     takedowns: 0,
+    robberies: 0,
     combo: 0,
     comboTimer: 0,
     bestCombo: 0,
+    maxStars: 0,
     events: [],
   };
 }
 
 /** Score shown on the results screen. */
-export function scoreOf(run: Run, perSecond: number, perTakedown: number, perCoin: number): number {
-  return Math.floor(run.time * perSecond + run.takedowns * perTakedown + run.coins * perCoin);
+export function scoreOf(run: Run, perSecond: number, perTakedown: number, perCash: number): number {
+  return Math.floor(run.time * perSecond + run.takedowns * perTakedown + run.cash * perCash);
 }

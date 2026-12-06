@@ -19,9 +19,11 @@ export const CAR = {
 };
 
 export const DAMAGE = {
-  obstacle: 9,
-  patrolRam: 7,
-  interceptorRam: 10,
+  obstacle: 10,
+  /** Ram damage at 1 star; each star adds `ramPerStar` of it. */
+  patrolRam: 6,
+  interceptorRam: 9,
+  ramPerStar: 0.15,
   roadblock: 16,
   spike: 12,
   /** Speed left after hitting an obstacle (share of the speed before). */
@@ -29,6 +31,10 @@ export const DAMAGE = {
   /** Seconds the car is slowed after running over spikes, and the speed share it keeps. */
   spikeSlow: 1.6,
   spikeSpeed: 0.55,
+  /** Your own mine going off under you. */
+  ownMine: 22,
+  /** Seconds spinning out on your own oil. */
+  ownOilSpin: 0.9,
 };
 
 export type PoliceKind = 'patrol' | 'interceptor';
@@ -37,8 +43,11 @@ export const POLICE: Record<PoliceKind, { speed: number; accel: number; turn: nu
   /** Chases where you are; a little slower than you, so you can pull away on a straight. */
   patrol: { speed: 15.5, accel: 12, turn: 2.1, grip: 4, hp: 30, lead: 0.25, avoid: 0.55, radius: 1.1 },
   /** Faster; aims where you're going, to cut in front. */
-  interceptor: { speed: 19.5, accel: 15, turn: 2.4, grip: 4.5, hp: 40, lead: 0.8, avoid: 0.7, radius: 1.1 },
+  interceptor: { speed: 19, accel: 15, turn: 2.4, grip: 4.5, hp: 40, lead: 0.8, avoid: 0.7, radius: 1.1 },
 };
+
+/** Police on patrol (not chasing): their speed share, how far away they notice you once you're wanted, and how many. */
+export const PATROL = { speedShare: 0.45, spotRange: 34, count: 3 };
 
 export const CRASH = {
   /** A police car hitting an obstacle faster than this is wrecked (a takedown). */
@@ -50,27 +59,44 @@ export const CRASH = {
   wreckLife: 1.2,
 };
 
-/** Wanted levels: when each star arrives (s of run time), police on the map at most, seconds between spawns. */
+/**
+ * Heat and stars (GTA-style). Crimes add heat; heat sets the stars (`stars[i]` = heat needed for i+1 stars).
+ * With no chaser within `calmRange` for `calmAfter` s, heat cools by `coolRate` a second.
+ */
+export const HEAT = {
+  stars: [10, 35, 75, 130, 200],
+  rob: 15,
+  robPerStar: 3,
+  takedown: 2,
+  ram: 1.5,
+  ramCooldown: 1,
+  calmAfter: 4,
+  calmRange: 45,
+  coolRate: 3,
+};
+
+/** Police pressure for 0..5 stars. `smart` = how much better they dodge obstacles and lead their aim. */
 export const WANTED = [
-  { at: 0, maxPolice: 4, spawnEvery: 3.5, interceptors: 0 },
-  { at: 60, maxPolice: 7, spawnEvery: 2.4, interceptors: 0.35 },
-  { at: 120, maxPolice: 10, spawnEvery: 1.8, interceptors: 0.5 },
+  { maxPolice: 0, spawnEvery: 99, interceptors: 0, hp: 1, speed: 1, smart: 0 },
+  { maxPolice: 3, spawnEvery: 4.0, interceptors: 0, hp: 1, speed: 1, smart: 0 },
+  { maxPolice: 5, spawnEvery: 3.0, interceptors: 0.25, hp: 1.3, speed: 1.04, smart: 0.2 },
+  { maxPolice: 7, spawnEvery: 2.4, interceptors: 0.4, hp: 1.7, speed: 1.08, smart: 0.4 },
+  { maxPolice: 9, spawnEvery: 2.0, interceptors: 0.55, hp: 2.2, speed: 1.12, smart: 0.6 },
+  { maxPolice: 12, spawnEvery: 1.6, interceptors: 0.7, hp: 3, speed: 1.16, smart: 0.8 },
 ];
-/** Each takedown brings the next star this many seconds sooner. */
-export const TAKEDOWN_HEAT = 1.2;
 
 export const HAZARDS = {
   /** From 2 stars: a spike strip across your path every this many seconds, this far ahead. */
+  spikeFrom: 2,
   spikeEvery: 9,
   spikeAhead: 42,
   spikeLength: 9,
   /** From 3 stars: a roadblock (parked police cars with a gap) every this many seconds. */
+  roadblockFrom: 3,
   roadblockEvery: 16,
   roadblockAhead: 48,
   roadblockCars: 6,
   roadblockGap: 7,
-  /** Hazards are cleared once this far behind the car. */
-  clearBehind: 60,
 };
 
 export const SPAWN = {
@@ -90,45 +116,66 @@ export const WORLD = {
   clearStart: 14,
 };
 
-export const PICKUPS = {
-  /** Coin bags kept around the car, spawned this far away. */
-  bags: 7,
-  near: 22,
-  far: 46,
-  bagCoins: 5,
-  bagXp: 3,
-  pickupRadius: 2.4,
-  /** Wrecks drop a bag this often. */
-  wreckDrop: 0.5,
+/** Guarded loot (cash vans). */
+export const LOOT = {
+  /** Loot sites kept in the world around the car, placed this far away. */
+  sites: 2,
+  near: 70,
+  far: 110,
+  /** Driving within this distance robs it. */
+  grab: 3.5,
+  cash: 40,
+  cashPerStar: 15,
+  /** Guards round a site: base + one per this many stars. */
+  guards: 2,
+  guardsPerStars: 2,
+  guardRing: 7,
+  /** Seconds before a new site appears after one is robbed. */
+  respawn: 12,
+  /** Wrecked police drop this much cash, plus this share more per star. */
+  wreckCash: 3,
+  wreckCashPerStar: 0.25,
 };
 
-export const XP = {
-  /** XP for the first level-up, and how much more each next one needs. */
-  first: 10,
-  more: 10,
-  takedownXp: 2,
-  takedownCoins: 3,
-  /** Takedowns within this many seconds of each other build the combo. */
-  comboWindow: 3,
-  comboStep: 0.5,
-  comboMax: 5,
-  /** Health given back on every level-up. */
-  levelHeal: 4,
-};
+/** Player XP (kept across runs): per robbery, per wreck, per 10 s survived; XP for level 2, and how much more each next. */
+export const XP = { rob: 10, takedown: 2, per10s: 1, first: 40, more: 30 };
 
-export const SCORE = { perSecond: 10, perTakedown: 50, perCoin: 2 };
+/** Takedowns within this many seconds of each other build a combo (more cash each). */
+export const COMBO = { window: 3, step: 0.5, max: 5 };
 
+export const SCORE = { perSecond: 2, perTakedown: 20, perCash: 1 };
+
+/** Weapon stats; `perLevel` changes apply for each level above 1. */
 export const WEAPONS = {
-  gun: { cooldown: 0.6, perLevel: -0.07, range: 28, bulletSpeed: 48, damage: 10, damagePerLevel: 5, twinAt: 3 },
-  oil: { cooldown: 3.0, perLevel: -0.35, radius: 2.3, radiusPerLevel: 0.45, life: 7, damage: 5 },
-  mines: { cooldown: 2.6, perLevel: -0.25, maxOut: 3, arm: 0.5, trigger: 1.8, blast: 3.8, blastPerLevel: 0.5, damage: 45, damagePerLevel: 15 },
-  emp: { cooldown: 6.5, perLevel: -0.7, radius: 7, radiusPerLevel: 1.1, stun: 1.6, stunPerLevel: 0.3, damage: 8 },
+  gun: { cooldown: 0.95, perLevel: -0.09, range: 22, bulletSpeed: 46, damage: 8, damagePerLevel: 4, twinAt: 4 },
+  oil: { cooldown: 3.2, perLevel: -0.35, radius: 2.3, radiusPerLevel: 0.4, life: 7, damage: 5, selfSafe: 0.8 },
+  mines: { cooldown: 2.8, perLevel: -0.25, maxOut: 2, arm: 1.0, trigger: 1.8, blast: 3.8, blastPerLevel: 0.45, damage: 40, damagePerLevel: 14 },
+  emp: { cooldown: 7, perLevel: -0.7, radius: 7, radiusPerLevel: 1, stun: 1.6, stunPerLevel: 0.3, damage: 6 },
 };
 
-export const BOOSTS = {
-  armour: 0.1,
-  magnet: 0.3,
-  turbo: 0.06,
+/** Run-only boosts from heist crates (stacking): what each pick adds. */
+export const CRATE = {
+  repair: 0.35,
+  nitro: 0.1,
+  shield: 2,
+  overdrive: 0.2,
+  plating: 0.15,
+  grip: 0.15,
 };
 
-export const UPGRADE_MAX_LEVEL = 5;
+/** The garage: unlock levels and prices (cash). Weapon `upgrades[i]` is the price of level i + 2. */
+export const GARAGE = {
+  slots: 2,
+  weapons: {
+    oil: { unlock: 2, price: 150, upgrades: [120, 220, 360, 520] },
+    gun: { unlock: 3, price: 300, upgrades: [200, 340, 500, 720] },
+    mines: { unlock: 4, price: 420, upgrades: [260, 420, 600, 850] },
+    emp: { unlock: 6, price: 650, upgrades: [380, 560, 800, 1100] },
+  },
+  car: {
+    health: { per: 15, prices: [80, 150, 240, 360, 520] },
+    armour: { per: 0.07, prices: [100, 180, 280, 420, 600] },
+    engine: { per: 0.04, prices: [90, 170, 270, 400, 580] },
+    grip: { per: 0.08, prices: [70, 130, 210, 320, 460] },
+  },
+};

@@ -13,7 +13,8 @@ const puppeteer = require('puppeteer-core');
   await p.goto(url + '?stats', { waitUntil: 'load' });
   await new Promise((r) => setTimeout(r, 1500));
   await p.screenshot({ path: `${out}/0-start.png` });
-  await p.click('#btn-start');
+  if (process.env.PROFILE) await p.evaluate((v) => { localStorage.setItem('getaway.profile', v); }, process.env.PROFILE), await p.reload({ waitUntil: 'load' }), await new Promise((r) => setTimeout(r, 1200)), await p.screenshot({ path: `${out}/0-garage-profile.png` });
+  await p.click('#btn-drive');
   const shots = (process.env.SHOTS || '4,10,20').split(',').map(Number);
   let t = 0;
   for (const s of shots) {
@@ -23,7 +24,14 @@ const puppeteer = require('puppeteer-core');
       if (key) await p.keyboard.down(key);
       await new Promise((r) => setTimeout(r, 500));
       if (key) await p.keyboard.up(key);
-      if (await p.$eval('#levelup', (e) => !e.classList.contains('hidden'))) {
+      if (await p.$eval('#busted', (e) => !e.classList.contains('hidden'))) {
+        await p.screenshot({ path: `${out}/busted-${t}.png` });
+        await p.click('#btn-garage');
+        await new Promise((r) => setTimeout(r, 500));
+        await p.screenshot({ path: `${out}/garage-after-${t}.png` });
+        await p.click('#btn-drive');
+      }
+      if (await p.$eval('#crate', (e) => !e.classList.contains('hidden'))) {
         await p.screenshot({ path: `${out}/cards-${t}.png` });
         await p.keyboard.press('Digit1');
       }

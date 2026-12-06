@@ -1,41 +1,55 @@
-import type { Card, Run } from '../sim/state';
-import { WANTED } from '../sim/Tuning';
-import { UPGRADES } from '../sim/upgrades';
+import type { BoostId, Run, WeaponId, CarUpgradeId } from '../sim/state';
+import { GARAGE, HEAT } from '../sim/Tuning';
+import { BOOSTS } from '../sim/crates';
+import {
+  CAR_INFO, CAR_ORDER, MAX_LEVEL, WEAPON_INFO, WEAPON_ORDER, carPrice, weaponPrice, weaponState, xpToNext, type Profile,
+} from '../sim/garage';
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T;
+const time = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t) % 60).padStart(2, '0')}`;
+const pips = (n: number) => `<span class="pips">${Array.from({ length: MAX_LEVEL }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
 
-/** The HUD and the screens (start, level-up cards, busted, pause): plain DOM over the canvas. */
+export type ScreenId = 'garage' | 'crate' | 'busted' | 'pause';
+
+/** The HUD and the screens (garage, heist crate, busted, pause): plain DOM over the canvas. */
 export class Hud {
   private hp = $('.bar.hp');
   private hpFill = $('.bar.hp .fill');
-  private xpFill = $('.xp .fill');
-  private lvl = $('.xp .lvl');
+  private shields = $('.shields');
   private stars = $('.stars');
-  private time = $('.time');
-  private coins = $('.coins');
+  private heat = $('.heat');
+  private clock = $('.time');
+  private cash = $('.cash');
   private takedowns = $('.takedowns');
   private combo = $('.combo');
+  private toastEl = $('.toast');
   private flash = $('.flash');
   private arrows = $('.arrows');
   private perf = $('.perf');
   private arrowEls: HTMLElement[] = [];
   private lastCombo = 0;
-  private starCount = 0;
+  private starCount = -1;
+  private shieldCount = -1;
+  private toastTimer = 0;
 
   update(run: Run): void {
     const car = run.car;
     const hp = car.hp / car.maxHp;
     this.hpFill.style.width = `${Math.max(0, hp) * 100}%`;
     this.hp.classList.toggle('low', hp < 0.3);
-    this.xpFill.style.width = `${(run.xp / run.xpNext) * 100}%`;
-    this.lvl.textContent = `Lv ${run.level}`;
+    if (this.shieldCount !== car.shields) {
+      this.shieldCount = car.shields;
+      this.shields.innerHTML = '<i></i>'.repeat(car.shields);
+    }
     if (this.starCount !== run.stars) {
       this.starCount = run.stars;
-      this.stars.innerHTML = WANTED.map((_, i) => `<span class="${i < run.stars ? '' : 'off'}">★</span>`).join('');
+      this.stars.innerHTML = HEAT.stars.map((_, i) => `<span class="${i < run.stars ? '' : 'off'}">★</span>`).join('');
     }
-    const s = Math.floor(run.time);
-    this.time.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-    this.coins.textContent = String(run.coins);
+    const cooling = run.stars > 0 && run.calm > HEAT.calmAfter;
+    this.heat.textContent = run.stars === 0 ? 'Not wanted' : cooling ? 'Cooling down' : 'Wanted';
+    this.heat.classList.toggle('cool', cooling || run.stars === 0);
+    this.clock.textContent = time(run.time);
+    this.cash.textContent = `$${run.cash}`;
     this.takedowns.textContent = String(run.takedowns);
     if (run.combo >= 2 && run.combo !== this.lastCombo) {
       this.combo.textContent = `x${run.combo} COMBO`;
@@ -47,13 +61,20 @@ export class Hud {
     this.lastCombo = run.combo;
   }
 
+  toast(text: string, kind: '' | 'bad' | 'cool' = ''): void {
+    this.toastEl.textContent = text;
+    this.toastEl.className = `toast on ${kind}`;
+    clearTimeout(this.toastTimer);
+    this.toastTimer = window.setTimeout(() => this.toastEl.classList.remove('on'), 1300);
+  }
+
   hit(): void {
     this.flash.classList.add('on');
     requestAnimationFrame(() => requestAnimationFrame(() => this.flash.classList.remove('on')));
   }
 
   /** Arrows at the screen edge pointing at things off screen. */
-  setArrows(list: { x: number; y: number; angle: number; bag: boolean }[]): void {
+  setArrows(list: { x: number; y: number; angle: number; kind: 'police' | 'loot' }[]): void {
     while (this.arrowEls.length < list.length) {
       const el = document.createElement('div');
       el.className = 'arrow';
@@ -64,7 +85,7 @@ export class Hud {
       const a = list[i];
       el.style.display = a ? '' : 'none';
       if (!a) return;
-      el.classList.toggle('bag', a.bag);
+      el.classList.toggle('loot', a.kind === 'loot');
       el.style.transform = `translate(${a.x}px, ${a.y}px) rotate(${a.angle + Math.PI / 2}rad)`;
     });
   }
@@ -74,35 +95,75 @@ export class Hud {
     if (text !== null) this.perf.textContent = text;
   }
 
-  show(id: 'start' | 'levelup' | 'busted' | 'pause' | null): void {
-    for (const s of ['start', 'levelup', 'busted', 'pause']) $(`#${s}`).classList.toggle('hidden', s !== id);
-    $('#hud').classList.toggle('hidden', id === 'start');
+  show(id: ScreenId | null): void {
+    for (const s of ['garage', 'crate', 'busted', 'pause']) $(`#${s}`).classList.toggle('hidden', s !== id);
+    $('#hud').classList.toggle('hidden', id === 'garage' || (id === 'pause' && $('#pause').dataset.from === 'garage'));
   }
 
-  cards(cards: Card[], pick: (i: number) => void): void {
-    const box = $('#levelup .cards');
+  crate(cards: BoostId[], pick: (i: number) => void): void {
+    const box = $('#crate .cards');
     box.innerHTML = cards
-      .map((c, i) => {
-        const u = UPGRADES[c.id];
-        const tag = c.level === 1 ? `<span class="tag">NEW ${u.kind.toUpperCase()}</span>` : `<span class="tag up">LEVEL ${c.level}</span>`;
-        return `<button class="card" data-i="${i}"><div class="badge" style="background:${u.colour}">${u.icon}</div><div class="text"><span class="name">${u.name}</span>${tag}<span class="about">${c.level === 1 ? u.about : u.perLevel}</span></div><span class="key">Press ${i + 1}</span></button>`;
+      .map((id, i) => {
+        const b = BOOSTS[id];
+        return `<button class="card" data-i="${i}"><div class="badge" style="background:${b.colour}">${b.icon}</div><div class="text"><span class="name">${b.name}</span><span class="about">${b.about}</span></div><span class="key">Press ${i + 1}</span></button>`;
       })
       .join('');
     box.querySelectorAll<HTMLButtonElement>('.card').forEach((b) => b.addEventListener('click', () => pick(Number(b.dataset.i))));
-    this.show('levelup');
+    this.show('crate');
   }
 
-  busted(run: Run, score: number, best: number, isNew: boolean): void {
-    const s = Math.floor(run.time);
+  busted(run: Run, score: number, best: number, levels: number, level: number, unlocked: WeaponId[]): void {
     $('#busted .result').innerHTML = `
-      <span>Survived</span><b>${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</b>
-      <span>Takedowns</span><b>${run.takedowns}</b>
-      <span>Best combo</span><b>x${run.bestCombo}</b>
-      <span>Wanted</span><b>${'★'.repeat(run.stars)}</b>
-      <span>Coins</span><b>${run.coins}</b>
-      <span>Level</span><b>${run.level}</b>
-      <span class="score">Score</span><b class="score">${score}</b>
-      ${isNew ? '<span class="new">New best!</span>' : `<span>Best</span><b>${best}</b>`}`;
+      <span>Survived</span><b>${time(run.time)}</b>
+      <span>Robberies</span><b>${run.robberies}</b>
+      <span>Police wrecked</span><b>${run.takedowns}</b>
+      <span>Most wanted</span><b>${run.maxStars ? '★'.repeat(run.maxStars) : 'none'}</b>
+      <span>Best combo</span><b>x${Math.max(1, run.bestCombo)}</b>
+      <span class="score">Cash banked</span><b class="score">$${run.cash}</b>
+      <span>Score</span><b>${score}${score >= best && score > 0 ? ' (best)' : ''}</b>`;
+    const lines: string[] = [];
+    if (levels > 0) lines.push(`Level up! You're level ${level}.`);
+    for (const id of unlocked) lines.push(`${WEAPON_INFO[id].name} unlocked: buy it in the garage.`);
+    $('#busted .unlocks').innerHTML = lines.join('<br />');
     this.show('busted');
+  }
+
+  /** Fills the garage screen from the profile; `act` is called with what was pressed. */
+  garage(p: Profile, act: (a: { kind: 'weapon' | 'equip' | 'car'; id: string }) => void): void {
+    $('#garage .lvl').textContent = `Level ${p.level}`;
+    $<HTMLElement>('#garage .xpbar .fill').style.width = `${(p.xp / xpToNext(p.level)) * 100}%`;
+    $('#garage .xptext').textContent = `${p.xp} / ${xpToNext(p.level)} XP`;
+    $('#garage .g-cash').textContent = `$${p.cash}`;
+    $('#garage .slots').textContent = `${p.equipped.length} of ${GARAGE.slots} on the car`;
+    $('#garage .best').textContent = p.best ? `Best score ${p.best}` : '';
+    $('#garage .g-tip').style.display = p.runs >= 3 ? 'none' : '';
+
+    $('#g-weapons').innerHTML = WEAPON_ORDER.map((id: WeaponId) => {
+      const info = WEAPON_INFO[id];
+      const state = weaponState(p, id);
+      const lvl = p.weapons[id] ?? 0;
+      const price = weaponPrice(p, id);
+      const on = p.equipped.includes(id);
+      let acts = '';
+      if (state === 'locked') acts = `<span class="ab">Level ${GARAGE.weapons[id].unlock}</span>`;
+      else if (state === 'buy') acts = `<button class="buy" data-kind="weapon" data-id="${id}" ${p.cash < price! ? 'disabled' : ''}>Buy $${price}</button>`;
+      else {
+        acts = `<button class="equip ${on ? 'on' : ''}" data-kind="equip" data-id="${id}">${on ? 'On car' : 'Equip'}</button>`;
+        acts += price === null ? '' : `<button class="buy" data-kind="weapon" data-id="${id}" ${p.cash < price ? 'disabled' : ''}>$${price}</button>`;
+      }
+      return `<div class="g-row ${state === 'locked' ? 'locked' : ''} ${on ? 'on' : ''}"><div class="badge" style="background:${info.colour}">${info.icon}</div><div class="txt"><div class="nm">${info.name}${lvl ? pips(lvl) : ''}</div><div class="ab">${info.about}</div></div><div class="acts">${acts}</div></div>`;
+    }).join('');
+
+    $('#g-car').innerHTML = CAR_ORDER.map((id: CarUpgradeId) => {
+      const info = CAR_INFO[id];
+      const price = carPrice(p, id);
+      const btn = price === null ? '<span class="ab">Max</span>' : `<button class="buy" data-kind="car" data-id="${id}" ${p.cash < price ? 'disabled' : ''}>$${price}</button>`;
+      return `<div class="g-row"><div class="txt"><div class="nm">${info.name}${pips(p.car[id])}</div><div class="ab">${info.about}</div></div><div class="acts">${btn}</div></div>`;
+    }).join('');
+
+    document.querySelectorAll<HTMLButtonElement>('#garage .g-list button').forEach((b) =>
+      b.addEventListener('click', () => act({ kind: b.dataset.kind as 'weapon' | 'equip' | 'car', id: b.dataset.id! })),
+    );
+    this.show('garage');
   }
 }

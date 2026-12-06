@@ -27,19 +27,3 @@ export function saveSettings(s: Settings): void {
     /* private mode: settings last for this visit only */
   }
 }
-
-export function loadBest(): number {
-  try {
-    return Number(localStorage.getItem('getaway.best') ?? 0);
-  } catch {
-    return 0;
-  }
-}
-
-export function saveBest(score: number): void {
-  try {
-    localStorage.setItem('getaway.best', String(score));
-  } catch {
-    /* ignore */
-  }
-}

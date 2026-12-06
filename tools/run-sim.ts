@@ -1,19 +1,28 @@
 /**
- * Bot runs in Node with the real sim: `npm run sim -- [runs] [skill]`. Prints run length, stars reached, takedowns
- * and level per run, plus medians. Use it whenever enemies, weapons or tuning change (CLAUDE.md → Testing).
- * skill 0..1: how well the bot steers (1 = looks further ahead and reacts every step).
+ * Bot runs in Node with the real sim: `npm run sim -- [runs] [skill]`, env `LOADOUT=none|oil|gun|mid|max` (garage
+ * set-ups to compare) and `MAX_MIN` (cap a run, default 12). Prints each run (length, stars, robberies, takedowns,
+ * cash, damage by source) and medians. The bot drives to the nearest loot, robs it, and dodges what it sees.
+ * skill 0..1: how far ahead the bot looks and how often it decides.
  */
-import { newRun, type Run } from '../src/sim/state';
+import { EMPTY_LOADOUT, newRun, type Loadout, type Run } from '../src/sim/state';
 import { step } from '../src/sim/step';
-import { chooseCard } from '../src/sim/upgrades';
+import { chooseCrate } from '../src/sim/crates';
 import { nearObstacles } from '../src/sim/world';
 import { CAR, STEP } from '../src/sim/Tuning';
 
 const runs = Number(process.argv[2] ?? 20);
 const skill = Number(process.argv[3] ?? 0.7);
 const MAX_TIME = Number(process.env.MAX_MIN ?? 12) * 60;
+const LOADOUTS: Record<string, Loadout> = {
+  none: EMPTY_LOADOUT,
+  oil: { weapons: { oil: 1 }, car: { health: 0, armour: 0, engine: 0, grip: 0 } },
+  gun: { weapons: { gun: 1 }, car: { health: 1, armour: 0, engine: 0, grip: 0 } },
+  mid: { weapons: { gun: 3, mines: 2 }, car: { health: 2, armour: 2, engine: 1, grip: 1 } },
+  max: { weapons: { gun: 5, emp: 5 }, car: { health: 5, armour: 5, engine: 5, grip: 5 } },
+};
+const loadout = LOADOUTS[process.env.LOADOUT ?? 'none'];
 
-/** Scores where the car would be if it held `steer` for a moment: obstacles and police bad, coin bags good. */
+/** Scores where the car would be if it held `steer` for a moment: obstacles, police and mines bad, loot good. */
 function rate(run: Run, steer: number): number {
   const car = run.car;
   let h = car.heading;
@@ -22,6 +31,8 @@ function rate(run: Run, steer: number): number {
   const speed = Math.max(8, Math.hypot(car.vx, car.vz));
   let score = 0;
   const horizon = 0.6 + skill * 0.9;
+  const loot = [...run.loot].sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0];
+  const d0 = loot ? Math.hypot(loot.x - x, loot.z - z) : 0;
   for (let t = 0; t < horizon; t += 0.15) {
     h += steer * CAR.turn * 0.15;
     x += Math.cos(h) * speed * 0.15;
@@ -32,25 +43,24 @@ function rate(run: Run, steer: number): number {
       if (d < 2.5) score -= (2.5 - d) * 10 * w;
     });
     for (const p of run.police) {
+      if (p.wreck > 0) continue;
       const d = Math.hypot(p.x - x, p.z - z);
-      if (d < 4) score -= (4 - d) * (p.parked ? 8 : 3) * w;
+      if (d < 4) score -= (4 - d) * (p.role === 'block' ? 8 : 3) * w;
     }
+    for (const m of run.mines) if (m.arm <= 0 && Math.hypot(m.x - x, m.z - z) < 3) score -= 8 * w;
     for (const s of run.spikes) if (!s.used && Math.hypot(s.x - x, s.z - z) < s.half + 1) score -= 6 * w;
-    for (const b of run.bags) {
-      const d = Math.hypot(b.x - x, b.z - z);
-      if (d < 12) score += (12 - d) * 0.25 * w;
-    }
   }
+  if (loot) score += (d0 - Math.hypot(loot.x - x, loot.z - z)) * 0.8;
   return score;
 }
 
 function play(seed: number) {
-  const run = newRun(seed);
+  const run = newRun(seed, loadout);
   let think = 0;
   const dmg: Record<string, number> = {};
   while (run.mode !== 'busted' && run.time < MAX_TIME) {
-    if (run.mode === 'levelup') {
-      chooseCard(run, Math.floor(run.rng() * run.cards.length));
+    if (run.mode === 'crate') {
+      chooseCrate(run, Math.floor(run.rng() * run.cards.length));
       continue;
     }
     if ((think -= STEP) <= 0) {
@@ -67,11 +77,11 @@ function play(seed: number) {
     for (const e of run.events) if (e.type === 'hit') dmg[e.source] = Math.round((dmg[e.source] ?? 0) + e.amount);
     run.events.length = 0;
   }
-  return { time: run.time, stars: run.stars, takedowns: run.takedowns, level: run.level, coins: run.coins, owned: run.owned, combo: run.bestCombo, dmg };
+  return { time: run.time, stars: run.maxStars, robs: run.robberies, takedowns: run.takedowns, cash: run.cash, xp: run.xp, dmg };
 }
 
 const results = Array.from({ length: runs }, (_, i) => play(1000 + i));
 const med = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 for (const r of results)
-  console.log(`${(r.time / 60).toFixed(1).padStart(5)} min  ${r.stars}*  takedowns ${String(r.takedowns).padStart(3)}  level ${String(r.level).padStart(2)}  best combo ${String(r.combo).padStart(2)}  dmg ${JSON.stringify(r.dmg)}`);
-console.log(`\nmedian run ${(med(results.map((r) => r.time)) / 60).toFixed(2)} min, takedowns ${med(results.map((r) => r.takedowns))}, level ${med(results.map((r) => r.level))}, 3 stars reached in ${results.filter((r) => r.stars >= 3).length}/${runs}`);
+  console.log(`${(r.time / 60).toFixed(1).padStart(5)} min  max ${r.stars}*  robs ${String(r.robs).padStart(2)}  takedowns ${String(r.takedowns).padStart(3)}  cash ${String(r.cash).padStart(4)}  xp ${String(r.xp).padStart(3)}  dmg ${JSON.stringify(r.dmg)}`);
+console.log(`\n[${process.env.LOADOUT ?? 'none'}] median run ${(med(results.map((r) => r.time)) / 60).toFixed(2)} min, robs ${med(results.map((r) => r.robs))}, takedowns ${med(results.map((r) => r.takedowns))}, cash ${med(results.map((r) => r.cash))}, xp ${med(results.map((r) => r.xp))}, max stars ${med(results.map((r) => r.stars))}`);

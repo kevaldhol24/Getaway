@@ -78,6 +78,20 @@ export function treeGeometry(): THREE.BufferGeometry {
   ]);
 }
 
+/** An armoured cash van: boxy, dark green, a gold stripe and a gold roof sign. Faces +x. */
+export function vanGeometry(): THREE.BufferGeometry {
+  const parts = [
+    box(4.4, 1.6, 2.2, -0.2, 1.3, 0, 0x2f5a3c),
+    box(1.2, 1.1, 2.1, 2.3, 1.05, 0, 0x3b7049),
+    box(0.5, 0.5, 2.0, 2.55, 1.35, 0, 0x26313f),
+    box(4.45, 0.25, 2.25, -0.2, 1.2, 0, 0xffc93a),
+    box(1.4, 0.5, 0.2, -0.4, 2.35, 0, 0xffd84a),
+  ];
+  for (const sx of [1.6, -1.6])
+    for (const sz of [1, -1]) parts.push(painted(new THREE.CylinderGeometry(0.5, 0.5, 0.45, 10).rotateX(Math.PI / 2).translate(sx, 0.5, sz * 1.05), 0x1d1f24));
+  return merge(parts);
+}
+
 export function bagGeometry(): THREE.BufferGeometry {
   return merge([
     painted(new THREE.IcosahedronGeometry(0.62, 1).scale(1, 0.9, 1).translate(0, 0.6, 0), 0xf3c22b),

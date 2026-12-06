@@ -1,10 +1,12 @@
 import './ui/style.css';
 import { Input } from './core/Input';
-import { loadBest, loadSettings, saveBest, saveSettings, type Settings } from './core/Settings';
-import { newRun, scoreOf, type Run } from './sim/state';
+import { loadProfile, saveProfile } from './core/Profile';
+import { loadSettings, saveSettings, type Settings } from './core/Settings';
+import { chooseCrate } from './sim/crates';
+import { bankRun, buyCar, buyWeapon, loadoutOf, toggleEquip } from './sim/garage';
+import { newRun, scoreOf, type CarUpgradeId, type Run, type WeaponId } from './sim/state';
 import { step } from './sim/step';
 import { SCORE, STEP } from './sim/Tuning';
-import { chooseCard } from './sim/upgrades';
 import { Hud } from './ui/Hud';
 import { View } from './world/View';
 
@@ -13,22 +15,34 @@ const view = new View(gameEl);
 const hud = new Hud();
 const input = new Input(gameEl);
 const settings: Settings = loadSettings();
+const profile = loadProfile();
 const touchHint = document.getElementById('touch-hint')!;
+const pauseEl = document.getElementById('pause')!;
 
 let run: Run = newRun(1);
-let phase: 'start' | 'playing' | 'paused' | 'levelup' | 'busted' = 'start';
+let phase: 'garage' | 'playing' | 'paused' | 'crate' | 'busted' = 'garage';
 let acc = 0;
 let last = performance.now();
 let firstRun = true;
 
-function resize(): void {
-  view.resize(innerWidth, innerHeight);
+addEventListener('resize', () => view.resize(innerWidth, innerHeight));
+view.resize(innerWidth, innerHeight);
+
+// ---------- garage ----------
+
+function showGarage(): void {
+  phase = 'garage';
+  hud.garage(profile, (a) => {
+    if (a.kind === 'weapon') buyWeapon(profile, a.id as WeaponId);
+    else if (a.kind === 'equip') toggleEquip(profile, a.id as WeaponId);
+    else buyCar(profile, a.id as CarUpgradeId);
+    saveProfile(profile);
+    showGarage();
+  });
 }
-addEventListener('resize', resize);
-resize();
 
 function start(): void {
-  run = newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0);
+  run = newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0, loadoutOf(profile));
   view.reset();
   input.clearTouches();
   phase = 'playing';
@@ -41,10 +55,18 @@ function start(): void {
   }
 }
 
+function endRun(): void {
+  phase = 'busted';
+  const score = scoreOf(run, SCORE.perSecond, SCORE.perTakedown, SCORE.perCash);
+  const { levels, unlocked } = bankRun(profile, run, score);
+  saveProfile(profile);
+  hud.busted(run, score, profile.best, levels, profile.level, unlocked);
+}
+
 function pick(i: number): void {
-  if (phase !== 'levelup') return;
-  chooseCard(run, i);
-  if (run.mode === 'levelup') hud.cards(run.cards, pick);
+  if (phase !== 'crate') return;
+  chooseCrate(run, i);
+  if (run.mode === 'crate') hud.crate(run.cards, pick);
   else {
     phase = 'playing';
     hud.show(null);
@@ -52,11 +74,21 @@ function pick(i: number): void {
   }
 }
 
+// ---------- pause and settings ----------
+
+function openSettings(from: 'run' | 'garage'): void {
+  pauseEl.dataset.from = from;
+  pauseEl.querySelector('.pause-title')!.textContent = from === 'run' ? 'Paused' : 'Settings';
+  document.getElementById('btn-resume')!.textContent = from === 'run' ? 'Resume' : 'Close';
+  document.getElementById('btn-quit')!.style.display = from === 'run' ? '' : 'none';
+  syncSettings();
+  hud.show('pause');
+}
+
 function pause(on: boolean): void {
   if (on && phase === 'playing') {
     phase = 'paused';
-    syncSettings();
-    hud.show('pause');
+    openSettings('run');
   } else if (!on && phase === 'paused') {
     phase = 'playing';
     hud.show(null);
@@ -64,19 +96,6 @@ function pause(on: boolean): void {
   }
 }
 
-input.onKey = (code) => {
-  if ((code === 'Space' || code === 'Enter') && (phase === 'start' || phase === 'busted')) start();
-  else if (code === 'KeyP') pause(phase === 'playing');
-  else if (phase === 'levelup' && /^Digit[1-3]$/.test(code)) pick(Number(code.slice(5)) - 1);
-};
-document.getElementById('btn-start')!.addEventListener('click', start);
-document.getElementById('btn-again')!.addEventListener('click', start);
-document.getElementById('btn-pause')!.addEventListener('click', () => pause(true));
-document.getElementById('btn-resume')!.addEventListener('click', () => pause(false));
-document.getElementById('btn-quit')!.addEventListener('click', start);
-document.addEventListener('visibilitychange', () => document.hidden && pause(true));
-
-// Settings: segmented buttons in the pause screen.
 function syncSettings(): void {
   document.querySelectorAll<HTMLElement>('.seg').forEach((seg) => {
     const key = seg.dataset.key as keyof Settings;
@@ -96,38 +115,64 @@ document.querySelectorAll<HTMLElement>('.seg').forEach((seg) => {
   );
 });
 
-const best = loadBest();
-if (best) document.querySelector('#start .best')!.textContent = `Best score: ${best}`;
+input.onKey = (code) => {
+  if ((code === 'Space' || code === 'Enter') && phase === 'garage') start();
+  else if ((code === 'Space' || code === 'Enter') && phase === 'busted') showGarage();
+  else if (code === 'KeyP') pause(phase === 'playing');
+  else if (phase === 'crate' && /^Digit[1-3]$/.test(code)) pick(Number(code.slice(5)) - 1);
+};
+document.getElementById('btn-drive')!.addEventListener('click', start);
+document.getElementById('btn-again')!.addEventListener('click', start);
+document.getElementById('btn-garage')!.addEventListener('click', showGarage);
+document.getElementById('btn-pause')!.addEventListener('click', () => pause(true));
+document.getElementById('btn-settings')!.addEventListener('click', () => openSettings('garage'));
+document.getElementById('btn-resume')!.addEventListener('click', () => (pauseEl.dataset.from === 'garage' ? showGarage() : pause(false)));
+document.getElementById('btn-quit')!.addEventListener('click', () => {
+  run.car.hp = 0;
+  run.mode = 'busted';
+  endRun();
+});
+document.addEventListener('visibilitychange', () => document.hidden && pause(true));
 
-// Performance read-out (?stats or Settings).
-let fpsFrames = 0;
-let fpsTime = 0;
-let fps = 0;
+// ---------- per-frame ----------
 
-/** Arrows at the screen edge for police and coin bags out of view. */
+/** Arrows at the screen edge for loot vans and nearby chasers out of view. */
 function edgeArrows(): void {
   const w = innerWidth;
   const h = innerHeight;
   const cx = w / 2;
   const cy = h / 2;
-  const list: { x: number; y: number; angle: number; bag: boolean }[] = [];
-  const add = (x: number, z: number, bag: boolean) => {
+  const list: { x: number; y: number; angle: number; kind: 'police' | 'loot' }[] = [];
+  const add = (x: number, z: number, kind: 'police' | 'loot') => {
     const p = view.project(x, z, w, h);
     if (p.on) return;
     let dx = p.x - cx;
     let dy = p.y - cy;
     if (p.behind) { dx = -dx; dy = -dy; }
-    const m = 24;
+    const m = 26;
     const k = Math.min((w / 2 - m) / Math.abs(dx || 1e-3), (h / 2 - m) / Math.abs(dy || 1e-3));
-    list.push({ x: cx + dx * k, y: cy + dy * k, angle: Math.atan2(dy, dx), bag });
+    list.push({ x: cx + dx * k, y: cy + dy * k, angle: Math.atan2(dy, dx), kind });
   };
   const car = run.car;
-  for (const p of run.police) if (!p.parked && p.wreck <= 0 && Math.hypot(p.x - car.x, p.z - car.z) < 75) add(p.x, p.z, false);
-  // Only the nearest few bags, so arrows don't clutter the edges.
-  const bags = run.bags.map((b) => ({ b, d: Math.hypot(b.x - car.x, b.z - car.z) })).filter((e) => e.d < 55).sort((a, b) => a.d - b.d);
-  for (const { b } of bags.slice(0, 3)) add(b.x, b.z, true);
+  for (const p of run.police) if (p.role === 'chase' && p.wreck <= 0 && Math.hypot(p.x - car.x, p.z - car.z) < 75) add(p.x, p.z, 'police');
+  for (const l of run.loot) add(l.x, l.z, 'loot');
   hud.setArrows(list);
 }
+
+function reactTo(run: Run): void {
+  for (const e of run.events) {
+    if (e.type === 'hit') hud.hit();
+    else if (e.type === 'rob') hud.toast(`Heist! +$${e.cash}`);
+    else if (e.type === 'star' && e.up) hud.toast(`${'★'.repeat(e.stars)} Wanted`, 'bad');
+    else if (e.type === 'star' && e.stars === 0) hud.toast('Lost them!', 'cool');
+    else if (e.type === 'blocked') hud.toast('Shield!', 'cool');
+    else if (e.type === 'oil') hud.toast('Your own oil!', 'bad');
+  }
+}
+
+let fpsFrames = 0;
+let fpsTime = 0;
+let fps = 0;
 
 function frame(now: number): void {
   const dt = Math.min(0.1, (now - last) / 1000);
@@ -142,26 +187,19 @@ function frame(now: number): void {
       acc -= STEP;
     }
     if (steps >= 6) acc = 0;
-    for (const e of run.events) if (e.type === 'hit') hud.hit();
-    if (run.mode === 'levelup') {
-      phase = 'levelup';
-      hud.cards(run.cards, pick);
-    } else if (run.mode === 'busted') {
-      phase = 'busted';
-      const score = scoreOf(run, SCORE.perSecond, SCORE.perTakedown, SCORE.perCoin);
-      const prev = loadBest();
-      if (score > prev) saveBest(score);
-      document.querySelector('#start .best')!.textContent = `Best score: ${Math.max(score, prev)}`;
-      hud.busted(run, score, Math.max(score, prev), score > prev && prev > 0);
-    }
+    reactTo(run);
+    if (run.mode === 'crate') {
+      phase = 'crate';
+      hud.crate(run.cards, pick);
+    } else if (run.mode === 'busted') endRun();
   }
 
-  view.render(run, settings, phase === 'playing' ? dt : phase === 'busted' ? dt : 0);
+  view.render(run, settings, phase === 'playing' || phase === 'busted' ? dt : 0);
   run.events.length = 0;
-  if (phase !== 'start') {
+  if (phase !== 'garage') {
     hud.update(run);
     edgeArrows();
-  }
+  } else hud.setArrows([]);
   const held = input.held();
   touchHint.querySelector('.left')!.classList.toggle('on', phase === 'playing' && held.left);
   touchHint.querySelector('.right')!.classList.toggle('on', phase === 'playing' && held.right);
@@ -181,8 +219,8 @@ function frame(now: number): void {
   requestAnimationFrame(frame);
 }
 
-// A first step builds the world round the start, so it shows behind the start screen.
+// A first step builds the world round the start, so it shows behind the garage.
 step(run);
 run.events.length = 0;
-hud.show('start');
+showGarage();
 requestAnimationFrame(frame);

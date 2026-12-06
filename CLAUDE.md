@@ -1,7 +1,9 @@
 # Getaway (working title)
 
-Solo top-down police-chase game mixed with a survivor-style build loop: the car drives itself, the player steers left
-and right, weapons fire on their own, and every level-up offers 1 of 3 upgrades. Runs last 3–6 minutes. Built for
+Solo top-down police-chase heist game: the car drives itself, the player steers left and right, robs guarded cash vans,
+and GTA-style heat (0-5 stars) brings more, smarter, tougher police. Weapons are unlocked, bought and upgraded in a
+garage between runs and fire on their own; each heist drops a crate with a run-only boost (1 of 3). Runs last 3–6
+minutes. (Concept revision 2, 6 Dec 2026: see `docs/CONCEPT.md`.) Built for
 Google Play (Android) and the web portals (CrazyGames, Playgama, Poki) by KDIT Labs.
 
 **Who does what:** Keval (the owner) decides and playtests on his phone. He does not write game code and cannot
@@ -36,7 +38,7 @@ Use the `session-end` skill for this. A session that doesn't update the docs lea
 1. **One game at a time.** No new game or repo until this one ships or is killed.
 2. **Day-3 kill gate.** The prototype must pass `docs/ROADMAP.md` → Kill gate on Keval's phone. If it isn't fun after
    a day of tuning, it's killed with no regrets. Use the `kill-gate` skill.
-3. **Hook first, assets later.** The hook is the level-up build loop; it must be fun with box cars before any art.
+3. **Hook first, assets later.** The hook is heists + heat + the garage; it must be fun with box cars before any art.
 4. **Game-centric assets.** Code-made models or free CC0 packs (Kenney) first; Synty (repo
    `kevaldhol24/Game-assets`, private, licence forbids redistribution) only when the game needs it. Mixed sources are
    fine if they read well together.
@@ -47,7 +49,9 @@ Use the `session-end` skill for this. A session that doesn't update the docs lea
 ## Locked decisions (details and reasons in docs/DECISIONS.md)
 
 - Three.js + TypeScript + Vite; Capacitor for Android. No engine switch mid-project.
-- Solo only. One mode in v1: endless survival run + garage between runs.
+- Solo only. One mode in v1: endless heist run + garage between runs.
+- No mid-run level-ups; in-run variety only from heist crates. Upgrades live in the garage.
+- Your own mines and oil hurt you too.
 - Camera: high-angle top-down (~60° tilt), fixed north-up; final pick after the prototype's camera toggles.
 - Not isometric, not voxel (that's Smashy Road).
 - Player weapons are cartoony and non-lethal (oil, spikes, goo, EMP); police vehicles spin out and pop into scrap; no
