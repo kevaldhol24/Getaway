@@ -13,6 +13,15 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-06: Real crashes, smarter police (v0.9.0)
+
+- Done: new `src/sim/collide.ts`: capsule collisions for cars (vs cars and rocks/trees), impulse physics with mass,
+  bounce, torque spin, lift into the air, tyre scrub while out of control. Police chase AI rewritten (`chaseDrive`,
+  `avoidPolice`, `POLICE_AI`). Sparks + shake on big hits. Old circle collisions, bumpWobble and bounce tunables gone.
+- Bot: chase ~0.9 min (was 1.5), evading ~1.5 min: harder now. Head-on ram = 18 damage (the cap), 1.6 m up.
+- Unfinished: tune difficulty after Keval plays (damage cap, police speed, lift).
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.9.0)
+
 ## 2026-12-06: Drift loop 3.5 s, wide speed zoom (v0.8.2)
 
 - Done: Keval found the 60% drift loss bad. Drift now loops in 3.5 s on a ~20 m circle, keeping ~80% speed.

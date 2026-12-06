@@ -4,6 +4,8 @@ import {
   type PoliceKind,
 } from './Tuning';
 import { blocked, nearObstacles, updateChunks } from './world';
+import { CRASH_PHYSICS as CP, POLICE_AI as AI } from './Tuning';
+import { SHAPE, contact, contactCircle, fall, resolve, skid, type Body } from './collide';
 
 /** Advances a run by one fixed step. Does nothing after the bust. */
 export function step(run: Run, dt = STEP): void {
@@ -144,7 +146,7 @@ function gone(run: Run, p: Police): boolean {
 function addPolice(run: Run, kind: PoliceKind, role: Role, x: number, z: number, heading: number, speed: number, site = 0): Police {
   const p: Police = {
     id: run.nextId++, kind, role, x, z, heading, vx: Math.cos(heading) * speed, vz: Math.sin(heading) * speed,
-    hp: POLICE[kind].hp * wanted(run).hp, spin: 0, spinRate: 0, stun: 0, wreck: 0, site, wander: 0,
+    hp: POLICE[kind].hp * wanted(run).hp, spin: 0, spinRate: 0, stun: 0, wreck: 0, site, wander: 0, y: 0, vy: 0, backoff: 0,
   };
   run.police.push(p);
   return p;
@@ -167,19 +169,26 @@ function moveCar(run: Run, dt: number): void {
   const tyres = 1 + L.grip * GARAGE.car.grip.per;
   const drift = run.options.drift;
   const turn = CAR.turn * tyres * (drift ? DRIFT.turn : 1);
+  fall(car, dt);
+  // Thrown by a hit, or spun out (a hit or your own oil): no control until it settles; the tyres just scrub.
+  if (car.y > 0 || car.spin > 0) {
+    skid(car, dt);
+    car.spin = Math.max(0, car.spin - (car.y > 0 ? 0 : dt));
+    car.yaw = 0;
+    car.x += car.vx * dt;
+    car.z += car.vz * dt;
+    carObstacles(run);
+    return;
+  }
   // Drift steering: holding a side breaks traction (the car slides); straight ahead the grip returns.
-  let grip = drift ? (run.steer !== 0 ? DRIFT.grip * tyres : DRIFT.recover * tyres) : CAR.grip;
-  if (car.spin > 0) {
-    car.heading += car.spinRate * dt;
-    grip = 1.5;
-  } else if (drift) {
+  const grip = drift ? (run.steer !== 0 ? DRIFT.grip * tyres : DRIFT.recover * tyres) : CAR.grip;
+  if (drift) {
     // The turn rate eases towards the steering (in quickly, out quicker), so drifts flow instead of snapping.
     const want = run.steer * turn;
     const rate = (run.steer !== 0 ? DRIFT.turnIn : DRIFT.turnOut) * dt;
     car.yaw += Math.max(-turn * rate, Math.min(turn * rate, want - car.yaw));
     car.heading += car.yaw * dt;
   } else car.heading += run.steer * turn * dt;
-  car.spin = Math.max(-1, car.spin - dt);
   let top = CAR.speed * (1 + L.engine * GARAGE.car.engine.per) * (car.slowed > 0 ? DAMAGE.spikeSpeed : 1);
   let accel = CAR.accel;
   if (run.boost && run.turbo > 0) {
@@ -197,30 +206,28 @@ function moveCar(run: Run, dt: number): void {
       if (!run.boost) run.turbo = Math.min(1, run.turbo + DRIFT_REWARD.turbo * k * dt);
     }
   }
-  if (drift && car.spin <= 0) slide(car, top, accel, grip, dt);
+  if (drift) slide(car, top, accel, grip, dt);
   else drive(car, top, accel, grip, dt);
   car.x += car.vx * dt;
   car.z += car.vz * dt;
 
-  nearObstacles(run, car.x, car.z, CAR.radius + 3, (o) => {
-    const dx = car.x - o.x;
-    const dz = car.z - o.z;
-    const d = Math.hypot(dx, dz);
-    const min = o.r + CAR.radius;
-    if (d >= min || d < 1e-4) return;
-    const nx = dx / d;
-    const nz = dz / d;
-    car.x = o.x + nx * min;
-    car.z = o.z + nz * min;
-    const into = car.vx * nx + car.vz * nz;
-    if (into < 0) {
-      car.vx = (car.vx - 2 * into * nx) * DAMAGE.bounceKeep;
-      car.vz = (car.vz - 2 * into * nz) * DAMAGE.bounceKeep;
-      if (Math.hypot(car.vx, car.vz) > 1) car.heading = Math.atan2(car.vz, car.vx);
-      if (-into > 4) {
-        hurt(run, chaseMode(run) ? impact(-into) : DAMAGE.obstacle, 'obstacle');
-        run.events.push({ type: 'crash', x: car.x, z: car.z });
-      }
+  carObstacles(run);
+}
+
+/** A still thing to bump into (rocks, trees, a parked roadblock car). */
+const still = (x: number, z: number, heading = 0): Body => ({ x, z, heading, vx: 0, vz: 0, y: 0, vy: 0, spin: 0, spinRate: 0 });
+
+function carObstacles(run: Run): void {
+  const car = run.car;
+  if (car.y > 1.2) return; // flying over
+  nearObstacles(run, car.x, car.z, CAR.radius + 4, (o) => {
+    const c = contactCircle(car, SHAPE.player, o.x, o.z, o.r);
+    if (!c) return;
+    // Normal from the rock to the car: the rock is body a, immovable.
+    const hit = resolve(still(o.x, o.z), { half: 0, r: o.r }, Infinity, car, SHAPE.player, CP.playerMass, c, CP.wallBounce);
+    if (hit.closing > 4) {
+      hurt(run, chaseMode(run) ? impact(hit.closing) : DAMAGE.obstacle, 'obstacle');
+      run.events.push({ type: 'crash', x: c.px, z: c.pz });
     }
   });
 }
@@ -337,14 +344,16 @@ function movePolice(run: Run, p: Police, dt: number): void {
   if (run.stars > 0 && p.role === 'patrol' && dist < PATROL.spotRange) p.role = 'chase';
 
   let wild = false;
-  if (p.stun > 0) {
+  fall(p, dt);
+  p.backoff = Math.max(0, p.backoff - dt);
+  if (p.y > 0 || p.spin > 0) {
+    // Thrown or spun out by a hit: no control, the tyres scrub.
+    skid(p, dt);
+    if (p.y <= 0) p.spin -= dt;
+    wild = true;
+  } else if (p.stun > 0) {
     p.stun -= dt;
     slowDown(p, 10, dt);
-    wild = true;
-  } else if (p.spin > 0) {
-    p.spin -= dt;
-    p.heading += p.spinRate * dt;
-    slowDown(p, 4, dt);
     wild = true;
   } else if (p.role === 'guard') {
     slowDown(p, 8, dt);
@@ -354,22 +363,14 @@ function movePolice(run: Run, p: Police, dt: number): void {
     p.heading += (p.wander + feeler(run, p) * 1.2) * dt;
     drive(p, t.speed * PATROL.speedShare, t.accel, t.grip, dt);
   } else if (chaseMode(run)) {
-    // Chase mode: police drive like you (drifting physics), a bit faster on a straight but worse at turning, so a
-    // drift shakes them off and they overshoot.
-    const tx = car.x + car.vx * CHASE.policeLead;
-    const tz = car.z + car.vz * CHASE.policeLead;
-    const want = Math.atan2(tz - p.z, tx - p.x) + feeler(run, p) * (t.avoid + w.smart * 0.3);
-    const turn = CAR.turn * (run.options.drift ? DRIFT.turn : 1) * CHASE.policeTurn * (1 + 0.04 * run.stars);
-    p.heading += Math.max(-turn * dt, Math.min(turn * dt, angleTo(p.heading, want)));
-    const catchUp = dist > 45 ? 1.2 : 1;
-    slide(p, CAR.speed * CHASE.policeSpeed * w.speed * catchUp, t.accel, CHASE.policeGrip, dt);
+    chaseDrive(run, p, dist, dt);
   } else {
     // Far: aim where you're going (smarter at more stars). Close: drive straight into you, faster, to ram.
     const ramming = dist < PHYSICS.ramRange;
     const lead = ramming ? 0.12 : t.lead * (1 + w.smart);
     const tx = car.x + car.vx * lead;
     const tz = car.z + car.vz * lead;
-    const want = Math.atan2(tz - p.z, tx - p.x) + feeler(run, p) * (t.avoid + w.smart * 0.3) * (ramming ? 0.4 : 1);
+    const want = Math.atan2(tz - p.z, tx - p.x) + feeler(run, p) * (t.avoid + w.smart * 0.3) * (ramming ? 0.4 : 1) + avoidPolice(run, p);
     p.heading += Math.max(-t.turn * dt, Math.min(t.turn * dt, angleTo(p.heading, want)));
     const boostBy = dist > 45 ? 1.2 : ramming ? PHYSICS.ramBoost : 1;
     drive(p, t.speed * w.speed * boostBy, t.accel * (ramming ? 1.4 : 1), t.grip, dt);
@@ -377,147 +378,130 @@ function movePolice(run: Run, p: Police, dt: number): void {
   p.x += p.vx * dt;
   p.z += p.vz * dt;
 
-  nearObstacles(run, p.x, p.z, t.radius + 3, (o) => {
+  if (p.y > 1.2) return;
+  nearObstacles(run, p.x, p.z, t.radius + 4, (o) => {
     if (p.wreck > 0) return;
-    const dx = p.x - o.x;
-    const dz = p.z - o.z;
-    const d = Math.hypot(dx, dz);
-    const min = o.r + t.radius;
-    if (d >= min || d < 1e-4) return;
-    const nx = dx / d;
-    const nz = dz / d;
-    const into = -(p.vx * nx + p.vz * nz);
-    p.x = o.x + nx * min;
-    p.z = o.z + nz * min;
-    if (into > CRASH.wreckSpeed || (wild && into > 4)) {
+    const c = contactCircle(p, SHAPE[p.kind], o.x, o.z, o.r);
+    if (!c) return;
+    const hit = resolve(still(o.x, o.z), { half: 0, r: o.r }, Infinity, p, SHAPE[p.kind], policeMass(run), c, CP.wallBounce);
+    if (hit.closing > CRASH.wreckSpeed || (wild && hit.closing > 4)) {
       takedown(run, p);
       p.vx *= 0.2;
       p.vz *= 0.2;
-      return;
-    }
-    if (into > 0) {
-      p.vx += into * nx * 1.5;
-      p.vz += into * nz * 1.5;
     }
   });
 }
 
+const policeMass = (run: Run) => CP.policeMass + CP.massPerStar * run.stars;
+
+/**
+ * Chase-mode police: they drive like you (drift physics) and each has a job by its id: ram straight in, cut to where
+ * you'll be, or come up one side of you and then turn in. They steer round each other and slow down to turn.
+ */
+function chaseDrive(run: Run, p: Police, dist: number, dt: number): void {
+  const t = POLICE[p.kind];
+  const w = wanted(run);
+  const car = run.car;
+  const job = p.id % 4;
+  const speed = CAR.speed * CHASE.policeSpeed * w.speed;
+  // How far ahead to aim: where you'll be when they get there (rammers less), smarter with more stars.
+  const ahead = Math.min(AI.interceptMax, dist / speed) * (job === 0 ? AI.ramLead : 0.75 + 0.3 * w.smart);
+  let tx = car.x + car.vx * ahead;
+  let tz = car.z + car.vz * ahead;
+  if (job >= 2 && dist > AI.cutIn) {
+    const sp = Math.hypot(car.vx, car.vz) || 1;
+    const side = job === 2 ? 1 : -1;
+    tx += (-car.vz / sp) * AI.flankSide * side;
+    tz += (car.vx / sp) * AI.flankSide * side;
+  }
+  const want = Math.atan2(tz - p.z, tx - p.x) + feeler(run, p) * (t.avoid + w.smart * 0.3) + avoidPolice(run, p);
+  const turn = CAR.turn * (run.options.drift ? DRIFT.turn : 1) * CHASE.policeTurn * (1 + 0.04 * run.stars);
+  const off = angleTo(p.heading, want);
+  p.heading += Math.max(-turn * dt, Math.min(turn * dt, off));
+  let top = speed * (dist > 45 ? 1.2 : 1);
+  if (Math.abs(off) > AI.brakeAngle) top *= AI.brakeShare; // you're behind it: slow down and come round
+  if (p.backoff > 0) top *= 0.6; // just hit you: ease off instead of pushing into you
+  slide(p, top, t.accel, CHASE.policeGrip, dt);
+}
+
+/** Steering (rad) away from other police this car would pass too close to in the next moment. */
+function avoidPolice(run: Run, p: Police): number {
+  const fx = fwdX(p.heading), fz = fwdZ(p.heading);
+  let steer = 0;
+  for (const q of run.police) {
+    if (q === p || q.wreck > 0) continue;
+    const rx = q.x - p.x, rz = q.z - p.z;
+    if (rx * rx + rz * rz > AI.avoidRange * AI.avoidRange) continue;
+    const vx = q.vx - p.vx, vz = q.vz - p.vz;
+    const vv = vx * vx + vz * vz;
+    const tc = vv > 0.01 ? Math.max(0, -(rx * vx + rz * vz) / vv) : 0;
+    if (tc > AI.avoidTime) continue;
+    const gap = Math.hypot(rx + vx * tc, rz + vz * tc);
+    if (gap > AI.avoidGap) continue;
+    const urgency = (1 - tc / AI.avoidTime) * (1 - gap / AI.avoidGap);
+    const side = fx * rz - fz * rx; // > 0: the other car is on the turning-positive side
+    steer -= (side >= 0 ? 1 : -1) * urgency;
+  }
+  return Math.max(-1, Math.min(1, steer)) * AI.avoidTurn;
+}
+
 function policeCollisions(run: Run): void {
   const list = run.police;
+  const m = policeMass(run);
   for (let i = 0; i < list.length; i++)
     for (let j = i + 1; j < list.length; j++) {
       const a = list[i];
       const b = list[j];
       const aStill = a.role === 'block';
       const bStill = b.role === 'block';
-      if (a.wreck > 0 || b.wreck > 0 || (aStill && bStill)) continue;
-      const dx = b.x - a.x;
-      const dz = b.z - a.z;
-      const d = Math.hypot(dx, dz);
-      const min = POLICE[a.kind].radius + POLICE[b.kind].radius;
-      if (d >= min || d < 1e-4) continue;
-      const nx = dx / d;
-      const nz = dz / d;
-      const closing = (a.vx - b.vx) * nx + (a.vz - b.vz) * nz;
-      const push = (min - d) / 2;
-      if (!aStill) { a.x -= nx * push * (bStill ? 2 : 1); a.z -= nz * push * (bStill ? 2 : 1); }
-      if (!bStill) { b.x += nx * push * (aStill ? 2 : 1); b.z += nz * push * (aStill ? 2 : 1); }
-      if (closing <= 0) continue;
+      if (a.wreck > 0 || b.wreck > 0 || (aStill && bStill) || Math.abs(a.y - b.y) > 1.2) continue;
+      const c = contact(a, SHAPE[a.kind], b, SHAPE[b.kind]);
+      if (!c) continue;
+      const outOfControl = a.spin > 0 || a.stun > 0 || b.spin > 0 || b.stun > 0;
+      const hit = resolve(a, SHAPE[a.kind], aStill ? Infinity : m, b, SHAPE[b.kind], bStill ? Infinity : m, c, CP.bounce);
+      if (hit.closing <= 0) continue;
       // Into a parked roadblock car fast: the moving one is wrecked.
       if (aStill || bStill) {
-        const mover = aStill ? b : a;
-        if (closing > CRASH.wreckSpeed) takedown(run, mover);
-        else { mover.vx *= 0.4; mover.vz *= 0.4; }
+        if (hit.closing > CRASH.wreckSpeed) takedown(run, aStill ? b : a);
         continue;
       }
-      if (closing > CRASH.wreckSpeed && (a.spin > 0 || a.stun > 0 || b.spin > 0 || b.stun > 0)) {
-        // A car out of control slams another: both go.
+      // A car out of control slams another: both go.
+      if (hit.closing > CRASH.wreckSpeed && outOfControl) {
         takedown(run, a);
         takedown(run, b);
-        continue;
       }
-      const imp = closing * 0.6;
-      a.vx -= nx * imp; a.vz -= nz * imp;
-      b.vx += nx * imp; b.vz += nz * imp;
-      if (closing > CRASH.pileupSpeed)
-        for (const p of [a, b]) {
-          p.spin = CRASH.spinout;
-          p.spinRate = (run.rng() < 0.5 ? -1 : 1) * (4 + run.rng() * 3);
-        }
+      if (hit.closing > CP.bigHit) run.events.push({ type: 'crash', x: c.px, z: c.pz });
     }
-}
-
-function bounceCar(run: Run, nx: number, nz: number): void {
-  const car = run.car;
-  const into = car.vx * nx + car.vz * nz;
-  car.vx = (car.vx - 2 * into * nx) * DAMAGE.bounceKeep;
-  car.vz = (car.vz - 2 * into * nz) * DAMAGE.bounceKeep;
-  if (Math.hypot(car.vx, car.vz) > 1) car.heading = Math.atan2(car.vz, car.vx);
 }
 
 function carPoliceCollisions(run: Run): void {
   const car = run.car;
   for (const p of run.police) {
-    if (p.wreck > 0) continue;
-    const dx = p.x - car.x;
-    const dz = p.z - car.z;
-    const d = Math.hypot(dx, dz);
-    const min = CAR.radius + POLICE[p.kind].radius;
-    if (d >= min || d < 1e-4) continue;
-    const nx = dx / d;
-    const nz = dz / d;
-    const closing = (car.vx - p.vx) * nx + (car.vz - p.vz) * nz;
-    if (p.role === 'block') {
-      car.x -= nx * (min - d);
-      car.z -= nz * (min - d);
-      if (closing > 3) {
-        hurt(run, DAMAGE.roadblock, 'roadblock');
-        run.events.push({ type: 'crash', x: car.x, z: car.z });
-        bounceCar(run, nx, nz);
-      }
+    if (p.wreck > 0 || Math.abs(p.y - car.y) > 1.2) continue;
+    const c = contact(car, SHAPE.player, p, SHAPE[p.kind]);
+    if (!c) continue;
+    const parked = p.role === 'block';
+    // Real hits: pushed apart, momentum swapped by mass (police get heavier with stars), spin from where it hit, and
+    // a hard one throws the lighter car (you) into the air.
+    const hit = resolve(car, SHAPE.player, CP.playerMass, p, SHAPE[p.kind], parked ? Infinity : policeMass(run), c, parked ? CP.wallBounce : CP.bounce);
+    const closing = hit.closing;
+    if (closing <= 0) continue;
+    if (closing > CP.bigHit) run.events.push({ type: 'crash', x: c.px, z: c.pz });
+    if (parked) {
+      if (closing > 3) hurt(run, DAMAGE.roadblock, 'roadblock');
       continue;
     }
-    // Real bumps: both cars are pushed apart and swap momentum along the hit, by mass (police get heavier with stars).
-    const mp = PHYSICS.playerMass;
-    const mc = PHYSICS.policeMass + PHYSICS.massPerStar * run.stars;
-    const overlap = min - d;
-    car.x -= nx * overlap * (mc / (mp + mc));
-    car.z -= nz * overlap * (mc / (mp + mc));
-    p.x += nx * overlap * (mp / (mp + mc));
-    p.z += nz * overlap * (mp / (mp + mc));
+    p.backoff = AI.backoff;
     // Ramming a police car is a crime (heat); only cars already after you hurt you.
-    const hunting = p.role === 'chase';
-    if (run.ramTimer <= 0 && Math.abs(closing) > 4 && p.role !== 'guard') {
+    if (run.ramTimer <= 0 && closing > 4 && p.role !== 'guard') {
       run.ramTimer = HEAT.ramCooldown;
       addHeat(run, HEAT.ram);
     }
     if (chaseMode(run)) {
-      if (Math.abs(closing) > CHASE.damageFrom) hurt(run, impact(Math.abs(closing)), 'ram');
-      // The bump throws the police car off line for a moment, so it can't stick to you.
-      if (p.spin <= 0 && Math.abs(closing) > 2) {
-        p.spin = CHASE.bumpWobble;
-        p.spinRate = (run.rng() < 0.5 ? -1 : 1) * (1.5 + run.rng() * 2);
-      }
-    } else if (hunting && Math.abs(closing) > 2 && p.stun <= 0) {
+      if (closing > CHASE.damageFrom) hurt(run, impact(closing), 'ram');
+    } else if (p.role === 'chase' && closing > 2 && p.stun <= 0) {
       const base = p.kind === 'interceptor' ? DAMAGE.interceptorRam : DAMAGE.patrolRam;
       hurt(run, base * (1 + DAMAGE.ramPerStar * Math.max(0, run.stars - 1)), 'ram');
-    }
-    if (closing > 0) {
-      const bounce = chaseMode(run) ? CHASE.bounce : PHYSICS.bounce;
-      const j = ((1 + bounce) * closing) / (1 / mp + 1 / mc);
-      car.vx -= (j / mp) * nx;
-      car.vz -= (j / mp) * nz;
-      p.vx += (j / mc) * nx;
-      p.vz += (j / mc) * nz;
-      // A hard hit knocks your nose round towards where you're now going.
-      if (closing > 5) {
-        const sp = Math.hypot(car.vx, car.vz);
-        if (sp > 1) car.heading += angleTo(car.heading, Math.atan2(car.vz, car.vx)) * Math.min(1, closing / 25);
-      }
-    }
-    if (Math.abs(closing) > 12 && p.role !== 'guard') {
-      p.spin = CRASH.spinout * 0.7;
-      p.spinRate = (run.rng() < 0.5 ? -1 : 1) * 5;
     }
   }
 }

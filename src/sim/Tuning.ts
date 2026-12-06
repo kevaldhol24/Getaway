@@ -59,9 +59,6 @@ export const CHASE = {
   policeTurn: 0.8,
   policeGrip: 2.2,
   policeLead: 0.3,
-  bounce: 0.5,
-  /** Seconds a police car wobbles out of control after bumping you (so it can't stick to you). */
-  bumpWobble: 0.7,
   damageFrom: 5,
   damagePerSpeed: 0.65,
   damageMin: 3,
@@ -79,8 +76,6 @@ export const DAMAGE = {
   ramPerStar: 0.15,
   roadblock: 16,
   spike: 12,
-  /** Speed left after hitting an obstacle (share of the speed before). */
-  bounceKeep: 0.35,
   /** Seconds the car is slowed after running over spikes, and the speed share it keeps. */
   spikeSlow: 1.6,
   spikeSpeed: 0.55,
@@ -207,10 +202,9 @@ export const WEAPONS = {
 };
 
 /**
- * Bumping cars: masses for the push each takes (police get heavier with stars), and how bouncy a hit is.
- * Chasers within `ramRange` stop leading and drive straight at you, `ramBoost` faster.
+ * Heist mode: chasers within `ramRange` stop leading and drive straight at you, `ramBoost` faster.
  */
-export const PHYSICS = { playerMass: 1, policeMass: 1.25, massPerStar: 0.1, bounce: 0.35, ramRange: 15, ramBoost: 1.22 };
+export const PHYSICS = { ramRange: 15, ramBoost: 1.22 };
 
 /**
  * Busted when boxed in: with at least `need` police chasers (or a chaser and an obstacle) within `close` m of you, the
@@ -235,4 +229,32 @@ export const GARAGE = {
     grip: { per: 0.08, prices: [70, 130, 210, 320, 460] },
     turbo: { per: 0.03, prices: [90, 160, 250, 370, 520] },
   },
+};
+
+/**
+ * Crash physics (src/sim/collide.ts). `bounce` = how springy car hits are (0 dead, 1 rubber); `wallBounce` for rocks
+ * and trees. A hit off a car's middle spins it (`spinGain` x the real torque, up to `maxSpin` rad/s); a speed change
+ * over `loseControlAt` m/s takes control away for `spinBase` + `spinPerSpeed` s per m/s (up to `spinMax`). Over
+ * `liftFrom` m/s the car is thrown up (`liftPerSpeed`, up to `liftMax` m/s up). Out of control, the tyres scrub
+ * `sideFriction` m/s² sideways and `rollFriction` along the car.
+ */
+export const CRASH_PHYSICS = {
+  bounce: 0.45, wallBounce: 0.3, playerMass: 1, policeMass: 1.3, massPerStar: 0.08,
+  maxSpin: 7, spinGain: 1, spinFrom: 1.5, spinDamp: 1.4, loseControlAt: 9, spinBase: 0.3, spinPerSpeed: 0.03, spinMax: 1.3,
+  liftFrom: 12, liftPerSpeed: 0.4, liftMax: 9, gravity: 24, landKeep: 0.85,
+  rollFriction: 7, sideFriction: 22,
+  /** A hit harder than this (closing m/s) shakes the camera and shows sparks. */
+  bigHit: 10,
+};
+
+/**
+ * Chase-mode police brains. Each car has a job by its id: `ram` (straight at you), `cut` (to where you'll be) or a
+ * flank (`flankSide` m to one side of your path until within `cutIn` m, then in). They look `avoidTime` s ahead and
+ * steer round each other when they'd pass closer than `avoidGap` m. Facing away from you by more than `brakeAngle`
+ * rad, they slow to `brakeShare` to turn. After hitting you they back off for `backoff` s.
+ */
+export const POLICE_AI = {
+  interceptMax: 1.4, ramLead: 0.3, flankSide: 8, cutIn: 13,
+  avoidRange: 16, avoidTime: 1.1, avoidGap: 3.6, avoidTurn: 1.5,
+  brakeAngle: 1.6, brakeShare: 0.55, backoff: 0.7,
 };

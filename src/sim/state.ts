@@ -50,6 +50,9 @@ export interface Car {
   spinRate: number;
   /** How fast the car is turning right now (rad/s): eases towards the steering, for smooth drifts. */
   yaw: number;
+  /** Height and vertical speed: a hard hit throws the car up. */
+  y: number;
+  vy: number;
 }
 
 /** What a police car is doing: patrolling (not after you), guarding loot, chasing you, or parked in a roadblock. */
@@ -75,6 +78,10 @@ export interface Police {
   /** Loot site it guards (role 'guard'), and its patrol turn (role 'patrol'). */
   site: number;
   wander: number;
+  /** Height and vertical speed (thrown by a hit), and seconds left backing off after hitting you. */
+  y: number;
+  vy: number;
+  backoff: number;
 }
 
 export interface Obstacle {
@@ -168,6 +175,8 @@ export function newRun(seed: number, loadout: Loadout = EMPTY_LOADOUT, options: 
     x: 0, z: 0, heading: -Math.PI / 2, vx: 0, vz: 0, hp: maxHp, maxHp, invuln: 0, slowed: 0, spin: 0,
     spinRate: 0,
     yaw: 0,
+    y: 0,
+    vy: 0,
   };
   return {
     seed,

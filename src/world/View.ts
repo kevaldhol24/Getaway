@@ -208,7 +208,11 @@ export class View {
         if (settings.shake) this.shake = Math.max(this.shake, 0.4);
       } else if (e.type === 'oil') this.burst(e.x, e.z, 10, [0x15161c, 0x3a3f55], 6);
       else if (e.type === 'busted') this.burst(run.car.x, run.car.z, 24, [0x1d1f24, 0xff8a1f, 0x444444], 14);
-      else if (e.type === 'spikes') this.burst(e.x, e.z, 10, [0x333333, 0xffcc00], 6);
+      else if (e.type === 'crash') {
+        // Sparks and bits where two cars (or a car and a rock) slam together.
+        this.burst(e.x, e.z, 12, [0xffd34d, 0xff8a1f, 0xdddddd], 9);
+        if (settings.shake) this.shake = Math.max(this.shake, 0.5);
+      }       else if (e.type === 'spikes') this.burst(e.x, e.z, 10, [0x333333, 0xffcc00], 6);
     }
   }
 
@@ -286,10 +290,10 @@ export class View {
     const car = run.car;
     const blink = car.invuln > 0 && Math.floor(this.time * 20) % 2 === 0;
     this.playerMesh.visible = !blink;
-    this.playerMesh.position.set(car.x, 0, car.z);
+    this.playerMesh.position.set(car.x, car.y, car.z);
     this.playerMesh.rotation.y = -car.heading;
-    // Lean into turns a little.
-    this.playerMesh.rotation.x = run.steer * 0.06;
+    // Lean into turns a little; tumble a bit in the air after a big hit.
+    this.playerMesh.rotation.x = car.y > 0 ? Math.sin(this.time * 9) * 0.25 : run.steer * 0.06;
     this.playerShadow.position.set(car.x, 0.04, car.z);
     this.playerShadow.rotation.y = -car.heading;
 
@@ -301,7 +305,7 @@ export class View {
         if (Math.random() < 0.3) this.particles.push({ x: p.x, y: 1.4, z: p.z, vx: 0, vy: 2.5, vz: 0, life: 0.8, max: 0.8, size: 0.5, color: new THREE.Color(0x555555), spin: 1 });
         continue;
       }
-      (p.kind === 'interceptor' ? P.interceptor : P.patrol).put(p.x, 0, p.z, rot);
+      (p.kind === 'interceptor' ? P.interceptor : P.patrol).put(p.x, p.y, p.z, rot);
       P.carShadow.put(p.x, 0.04, p.z, rot, 5, 1, 3.2);
       // Light bar: two halves across the roof, swapping colour.
       const lx = Math.cos(p.heading) * -0.6;
@@ -311,8 +315,8 @@ export class View {
       // Light bars flash only on police that are after you (or in a roadblock).
       const stunned = p.stun > 0 && Math.floor(this.time * 12) % 2 === 0;
       if (!stunned && (p.role === 'chase' || p.role === 'block')) {
-        (flashOn ? P.red : P.blue).put(p.x + lx + sx, 1.82, p.z + lz + sz, rot);
-        (flashOn ? P.blue : P.red).put(p.x + lx - sx, 1.82, p.z + lz - sz, rot);
+        (flashOn ? P.red : P.blue).put(p.x + lx + sx, 1.82 + p.y, p.z + lz + sz, rot);
+        (flashOn ? P.blue : P.red).put(p.x + lx - sx, 1.82 + p.y, p.z + lz - sz, rot);
       }
     }
     const c = run.checkpoint;
