@@ -5,6 +5,8 @@ Keval and add a new row (don't delete the old one).
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 6 Dec 2026 | Car top speed 17 → 24 m/s (accel 18), police scaled with it; speedometer x5.2 so top reads ~125; camera zoom range cut to x0.82-0.98; grass tile 24 → 11 m; spawn, checkpoint and loot distances scaled up | Keval: 145 on the speedometer didn't feel like 145; his reference shows 125 and feels faster. The car was only ~5 lengths/s and the camera zoomed out at speed |
+| 6 Dec 2026 | Drift: circle ~15 m (turn 0.64), loses speed again (slideDrag 0.35, ~12% in a normal drift), no speed bonus; turbo refill bonus kept | Keval: bigger circle, and drifting should cost speed (reverses the v0.7.0 drift speed bonus) |
 | 6 Dec 2026 | Drift circle wider (DRIFT.turn 1.05 → 0.68, ~10 m radius), slide grip 2.8, no slide drag; drifting adds up to +10% top speed and refills turbo +0.25/s | Keval: drift circle too tiny; the car felt like it lost speed while drifting (the sim kept 98%, so it was the feel: tight slow-looking circles and no reward) |
 | 6 Dec 2026 | Chase police 12% faster than you, turning x0.8 of your (drift) turn, slide grip 2.2, tyre marks shown | Keval: police faster than him, and drifting too |
 | 6 Dec 2026 | Camera zooms with speed (x0.72 slow → x1.12 top, more with turbo); runs start from a standstill; arcade speedometer (m/s x7.2 = km/h) | Keval's asks |

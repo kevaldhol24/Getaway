@@ -13,6 +13,16 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-06: Real speed, bigger drift, drift costs speed (v0.8.0)
+
+- Done: top speed 24 m/s (from 17) with police, spawns, checkpoints and loot scaled; speedometer rescaled (top ~125);
+  camera zooms out much less with speed; finer grass texture. Drift circle ~15 m; drifting loses ~12% speed again;
+  turbo refill while drifting kept.
+- Decided: see DECISIONS.md.
+- Unfinished: higher speed means more obstacle crashes (bot evading ~1.75 min, was ~2.2); judge on Keval's phone.
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.8.0)
+- Pick up here: Keval's playtest.
+
 ## 2026-12-06: Wide drift, faster drifting police, speed camera, speedometer (v0.7.0)
 
 - Done: drift circle widened to ~10 m; drifting keeps 100% speed and gives a small speed and turbo bonus (Keval felt

@@ -5,8 +5,8 @@ import {
   CAR_INFO, CAR_ORDER, MAX_LEVEL, WEAPON_INFO, WEAPON_ORDER, carPrice, weaponPrice, weaponState, xpToNext, type Profile,
 } from '../sim/garage';
 
-/** Game speed (m/s) to the km/h shown on the speedometer: inflated, arcade-style. */
-const SPEEDO_SCALE = 7.2;
+/** Game speed (m/s) to the km/h shown: top speed (24 m/s) reads ~125, like the arcade games it's modelled on. */
+const SPEEDO_SCALE = 5.2;
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T;
 const time = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t) % 60).padStart(2, '0')}`;
@@ -60,7 +60,7 @@ export class Hud {
     this.cp.classList.toggle('on', chase && !!c && (inside || c.fill > 0));
     this.cpFill.style.width = `${(c?.fill ?? 0) * 100}%`;
     this.turbo.style.width = `${run.turbo * 100}%`;
-    // Arcade speedometer: game m/s shown ×7.2 as km/h (so top speed reads ~120, turbo ~175).
+    // Arcade speedometer: game m/s shown ×5.2 as km/h (top ~125, turbo ~180).
     const kmh = Math.round(Math.hypot(run.car.vx, run.car.vz) * SPEEDO_SCALE);
     this.speedNum.textContent = String(kmh);
     this.speedFill.style.width = `${Math.min(100, (kmh / 190) * 100)}%`;

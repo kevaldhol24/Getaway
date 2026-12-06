@@ -8,6 +8,8 @@ import {
 } from './models';
 
 const dummy = new THREE.Object3D();
+/** Metres per repeat of the grass texture. */
+const GROUND_TILE = 11;
 
 /** One instanced mesh: call `put` for each copy this frame, then `end`. */
 class Pool {
@@ -61,7 +63,7 @@ export class View {
   private camTarget = new THREE.Vector3();
   private camYaw = -Math.PI / 2;
   private shake = 0;
-  private speedZoom = 0.72;
+  private speedZoom = 0.82;
   private pointer: THREE.Mesh;
   private time = 0;
   private tmp = new THREE.Vector3();
@@ -83,7 +85,8 @@ export class View {
     this.scene.add(sun);
 
     this.groundTex = grassTexture();
-    this.groundTex.repeat.set(400 / 24, 400 / 24);
+    // A finer ground pattern rushes past faster: more sense of speed.
+    this.groundTex.repeat.set(400 / GROUND_TILE, 400 / GROUND_TILE);
     this.ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: this.groundTex }));
     this.scene.add(this.ground);
 
@@ -162,7 +165,7 @@ export class View {
     this.flashes = [];
     this.camTarget.set(0, 0, 0);
     this.shake = 0;
-    this.speedZoom = 0.72;
+    this.speedZoom = 0.82;
   }
 
   resize(w: number, h: number): void {
@@ -235,7 +238,8 @@ export class View {
     const portrait = this.camera.aspect < 1;
     // Zoom with speed: close in when slow (start, after a crash), out at top speed and further with turbo.
     const speed = Math.hypot(car.vx, car.vz);
-    const wantZoom = 0.72 + 0.4 * Math.min(1.5, speed / CAR.speed);
+    // Only a little: zooming far out at speed makes the car feel slower.
+    const wantZoom = 0.82 + 0.16 * Math.min(1.5, speed / CAR.speed);
     this.speedZoom += (wantZoom - this.speedZoom) * Math.min(1, dt * (wantZoom < this.speedZoom ? 3 : 1.2));
     const dist = { near: 32, mid: 42, far: 54 }[s.zoom] * (portrait ? 1.35 : 1) * this.speedZoom;
     const tilt = THREE.MathUtils.degToRad(s.tilt);
@@ -259,7 +263,7 @@ export class View {
     cam.lookAt(this.camTarget);
     // Ground follows the camera; the texture is offset so the grass stays put in the world.
     this.ground.position.set(this.camTarget.x, 0, this.camTarget.z);
-    this.groundTex.offset.set(this.camTarget.x / 24, -this.camTarget.z / 24);
+    this.groundTex.offset.set(this.camTarget.x / GROUND_TILE, -this.camTarget.z / GROUND_TILE);
   }
 
   private drawWorld(run: Run): void {

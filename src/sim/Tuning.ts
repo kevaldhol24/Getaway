@@ -7,8 +7,8 @@ export const STEP = 1 / 60;
 
 export const CAR = {
   radius: 1.1,
-  speed: 17,
-  accel: 14,
+  speed: 24,
+  accel: 18,
   /** How fast the car turns while a side is held. */
   turn: 2.5,
   /** How quickly the velocity swings round to where the car points (lower = more drift). */
@@ -25,9 +25,9 @@ export const CAR = {
  * - straight ahead the grip comes back fast at `recover`, so you come out of a drift clean;
  * - speed is kept through the slide (`slideDrag` small), so drifting is never a punishment.
  */
-export const DRIFT = { turn: 0.68, turnIn: 6, turnOut: 9, grip: 2.8, recover: 9, slideDrag: 0 };
-/** Drifting pays: while sliding the car gets up to `speed` more top speed and refills turbo `turbo` a second faster. */
-export const DRIFT_REWARD = { speed: 0.1, turbo: 0.25, fullAt: 0.5 };
+export const DRIFT = { turn: 0.64, turnIn: 6, turnOut: 9, grip: 2.8, recover: 9, slideDrag: 0.35 };
+/** Drifting costs speed (`DRIFT.slideDrag`) but refills turbo `turbo` a second faster while you slide (`speed` = extra top speed, off). */
+export const DRIFT_REWARD = { speed: 0, turbo: 0.25, fullAt: 0.5 };
 
 /**
  * Chase mode (Settings → Experiments → Game mode; modelled on how Super Retro Chase plays, not its look):
@@ -43,8 +43,8 @@ export const CHASE = {
   radius: 16,
   fillTime: 1.8,
   drain: 0.35,
-  near: 70,
-  far: 120,
+  near: 100,
+  far: 170,
   cash: 25,
   cashGrow: 5,
   checkpointHeat: 6,
@@ -58,8 +58,8 @@ export const CHASE = {
   bounce: 0.5,
   /** Seconds a police car wobbles out of control after bumping you (so it can't stick to you). */
   bumpWobble: 0.7,
-  damageFrom: 4,
-  damagePerSpeed: 0.9,
+  damageFrom: 5,
+  damagePerSpeed: 0.65,
   damageMin: 3,
   damageMax: 18,
 };
@@ -90,9 +90,9 @@ export type PoliceKind = 'patrol' | 'interceptor';
 
 export const POLICE: Record<PoliceKind, { speed: number; accel: number; turn: number; grip: number; hp: number; lead: number; avoid: number; radius: number }> = {
   /** Chases where you are; a little slower than you, so you can pull away on a straight. */
-  patrol: { speed: 15.5, accel: 12, turn: 2.1, grip: 4, hp: 30, lead: 0.25, avoid: 0.55, radius: 1.1 },
+  patrol: { speed: 22, accel: 16, turn: 2.1, grip: 4, hp: 30, lead: 0.25, avoid: 0.55, radius: 1.1 },
   /** Faster; aims where you're going, to cut in front. */
-  interceptor: { speed: 19, accel: 15, turn: 2.4, grip: 4.5, hp: 40, lead: 0.8, avoid: 0.7, radius: 1.1 },
+  interceptor: { speed: 27, accel: 20, turn: 2.4, grip: 4.5, hp: 40, lead: 0.8, avoid: 0.7, radius: 1.1 },
 };
 
 /** Police on patrol (not chasing): their speed share, how far away they notice you once you're wanted, and how many. */
@@ -150,9 +150,9 @@ export const HAZARDS = {
 
 export const SPAWN = {
   /** Police come in from this distance (off screen), and are removed past `despawn`. */
-  near: 42,
-  far: 52,
-  despawn: 95,
+  near: 50,
+  far: 62,
+  despawn: 120,
 };
 
 export const WORLD = {
@@ -169,8 +169,8 @@ export const WORLD = {
 export const LOOT = {
   /** Loot sites kept in the world around the car, placed this far away. */
   sites: 2,
-  near: 70,
-  far: 110,
+  near: 90,
+  far: 140,
   /** Driving within this distance robs it. */
   grab: 3.5,
   cash: 40,
@@ -206,7 +206,7 @@ export const WEAPONS = {
  * Bumping cars: masses for the push each takes (police get heavier with stars), and how bouncy a hit is.
  * Chasers within `ramRange` stop leading and drive straight at you, `ramBoost` faster.
  */
-export const PHYSICS = { playerMass: 1, policeMass: 1.25, massPerStar: 0.1, bounce: 0.35, ramRange: 11, ramBoost: 1.22 };
+export const PHYSICS = { playerMass: 1, policeMass: 1.25, massPerStar: 0.1, bounce: 0.35, ramRange: 15, ramBoost: 1.22 };
 
 /**
  * Busted when boxed in: with at least `need` police chasers (or a chaser and an obstacle) within `close` m of you, the
