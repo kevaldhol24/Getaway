@@ -13,6 +13,15 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-06: Checkpoint indicator fix (v0.6.1)
+
+- Done: Keval saw no indication of the next checkpoint. Cause: the edge arrow had class `cp`, which is also the
+  checkpoint fill bar's class (hidden until you're inside), so the arrow was hidden too. Renamed to `goal`; made it
+  bigger and brighter. Added a white ground arrow beside the car that always points at the checkpoint, and the
+  distance in the HUD.
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.6.1)
+- Pick up here: Keval's Chase playtest.
+
 ## 2026-12-06: Chase mode, the Super Retro Chase-style core (v0.6.0)
 
 - Done: Keval liked the new drift but the police "stuck" to him, and asked to clone Super Retro Chase first and add

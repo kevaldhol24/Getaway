@@ -60,6 +60,7 @@ export class View {
   private camTarget = new THREE.Vector3();
   private camYaw = -Math.PI / 2;
   private shake = 0;
+  private pointer: THREE.Mesh;
   private time = 0;
   private tmp = new THREE.Vector3();
 
@@ -92,6 +93,22 @@ export class View {
     this.playerShadow = new THREE.Mesh(shadowGeo, shadowMat);
     this.playerShadow.scale.set(5, 1, 3.2);
     this.scene.add(this.playerMesh, this.playerShadow);
+    // Chase mode: a green arrow on the ground beside the car, always pointing at the next checkpoint.
+    const arrowShape = new THREE.Shape();
+    arrowShape.moveTo(0, 1.1);
+    arrowShape.lineTo(0.9, -0.3);
+    arrowShape.lineTo(0.3, -0.1);
+    arrowShape.lineTo(0.3, -0.9);
+    arrowShape.lineTo(-0.3, -0.9);
+    arrowShape.lineTo(-0.3, -0.1);
+    arrowShape.lineTo(-0.9, -0.3);
+    arrowShape.closePath();
+    this.pointer = new THREE.Mesh(
+      new THREE.ShapeGeometry(arrowShape).rotateX(-Math.PI / 2).rotateY(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, depthWrite: false }),
+    );
+    this.pointer.visible = false;
+    this.scene.add(this.pointer);
 
     const add = (name: string, pool: Pool) => {
       this.pools[name] = pool;
@@ -288,6 +305,14 @@ export class View {
       }
     }
     const c = run.checkpoint;
+    const d = c ? Math.hypot(c.x - car.x, c.z - car.z) : 0;
+    this.pointer.visible = !!c && d > c.r;
+    if (c) {
+      const a = Math.atan2(c.z - car.z, c.x - car.x);
+      this.pointer.position.set(car.x + Math.cos(a) * 4.2, 0.12, car.z + Math.sin(a) * 4.2);
+      this.pointer.rotation.y = -a;
+      this.pointer.scale.setScalar(1.3 + Math.sin(this.time * 6) * 0.1);
+    }
     if (c) {
       P.cpRing.put(c.x, 0.07, c.z, 0, c.r);
       P.cpFill.put(c.x, 0.05, c.z, 0, Math.max(0.05, c.fill) * c.r);

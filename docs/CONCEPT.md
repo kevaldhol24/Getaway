@@ -16,7 +16,8 @@ player. Not known (we chose): timings, how the pursuit grows, upgrade list, pric
 Our Chase mode (all numbers in `CHASE` and `TURBO` in `src/sim/Tuning.ts`):
 
 - **Checkpoints:** one at a time, 70-120 m away, a 9 m green circle with a light beam and a green edge arrow. Inside,
-  a bar fills in 2.2 s; outside it drains. Full = cash ($25, +$5 for each earlier one), XP, more heat.
+  a bar fills in 2.2 s; outside it drains. A white arrow on the ground beside the car always points at it, the HUD
+  shows its distance, and a green arrow sits at the screen edge when it's off screen. Full = cash ($25, +$5 for each earlier one), XP, more heat.
 - **Endless pursuit:** police from the start; the heat rises by itself (and with each checkpoint), so there are more
   and better police over time. No cooling down, no patrols, guards, spikes or roadblocks.
 - **Police drive like you** (the same drift physics): equal top speed, worse turning, wider slides, so a drift shakes

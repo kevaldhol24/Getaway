@@ -48,7 +48,7 @@ export class Hud {
     }
     const cooling = run.stars > 0 && run.calm > HEAT.calmAfter;
     const chase = run.options.mode === 'chase';
-    this.heat.textContent = chase ? `Checkpoints ${run.checkpoints}` : run.stars === 0 ? 'Not wanted' : cooling ? 'Cooling down' : 'Wanted';
+    this.heat.textContent = chase ? `Checkpoints ${run.checkpoints}${run.checkpoint ? `  ·  next ${Math.round(Math.hypot(run.checkpoint.x - run.car.x, run.checkpoint.z - run.car.z))} m` : ''}` : run.stars === 0 ? 'Not wanted' : cooling ? 'Cooling down' : 'Wanted';
     const c = run.checkpoint;
     const inside = !!c && Math.hypot(run.car.x - c.x, run.car.z - c.z) < c.r;
     this.cp.classList.toggle('on', chase && !!c && (inside || c.fill > 0));
@@ -93,7 +93,8 @@ export class Hud {
       el.style.display = a ? '' : 'none';
       if (!a) return;
       el.classList.toggle('loot', a.kind === 'loot');
-      el.classList.toggle('cp', a.kind === 'cp');
+      // Not 'cp': that class is the checkpoint bar's (hidden until you're inside a checkpoint).
+      el.classList.toggle('goal', a.kind === 'cp');
       el.style.transform = `translate(${a.x}px, ${a.y}px) rotate(${a.angle + Math.PI / 2}rad)`;
     });
   }

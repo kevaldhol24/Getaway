@@ -141,5 +141,5 @@ h2 { margin: 0; font-size: 26px; font-weight: 900; }
 .turbo .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: linear-gradient(90deg, #3fb8ff, #7ad0ff); opacity: 0.55; }
 .turbo span { position: relative; font-weight: 900; letter-spacing: 2px; font-size: 14px; }
 .turbo.on { border-color: #7ad0ff; box-shadow: 0 0 18px #3fb8ff; }
-.arrow.cp { border-bottom-color: #3fe07a; border-left-width: 12px; border-right-width: 12px; border-bottom-width: 24px; margin: -12px 0 0 -12px; }
+.arrow.goal { border-bottom-color: #00ff88; border-left-width: 16px; border-right-width: 16px; border-bottom-width: 32px; margin: -16px 0 0 -16px; filter: drop-shadow(0 0 2px #003a1c) drop-shadow(0 2px 3px #000); }
 #btn-drive { position: sticky; bottom: 0; box-shadow: 0 -12px 18px rgba(12, 22, 32, 0.9); }
