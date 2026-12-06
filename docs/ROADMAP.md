@@ -5,28 +5,29 @@ Tick items (`[x]`) as they're done. Don't start a phase before the one above it 
 ## Phase 0: Set-up
 
 - [x] Repo with CLAUDE.md, docs and session skills
-- [ ] Vite + TypeScript + Three.js scaffold, folder layout (`src/sim`, `src/world`, `src/ui`, `src/core`, `src/util`)
-- [ ] `src/util/rng.ts` (seeded RNG) and `src/sim/Tuning.ts` (all tunables)
-- [ ] Preview deploy workflow (copied from Fart Rafting) → a link per `preview/**` branch
-- [ ] `?stats` overlay (fps, draw calls, triangles)
+- [x] Vite + TypeScript + Three.js scaffold, folder layout (`src/sim`, `src/world`, `src/ui`, `src/core`, `src/util`)
+- [x] `src/util/rng.ts` (seeded RNG) and `src/sim/Tuning.ts` (all tunables)
+- [x] Deploy workflow → GitHub Pages on every push to `main`
+- [x] `?stats` overlay (fps, draw calls, triangles)
 
 ## Phase 1: Prototype (target: 3 days)
 
 Box cars, no art, no sound. Answers: is steering while your build grows fun for 3 minutes?
 
-- [ ] Endless grassland in seeded chunks with rocks and trees
-- [ ] Auto-drive car; steer by holding left/right half of the screen, A/D or arrows
-- [ ] Camera: ~60° tilt, north-up, look-ahead; toggles for tilt 90/60/45, rotate-with-car, zoom
-- [ ] Patrol cars and interceptors that chase and ram; spawn off screen with edge arrows
-- [ ] Wanted levels 1–3 over time; spike strips at 2 stars, roadblocks at 3
-- [ ] Health, damage, busted at 0
-- [ ] Coin bags, XP bar, level-up pauses with 3 cards
-- [ ] Weapons: roof gun, oil slick, mines, EMP; boosts: armour, magnet, turbo
-- [ ] Takedowns on obstacles and by weapons; combo multiplier
-- [ ] Busted screen: time, takedowns, score, best; instant restart
-- [ ] Hit feedback: shake, flash, scrap pop
-- [ ] `tools/run-sim.ts`: bot runs in Node (run length, cause of bust, stars reached)
-- [ ] Preview link to Keval
+- [x] Endless grassland in seeded chunks with rocks and trees
+- [x] Auto-drive car; steer by holding left/right half of the screen, A/D or arrows
+- [x] Camera: ~60° tilt, north-up, look-ahead; toggles for tilt 90/60/45, rotate-with-car, zoom
+- [x] Patrol cars and interceptors that chase and ram; spawn off screen with edge arrows
+- [x] Wanted levels 1–3 over time; spike strips at 2 stars, roadblocks at 3
+- [x] Health, damage, busted at 0
+- [x] Coin bags, XP bar, level-up pauses with 3 cards
+- [x] Weapons: roof gun, oil slick, mines, EMP; boosts: armour, magnet, turbo
+- [x] Takedowns on obstacles and by weapons; combo multiplier
+- [x] Busted screen: time, takedowns, score, best; instant restart
+- [x] Hit feedback: shake, flash, scrap pop
+- [x] `tools/run-sim.ts`: bot runs in Node (run length, damage by source, stars reached)
+- [x] Live link to Keval
+- [ ] Tuning from Keval's first playtest
 
 ## Kill gate (after Keval plays 5+ runs on his phone)
 

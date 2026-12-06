@@ -289,7 +289,7 @@ Three.js + TypeScript + Vite, reusing Fart Rafting's proven pieces (see `REUSE.m
 - **Collisions:** circles and boxes on a flat plane; no physics engine.
 - **World:** chunks of ~60 × 60 m generated from a seed around the car; old chunks recycled.
 - **Android:** Capacitor, built only in GitHub Actions from the `release` branch (signed .aab + .apk).
-- **Web:** CrazyGames, Playgama and Poki builds through a portal layer; Cloudflare Pages preview links for testing.
+- **Web:** CrazyGames, Playgama and Poki builds through a portal layer; GitHub Pages (https://kevaldhol24.github.io/Getaway/) for testing.
 
 Performance budget (mid-range Android phone):
 

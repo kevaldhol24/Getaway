@@ -13,6 +13,21 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-06: Phase 0 + playable prototype
+
+- Done: scaffolded Vite + TypeScript + Three.js. Wrote the sim in plain TypeScript (`src/sim/`): auto-drive car with
+  drift-y grip, seeded endless chunks of rocks and trees, police AI (patrol chases, interceptor leads you; both
+  dodge obstacles imperfectly), wanted stars 1-3 with spike strips and roadblocks, damage and bust, coin bags, XP,
+  level-up cards, 4 weapons and 3 boosts, takedowns with combo. Three.js view with instanced code-made toy cars,
+  trees and rocks, flashing light bars, particles, blasts and EMP rings, camera with the tilt / rotate / zoom
+  toggles, edge arrows. DOM HUD, start, cards, busted and pause screens. Bot balance tool `npm run sim`.
+  Headless screenshots at 1280x720 and 390x844 (phone). Deploy to GitHub Pages on every push to `main`.
+- Decided: GitHub Pages instead of Cloudflare previews; level-up heal 4 and XP +10 per level; thinner obstacles and
+  softer crash damage (all in DECISIONS.md).
+- Unfinished / broken: not yet played on a real phone; no sound; stars 4-5 not in the prototype by design.
+- Build: https://kevaldhol24.github.io/Getaway/
+- Pick up here: Keval's playtest feedback → tune → kill gate (`kill-gate` skill).
+
 ## 2026-12-06: Reset, concept, repo set-up
 
 - Done: reviewed why the previous 24 hours of game attempts felt weak (too many projects at once, asset-first ideas,

@@ -4,25 +4,36 @@
 
 | Item | State |
 | --- | --- |
-| Stage | Concept approved; prototype not started |
-| Code | None yet (repo has docs, CLAUDE.md and skills only) |
-| Engine | Three.js + TypeScript + Vite (+ Capacitor for Android) |
-| Last build | None |
-| Preview link | None yet |
-| Kill gate | Not reached |
+| Stage | Prototype playable; waiting for Keval's playtest and the kill gate |
+| Live build | https://kevaldhol24.github.io/Getaway/ (add `?stats` for fps) |
+| Engine | Three.js + TypeScript + Vite |
+| Version | 0.1.0 (prototype) |
+| Kill gate | Not reached: needs 5+ runs on Keval's phone |
+
+## What the prototype has
+
+- Endless grassland (seeded chunks) with rocks and trees; box-style toy cars, no sound.
+- Auto-drive; steer by holding the left/right half of the screen, A/D or arrows.
+- Patrol cars and interceptors that chase and ram; wanted 1-3 stars over time; spike strips at 2 stars,
+  roadblocks at 3.
+- Health; busted at 0. Coin bags, XP bar, level-up with 3 cards (game pauses). Each level-up heals 4.
+- Weapons: roof gun (starter), oil slick, mines, EMP. Boosts: armour, magnet, turbo. Up to level 5 each.
+- Takedowns: police crashing into obstacles, each other, roadblocks, or destroyed by weapons; combo multiplier.
+- Busted screen with time, takedowns, best combo, score, best score.
+- Pause screen with the camera toggles (tilt top/60/45, turn-with-car, zoom), shake and stats.
+- Edge arrows for off-screen police (red) and the nearest 3 coin bags (yellow).
 
 ## Next steps
 
-1. Scaffold the project (Vite + TS + Three.js) with the folder layout in `CLAUDE.md` → Code rules.
-2. Copy the preview-deploy workflow from Fart Rafting so every `preview/**` push gives Keval a link
-   (see `REUSE.md`; needs the Cloudflare secrets added to this repo).
-3. Build the prototype: tasks in `ROADMAP.md` → Phase 1.
-4. Hand Keval the preview link; run the kill gate after he plays 5+ runs.
+1. Keval plays 5+ runs on his phone and reports back (kill-gate questions in `ROADMAP.md`).
+2. Tune from his feedback (steering feel, difficulty, which camera setting).
+3. Run the kill gate (`kill-gate` skill). Pass → Phase 2.
 
-## Blockers / needs from Keval
+## Known gaps / risks
 
-- Cloudflare secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) added to this repo's GitHub settings for
-  preview links (same values as Fart Rafting's). Until then, builds can be published as Claude artifacts instead.
+- Bot runs only test stars 1-3; runs end around 3-3.5 min. Stars 4-5 (helicopters, tanks) come in Phase 2.
+- Frame rate not yet measured on a real phone (60 fps / 13 draw calls in headless Chrome at phone size).
+- No sound, no art pass, no save beyond the best score.
 
 ## Other KDIT games (context)
 

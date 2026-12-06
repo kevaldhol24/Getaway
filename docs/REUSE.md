@@ -11,7 +11,7 @@ every piece listed here.
 
 | Piece | Files in TootRapids | Copy at | Adapt |
 | --- | --- | --- | --- |
-| Preview links | `.github/workflows/preview-deploy.yml` | Phase 0 | Cloudflare Pages project name `getaway` (create it on first deploy); drop the performance branch line. Needs `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` secrets in this repo |
+| ~~Preview links~~ | Not needed: this repo deploys to GitHub Pages (`.github/workflows/pages.yml`) | Done | — |
 | Renderer basics | `src/core/Renderer.ts` (pixel-ratio cap, adaptive resolution, colour grade) | Phase 0–1 | Keep the adaptive resolution; the colour grade is optional (this game has its own look) |
 | Stats overlay | `?stats` handling (search `stats` in `src/core/Game.ts`) | Phase 0 | Fps, draw calls, triangles |
 | Touch detection | `src/core/touch.ts`, `src/core/wakeLock.ts` | Phase 1 | Controls themselves are new (hold left/right half), only detection and wake lock are reused |

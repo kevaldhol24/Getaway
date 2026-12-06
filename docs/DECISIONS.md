@@ -5,6 +5,9 @@ Keval and add a new row (don't delete the old one).
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 6 Dec 2026 | Every level-up heals 4 health; XP needed rises by 10 per level (first 10) | Without healing, bot runs ended at ~1.4 min; a bigger heal (10) snowballed to 8+ min. These values give ~3-3.5 min at stars 1-3 |
+| 6 Dec 2026 | Obstacle density 2-5 rocks + 3-7 trees per 60 m chunk; crash damage 9, rams 7 / 10 | Obstacles caused most damage at first; thinner world keeps rocks a tool, not a wall |
+| 6 Dec 2026 | Builds deploy to GitHub Pages from `main` (https://kevaldhol24.github.io/Getaway/), not Cloudflare previews | Keval enabled Pages; a public repo needs no secrets; one link to remember |
 | 6 Dec 2026 | Docs in this repo are the source of truth for every session; CLAUDE.md rules + session-start / session-end skills keep them current | Any session in any account can pick up without re-explaining |
 | 6 Dec 2026 | Next game: solo top-down police chase mixed with a survivor-style build loop (working title Getaway) | Police chase alone is a crowded clone market; no major game pairs it with level-up builds |
 | 6 Dec 2026 | Engine for Getaway: Three.js + TypeScript + Vite, Capacitor for Android | Light game; reuses Fart Rafting's proven pipeline |

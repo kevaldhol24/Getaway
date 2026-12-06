@@ -81,12 +81,15 @@ Proven pieces (Android CI, portal layer, save, telemetry, touch controls, econom
 
 ## Testing and builds
 
-- `npx tsx tools/run-sim.ts` (once it exists): bot runs in Node to check balance (run length, deaths, wanted level
-  reached). Use it whenever enemies, weapons or tuning change.
+- `npm run sim -- [runs] [skill]` (`tools/run-sim.ts`): bot runs in Node with the real sim; prints run length, stars,
+  takedowns, level and damage by source. Use it whenever enemies, weapons or tuning change. `MAX_MIN=8` caps a run.
+  Baseline (6 Dec 2026, prototype, stars 1-3): median run ~3-3.5 min at skill 0.7.
 - Visual checks: headless Chrome via puppeteer-core with `--use-angle=swiftshader --enable-unsafe-swiftshader`;
-  screenshot the game. Swiftshader is far too slow for timing; frame rate is measured on Keval's phone.
-- Keval tests from a **preview link** (Cloudflare Pages, a `preview/**` branch) and from **Android builds** made in
-  GitHub Actions. Use the `playtest-build` skill to hand him a build. Never tell him to run a command.
+  screenshot the game (`tools/screens.cjs`, needs `npx vite preview --port 4180` running). Swiftshader is far too slow
+  for timing; frame rate is measured on Keval's phone (`?stats`).
+- Keval plays the **live build on GitHub Pages: https://kevaldhol24.github.io/Getaway/**, deployed by
+  `.github/workflows/pages.yml` on every push to `main` (about a minute). So `main` must always build and run. Later,
+  **Android builds** come from GitHub Actions. Use the `playtest-build` skill to hand him a build. Never tell him to run a command.
 
 ## Git
 
