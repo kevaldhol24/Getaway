@@ -170,19 +170,29 @@ function moveCar(run: Run, dt: number): void {
   const drift = run.options.drift;
   const turn = CAR.turn * tyres * (drift ? DRIFT.turn : 1);
   fall(car, dt);
-  // Thrown by a hit, or spun out (a hit or your own oil): no control until it settles; the tyres just scrub.
-  if (car.y > 0 || car.spin > 0) {
-    skid(car, dt);
-    car.spin = Math.max(0, car.spin - (car.y > 0 ? 0 : dt));
+  // Thrown into the air by a hit: it flies on (spinning) until it lands.
+  if (car.y > 0) {
+    car.heading += car.spinRate * dt;
     car.yaw = 0;
     car.x += car.vx * dt;
     car.z += car.vz * dt;
     carObstacles(run);
     return;
   }
+  // Spun by a hit (or your own oil): the nose swings round for a moment and steering waits, but the engine keeps
+  // driving (Keval: the car must never stop on a hit).
+  const spinning = car.spin > 0;
+  if (spinning) {
+    car.heading += car.spinRate * dt;
+    car.spinRate *= Math.max(0, 1 - CP.spinDamp * dt);
+    car.spin = Math.max(0, car.spin - dt);
+    car.yaw = 0;
+  }
   // Drift steering: holding a side breaks traction (the car slides); straight ahead the grip returns.
   const grip = drift ? (run.steer !== 0 ? DRIFT.grip * tyres : DRIFT.recover * tyres) : CAR.grip;
-  if (drift) {
+  if (spinning) {
+    // (heading already turned above)
+  } else if (drift) {
     // The turn rate eases towards the steering (in quickly, out quicker), so drifts flow instead of snapping.
     const want = run.steer * turn;
     const rate = (run.steer !== 0 ? DRIFT.turnIn : DRIFT.turnOut) * dt;

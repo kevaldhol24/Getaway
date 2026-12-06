@@ -27,8 +27,8 @@ Our Chase mode (all numbers in `CHASE` and `TURBO` in `src/sim/Tuning.ts`):
 - **Speed:** top speed 24 m/s (was 17): it has to feel fast, not just read fast.
 - **Crashes (v0.9.0, `src/sim/collide.ts`, `CRASH_PHYSICS`):** cars are capsules the size of their bodies (no more
   sinking into each other); hits are rigid-body impulses by mass with bounce; an off-centre hit spins the car; a hard
-  one throws it into the air (a head-on police ram: ~1.6 m up, knocked backwards, ~0.8 s out of control while the tyres
-  scrub). Sparks and shake on big hits.
+  one throws it into the air (a head-on police ram: ~1.6 m up, spinning). Your car never stops on a hit: the engine keeps
+  driving through the spin (speed dips to ~18 of 24 m/s and is back in ~1 s); police still skid out. Sparks and shake on big hits.
 - **Police brains (`POLICE_AI`):** each police car has a job by its id: ram, cut you off (aim where you'll be), or
   flank one side then turn in; they look ~1 s ahead and steer round each other, slow down to turn when you're behind
   them, and ease off for 0.7 s after hitting you instead of pushing into you.

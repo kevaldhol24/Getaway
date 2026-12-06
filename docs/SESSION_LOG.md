@@ -13,6 +13,12 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-06: Car keeps running through hits (v0.9.1)
+
+- Done: Keval didn't like the car stopping on a hit. The player's car now keeps its engine on while spun (no scrub);
+  head-on: speed dips to ~18 m/s and is back to ~23 in ~1 s. Police still scrub and stop.
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.9.1)
+
 ## 2026-12-06: Real crashes, smarter police (v0.9.0)
 
 - Done: new `src/sim/collide.ts`: capsule collisions for cars (vs cars and rocks/trees), impulse physics with mass,
