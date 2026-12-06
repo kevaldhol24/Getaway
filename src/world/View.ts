@@ -114,7 +114,7 @@ export class View {
     add('mine', new Pool(mineGeometry(), matte(), 20));
     add('spike', new Pool(spikeGeometry(), matte(), 20));
     // Tyre marks left while the car slides (drift steering).
-    add('skid', new Pool(new THREE.PlaneGeometry(0.42, 0.9).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x1d2a16, transparent: true, opacity: 0.35, depthWrite: false }), 600));
+    add('skid', new Pool(new THREE.PlaneGeometry(1.0, 0.38).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x1d2a16, transparent: true, opacity: 0.35, depthWrite: false }), 600));
     add('particle', new Pool(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), 400));
 
     for (let i = 0; i < 6; i++) {
@@ -301,16 +301,21 @@ export class View {
     const slip = speed > 5 ? Math.abs(Math.atan2(Math.sin(Math.atan2(car.vz, car.vx) - car.heading), Math.cos(Math.atan2(car.vz, car.vx) - car.heading))) : 0;
     this.skidTimer -= dt;
     if (dt > 0 && slip > 0.22 && this.skidTimer <= 0) {
-      this.skidTimer = 0.035;
+      this.skidTimer = 0.022;
       const fx = Math.cos(car.heading), fz = Math.sin(car.heading);
-      for (const side of [-0.85, 0.85]) this.skids.push({ x: car.x - fx * 1.1 - fz * side, z: car.z - fz * 1.1 + fx * side, rot: -car.heading, t: 0 });
+      for (const side of [-0.85, 0.85]) this.skids.push({ x: car.x - fx * 1.1 - fz * side, z: car.z - fz * 1.1 + fx * side, rot: -Math.atan2(car.vz, car.vx), t: 0 });
+      // A puff of tyre smoke from the outside rear wheel in a hard slide.
+      if (slip > 0.38 && Math.random() < 0.5) {
+        const side = Math.random() < 0.5 ? -0.85 : 0.85;
+        this.particles.push({ x: car.x - fx * 1.3 - fz * side, y: 0.4, z: car.z - fz * 1.3 + fx * side, vx: -car.vx * 0.1, vy: 1.2, vz: -car.vz * 0.1, life: 0.7, max: 0.7, size: 0.7, color: new THREE.Color(0xe8ecef), spin: 1 });
+      }
       if (this.skids.length > 590) this.skids.splice(0, this.skids.length - 590);
     }
     const P = this.pools.skid;
     for (const s of this.skids) {
       s.t += dt;
       const k = Math.max(0, 1 - s.t / 4);
-      P.put(s.x, 0.03, s.z, s.rot + Math.PI / 2, 1, 1, k);
+      P.put(s.x, 0.03, s.z, s.rot, 1, 1, k);
     }
     this.skids = this.skids.filter((s) => s.t < 4);
     P.end();

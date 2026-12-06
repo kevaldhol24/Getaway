@@ -13,6 +13,17 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-06: Arcade drift rebuilt (v0.5.0)
+
+- Done: Keval said our drift wasn't good next to Super Retro Chase (CrazyGames, InsertCoin Games, Unity; its page
+  only says "super easy drifting"). Measured ours with the new `tools/drift-test.ts`: v0.4.0 slid up to 145° and lost
+  42% speed. Rebuilt: eased turn rate, velocity rotated by angle (speed kept), quick grip recovery. Now 35° slide,
+  98% speed, straight in 0.22 s. Tyre marks now continuous along the path, plus smoke puffs in hard slides.
+- Decided: see DECISIONS.md.
+- Unfinished: feel can only be judged on Keval's phone; values are in DRIFT (Tuning.ts) for quick tweaks.
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.5.0)
+- Pick up here: Keval's verdict on the drift → tweak DRIFT (more slide = lower `grip`, faster turn = higher `turn`).
+
 ## 2026-12-06: Experiments (no gun, drift steering, obstacles switch)
 
 - Done: Keval asked to remove the gun, add a switch to turn off all obstacles, and make steering drift-only, as an

@@ -5,6 +5,8 @@ Keval and add a new row (don't delete the old one).
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 6 Dec 2026 | Drift rebuilt as arcade "easy drift": eased turn rate (`yaw`), velocity direction rotated towards the nose by angle (speed kept), slide grip 4, recover grip 9, turn x1.05. Measured by `tools/drift-test.ts`: 35° slide, 98% speed kept, straight in 0.22 s | Keval: our drift felt bad next to Super Retro Chase. The v0.4.0 drift slid up to 145° (a spin) and lost 42% speed; blending velocity vectors shortened them in a slide |
+| 6 Dec 2026 | Match other games' feel, never their name, art or levels | Copying mechanics is fine; Fart Rafting already had an impersonation notice |
 | 6 Dec 2026 | Experiments as Settings switches (may be reverted): roof gun off by default (hidden, still owned), drift steering on by default (DRIFT in Tuning.ts), a rocks-and-trees on/off switch | Keval wants the gun gone, drift-only steering and a no-obstacles option, but may revert, so each is one switch |
 | 6 Dec 2026 | Revision 3: heist crates (run-only boost picks) removed; all upgrades only in the garage | Second playtest: the pick screen interrupted a good escape |
 | 6 Dec 2026 | Busted also when boxed in: bust meter fills with 2+ chasers (or chaser + obstacle) within 3.6 m, x2 when slower than 8 m/s, full at 2 s, empties at 1/s | Keval: police should be able to surround and bust you. A pure "stopped and touching" rule never triggered with auto-drive (bumps knock police off) |

@@ -92,6 +92,8 @@ Proven pieces (Android CI, portal layer, save, telemetry, touch controls, econom
   takedowns, cash, damage by source and how each run ended (damage or cornered). Use it whenever enemies, weapons or tuning change. `MAX_MIN=8` caps a run.
   Baseline (6 Dec 2026, v0.3.0): no gear ~1 min, mid gear ~1.3 min (the bot robs non-stop, never lies low).
   `?dev` in the URL exposes `window.__run()` for headless checks (e.g. teleport the car next to a treasure).
+- `npx tsx tools/drift-test.ts` (`DRIFT=0` for the old steering): slide angle, speed kept and recovery time of the
+  drift. Run it whenever DRIFT or CAR changes. Targets: slide 20-40°, speed ≥ 90%, straight within ~0.4 s.
 - Visual checks: headless Chrome via puppeteer-core with `--use-angle=swiftshader --enable-unsafe-swiftshader`;
   screenshot the game (`tools/screens.cjs`, needs `npx vite preview --port 4180` running). Swiftshader is far too slow
   for timing; frame rate is measured on Keval's phone (`?stats`).

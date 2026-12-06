@@ -7,7 +7,7 @@
 | Stage | Prototype, revision 3 + experiments (no gun, drift, obstacles switch); waiting for Keval's playtest |
 | Live build | https://kevaldhol24.github.io/Getaway/ (add `?stats` for fps) |
 | Engine | Three.js + TypeScript + Vite |
-| Version | 0.4.0 (prototype) |
+| Version | 0.5.0 (prototype) |
 | Kill gate | Retry after revision 2 (first playtest: controls, camera, smoothness passed; difficulty and progression failed) |
 
 ## What the prototype has (revision 3)

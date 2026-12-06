@@ -68,6 +68,19 @@ function drive(o: { heading: number; vx: number; vz: number }, top: number, acce
   o.vz = vz;
 }
 
+/**
+ * Drift handling: swings the direction of travel round towards the nose (by `grip` per second, as an angle, so the
+ * speed is kept through the slide), then speeds up or slows down towards `top`.
+ */
+function slide(o: { heading: number; vx: number; vz: number }, top: number, accel: number, grip: number, dt: number): void {
+  let speed = Math.hypot(o.vx, o.vz);
+  const dir = speed > 0.5 ? Math.atan2(o.vz, o.vx) : o.heading;
+  const next = dir + angleTo(dir, o.heading) * Math.min(1, grip * dt);
+  speed = speed < top ? Math.min(top, speed + accel * dt) : Math.max(top, speed - accel * 1.5 * dt);
+  o.vx = Math.cos(next) * speed;
+  o.vz = Math.sin(next) * speed;
+}
+
 function hurt(run: Run, amount: number, source: HitSource): void {
   const car = run.car;
   if (car.invuln > 0) return;
@@ -151,6 +164,12 @@ function moveCar(run: Run, dt: number): void {
   if (car.spin > 0) {
     car.heading += car.spinRate * dt;
     grip = 1.5;
+  } else if (drift) {
+    // The turn rate eases towards the steering (in quickly, out quicker), so drifts flow instead of snapping.
+    const want = run.steer * turn;
+    const rate = (run.steer !== 0 ? DRIFT.turnIn : DRIFT.turnOut) * dt;
+    car.yaw += Math.max(-turn * rate, Math.min(turn * rate, want - car.yaw));
+    car.heading += car.yaw * dt;
   } else car.heading += run.steer * turn * dt;
   car.spin = Math.max(-1, car.spin - dt);
   let top = CAR.speed * (1 + L.engine * GARAGE.car.engine.per) * (car.slowed > 0 ? DAMAGE.spikeSpeed : 1);
@@ -161,7 +180,8 @@ function moveCar(run: Run, dt: number): void {
       top *= 1 - DRIFT.slideDrag * Math.min(1, slip / (Math.PI / 2));
     }
   }
-  drive(car, top, CAR.accel, grip, dt);
+  if (drift && car.spin <= 0) slide(car, top, CAR.accel, grip, dt);
+  else drive(car, top, CAR.accel, grip, dt);
   car.x += car.vx * dt;
   car.z += car.vz * dt;
 

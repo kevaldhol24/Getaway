@@ -11,7 +11,7 @@ deletions.
 
 | Switch | Default | What it does |
 | --- | --- | --- |
-| Drift steering | On | Holding a side breaks traction: the car swings round faster and slides, leaving tyre marks; straight ahead the grip comes back. Sliding bleeds speed. Off = the old grippy steering |
+| Drift steering | On | Arcade "easy drift" (v0.5.0, aiming at the feel of Super Retro Chase on CrazyGames, not its look): the turn eases in and out, the tail slides out ~35° while a side is held, speed is kept through the slide (~98%), and the car straightens in ~0.2 s when you let go; tyre marks and smoke. Off = the old grippy steering |
 | Rocks and trees | On | Off = an empty plain (testing the chase on its own) |
 | Roof gun | Off | Off = the gun is hidden in the garage and never put on the car (it stays owned) |
 

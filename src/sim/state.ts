@@ -43,6 +43,8 @@ export interface Car {
   /** Seconds left spinning out (own oil), and the spin rate. */
   spin: number;
   spinRate: number;
+  /** How fast the car is turning right now (rad/s): eases towards the steering, for smooth drifts. */
+  yaw: number;
 }
 
 /** What a police car is doing: patrolling (not after you), guarding loot, chasing you, or parked in a roadblock. */
@@ -152,6 +154,7 @@ export function newRun(seed: number, loadout: Loadout = EMPTY_LOADOUT, options: 
   const car: Car = {
     x: 0, z: 0, heading: -Math.PI / 2, vx: 0, vz: -CAR.speed * 0.6, hp: maxHp, maxHp, invuln: 0, slowed: 0, spin: 0,
     spinRate: 0,
+    yaw: 0,
   };
   return {
     seed,

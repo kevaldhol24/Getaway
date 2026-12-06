@@ -19,10 +19,13 @@ export const CAR = {
 };
 
 /**
- * Drift steering (experiment, on by default; Settings → Experiments): while a side is held the tyres lose grip, so
- * the car swings round faster and slides; let go and grip comes back. Sliding sideways bleeds speed.
+ * Arcade drift steering (experiment, on by default; Settings → Experiments), "easy drift" style:
+ * - the car's turn eases in and out (`turnIn` / `turnOut` per second towards the target turn rate), never snaps;
+ * - while a side is held the tyres slide at `grip` (the velocity lags the nose, so the tail swings out);
+ * - straight ahead the grip comes back fast at `recover`, so you come out of a drift clean;
+ * - speed is kept through the slide (`slideDrag` small), so drifting is never a punishment.
  */
-export const DRIFT = { turn: 1.2, grip: 1.15, recover: 3.4, slideDrag: 0.3 };
+export const DRIFT = { turn: 1.05, turnIn: 6, turnOut: 9, grip: 4, recover: 9, slideDrag: 0.05 };
 
 export const DAMAGE = {
   obstacle: 10,
