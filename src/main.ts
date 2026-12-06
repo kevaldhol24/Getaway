@@ -2,7 +2,6 @@ import './ui/style.css';
 import { Input } from './core/Input';
 import { loadProfile, saveProfile } from './core/Profile';
 import { loadSettings, saveSettings, type Settings } from './core/Settings';
-import { chooseCrate } from './sim/crates';
 import { bankRun, buyCar, buyWeapon, loadoutOf, toggleEquip } from './sim/garage';
 import { newRun, scoreOf, type CarUpgradeId, type Run, type WeaponId } from './sim/state';
 import { step } from './sim/step';
@@ -20,7 +19,7 @@ const touchHint = document.getElementById('touch-hint')!;
 const pauseEl = document.getElementById('pause')!;
 
 let run: Run = newRun(1);
-let phase: 'garage' | 'playing' | 'paused' | 'crate' | 'busted' = 'garage';
+let phase: 'garage' | 'playing' | 'paused' | 'busted' = 'garage';
 let acc = 0;
 let last = performance.now();
 let firstRun = true;
@@ -61,17 +60,6 @@ function endRun(): void {
   const { levels, unlocked } = bankRun(profile, run, score);
   saveProfile(profile);
   hud.busted(run, score, profile.best, levels, profile.level, unlocked);
-}
-
-function pick(i: number): void {
-  if (phase !== 'crate') return;
-  chooseCrate(run, i);
-  if (run.mode === 'crate') hud.crate(run.cards, pick);
-  else {
-    phase = 'playing';
-    hud.show(null);
-    input.clearTouches();
-  }
 }
 
 // ---------- pause and settings ----------
@@ -119,7 +107,6 @@ input.onKey = (code) => {
   if ((code === 'Space' || code === 'Enter') && phase === 'garage') start();
   else if ((code === 'Space' || code === 'Enter') && phase === 'busted') showGarage();
   else if (code === 'KeyP') pause(phase === 'playing');
-  else if (phase === 'crate' && /^Digit[1-3]$/.test(code)) pick(Number(code.slice(5)) - 1);
 };
 document.getElementById('btn-drive')!.addEventListener('click', start);
 document.getElementById('btn-again')!.addEventListener('click', start);
@@ -162,10 +149,9 @@ function edgeArrows(): void {
 function reactTo(run: Run): void {
   for (const e of run.events) {
     if (e.type === 'hit') hud.hit();
-    else if (e.type === 'rob') hud.toast(`Heist! +$${e.cash}`);
+    else if (e.type === 'rob') hud.toast(`Gold! +$${e.cash}`);
     else if (e.type === 'star' && e.up) hud.toast(`${'★'.repeat(e.stars)} Wanted`, 'bad');
     else if (e.type === 'star' && e.stars === 0) hud.toast('Lost them!', 'cool');
-    else if (e.type === 'blocked') hud.toast('Shield!', 'cool');
     else if (e.type === 'oil') hud.toast('Your own oil!', 'bad');
   }
 }
@@ -188,10 +174,7 @@ function frame(now: number): void {
     }
     if (steps >= 6) acc = 0;
     reactTo(run);
-    if (run.mode === 'crate') {
-      phase = 'crate';
-      hud.crate(run.cards, pick);
-    } else if (run.mode === 'busted') endRun();
+    if (run.mode === 'busted') endRun();
   }
 
   view.render(run, settings, phase === 'playing' || phase === 'busted' ? dt : 0);
@@ -218,6 +201,9 @@ function frame(now: number): void {
 
   requestAnimationFrame(frame);
 }
+
+// Dev hook for headless checks (?dev): window.__run() is the current run.
+if (new URLSearchParams(location.search).has('dev')) (window as unknown as { __run: () => Run }).__run = () => run;
 
 // A first step builds the world round the start, so it shows behind the garage.
 step(run);

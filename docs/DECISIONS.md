@@ -5,6 +5,10 @@ Keval and add a new row (don't delete the old one).
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 6 Dec 2026 | Revision 3: heist crates (run-only boost picks) removed; all upgrades only in the garage | Second playtest: the pick screen interrupted a good escape |
+| 6 Dec 2026 | Busted also when boxed in: bust meter fills with 2+ chasers (or chaser + obstacle) within 3.6 m, x2 when slower than 8 m/s, full at 2 s, empties at 1/s | Keval: police should be able to surround and bust you. A pure "stopped and touching" rule never triggered with auto-drive (bumps knock police off) |
+| 6 Dec 2026 | Car-to-car hits use mass and momentum (player 1, police 1.25 + 0.1 per star, bounce 0.35); chasers within 11 m ram straight at you at 1.22x speed | Police felt like you were transparent to them |
+| 6 Dec 2026 | Guards stay on their treasure until it's grabbed; treasure is a gold crate instead of a cash van | Keval's call |
 | 6 Dec 2026 | Revision 2 tuning: heat rob 15 (+3/star), takedown 2, ram 1.5; stars at 10/35/75/130/200 heat; loot 70-110 m away, respawn 12 s, $40 + $15/star; wreck $3; rams 6/9 (+15%/star); prices and unlock levels in Tuning.ts | First values sent the bot to 5 stars in 40 s with far too much cash |
 | 6 Dec 2026 | Weapons only target police that are chasing you or blocking; at 0 stars no police hurts or hunts you | Otherwise the auto-gun started fights on its own and bumping a patrol at 0 stars hurt |
 | 6 Dec 2026 | Revision 2 (option B): heists of guarded loot + GTA-style heat (stars 0-5, rise with crimes, cool when lying low); weapons unlocked by player level and bought/upgraded with cash in a garage between runs (2 slots); run-only boosts only from heist crates; no mid-run level-ups; own mines and oil hurt you; no scattered coin bags; police scale with stars. Replaces the survivor-style level-up loop | First playtest: could never get busted, level-ups every 10-15 s felt cheap, no risk. Keval wanted upgrades between runs; B keeps some in-run variety (earned crates) so runs don't all feel the same |

@@ -78,17 +78,17 @@ export function treeGeometry(): THREE.BufferGeometry {
   ]);
 }
 
-/** An armoured cash van: boxy, dark green, a gold stripe and a gold roof sign. Faces +x. */
-export function vanGeometry(): THREE.BufferGeometry {
+/** A treasure crate: a banded wooden chest heaped with gold bars. */
+export function treasureGeometry(): THREE.BufferGeometry {
   const parts = [
-    box(4.4, 1.6, 2.2, -0.2, 1.3, 0, 0x2f5a3c),
-    box(1.2, 1.1, 2.1, 2.3, 1.05, 0, 0x3b7049),
-    box(0.5, 0.5, 2.0, 2.55, 1.35, 0, 0x26313f),
-    box(4.45, 0.25, 2.25, -0.2, 1.2, 0, 0xffc93a),
-    box(1.4, 0.5, 0.2, -0.4, 2.35, 0, 0xffd84a),
+    box(2.2, 1.3, 1.6, 0, 0.65, 0, 0x8a5a2b),
+    box(2.3, 0.18, 1.7, 0, 0.25, 0, 0x5c3a1a),
+    box(2.3, 0.18, 1.7, 0, 1.15, 0, 0x5c3a1a),
+    box(0.2, 1.36, 1.66, -0.75, 0.66, 0, 0xd9a520),
+    box(0.2, 1.36, 1.66, 0.75, 0.66, 0, 0xd9a520),
   ];
-  for (const sx of [1.6, -1.6])
-    for (const sz of [1, -1]) parts.push(painted(new THREE.CylinderGeometry(0.5, 0.5, 0.45, 10).rotateX(Math.PI / 2).translate(sx, 0.5, sz * 1.05), 0x1d1f24));
+  const bars: [number, number, number][] = [[-0.5, 1.45, -0.35], [0.1, 1.45, -0.35], [0.6, 1.45, -0.35], [-0.5, 1.45, 0.35], [0.1, 1.45, 0.35], [0.6, 1.45, 0.35], [-0.2, 1.75, 0], [0.4, 1.75, 0]];
+  for (const [x, y, z] of bars) parts.push(box(0.55, 0.3, 0.6, x, y, z, 0xffd23a));
   return merge(parts);
 }
 

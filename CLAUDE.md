@@ -86,8 +86,9 @@ Proven pieces (Android CI, portal layer, save, telemetry, touch controls, econom
 ## Testing and builds
 
 - `npm run sim -- [runs] [skill]` (`tools/run-sim.ts`): bot runs in Node with the real sim; prints run length, stars,
-  takedowns, level and damage by source. Use it whenever enemies, weapons or tuning change. `MAX_MIN=8` caps a run.
-  Baseline (6 Dec 2026, prototype, stars 1-3): median run ~3-3.5 min at skill 0.7.
+  takedowns, cash, damage by source and how each run ended (damage or cornered). Use it whenever enemies, weapons or tuning change. `MAX_MIN=8` caps a run.
+  Baseline (6 Dec 2026, v0.3.0): no gear ~1 min, mid gear ~1.3 min (the bot robs non-stop, never lies low).
+  `?dev` in the URL exposes `window.__run()` for headless checks (e.g. teleport the car next to a treasure).
 - Visual checks: headless Chrome via puppeteer-core with `--use-angle=swiftshader --enable-unsafe-swiftshader`;
   screenshot the game (`tools/screens.cjs`, needs `npx vite preview --port 4180` running). Swiftshader is far too slow
   for timing; frame rate is measured on Keval's phone (`?stats`).

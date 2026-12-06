@@ -4,7 +4,20 @@ Agreed 6 Dec 2026. This is the spec. Change it only with Keval's agreement, and 
 `DECISIONS.md`. (A copy with a diagram lives in Claude Docs: https://claude.ai/artifact/MDksMoYR7xqbvPVHwibuh6 —
 this file is the source of truth.)
 
-## Revision 2 (6 Dec 2026, after the first playtest): read this first
+## Revision 3 (6 Dec 2026, after the second playtest): read this first
+
+Changes on top of revision 2 (below); where they disagree, this wins.
+
+- **No run-only boosts, no picks during a run at all.** Heist crates were removed: the pick screen broke the flow
+  mid-escape. Every upgrade lives in the garage between runs.
+- **Busted when boxed in**, not only at 0 health: with 2+ police chasers (or a chaser and an obstacle) close round
+  you, a BUSTING meter fills (faster when you're slowed); drive clear and it empties. Full = busted ("Boxed in!").
+- **Real car hits:** police rams shove your car by physics (mass and momentum; police get heavier with stars) and can
+  knock your nose round. Close chasers stop leading and drive straight into you, faster.
+- **Guards never leave their treasure** until it's grabbed (wanted level and bumps don't pull them away).
+- **Gold treasure crates** (a chest heaped with gold bars, a gold ring and a light beam) replace the cash vans.
+
+## Revision 2 (6 Dec 2026, after the first playtest)
 
 Keval's first playtest: steering, camera and smoothness passed, but he could never get busted (free gun, police died in
 two shots), level-ups every 10-15 s felt cheap, his own mines and oil couldn't hurt him, and coin bags everywhere had no

@@ -13,6 +13,19 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-06: Revision 3 (boxed-in busts, physical rams, no in-run picks)
+
+- Done: second playtest feedback: only busted at 0 health; police felt like the player was transparent to them; the
+  crate pick broke the flow; guards left their treasure; wanted something other than a van. Removed heist crates and
+  all run-only boosts; added the boxed-in bust meter (HUD "BUSTING" bar, results title "Boxed in!"); mass-and-momentum
+  car hits with a nose knock; close chasers ram straight at you, faster; guards stay put until the treasure is
+  grabbed; gold treasure crate model. `?dev` exposes `window.__run()` for headless checks.
+- Decided: revision 3 (DECISIONS.md).
+- Unfinished / broken: bot runs (~1 min, no gear) still die mostly to damage because the bot never lies low;
+  boxed-in busts happen but rarely for the bot. Judge on Keval's phone.
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.3.0)
+- Pick up here: Keval's third playtest → tune → kill gate.
+
 ## 2026-12-06: Revision 2 (heists, heat, garage)
 
 - Done: Keval's first playtest: steering, camera (60°) and smoothness good; he could never get busted (free gun,

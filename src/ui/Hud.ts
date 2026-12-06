@@ -1,6 +1,5 @@
-import type { BoostId, Run, WeaponId, CarUpgradeId } from '../sim/state';
-import { GARAGE, HEAT } from '../sim/Tuning';
-import { BOOSTS } from '../sim/crates';
+import type { Run, WeaponId, CarUpgradeId } from '../sim/state';
+import { BUST, GARAGE, HEAT } from '../sim/Tuning';
 import {
   CAR_INFO, CAR_ORDER, MAX_LEVEL, WEAPON_INFO, WEAPON_ORDER, carPrice, weaponPrice, weaponState, xpToNext, type Profile,
 } from '../sim/garage';
@@ -9,13 +8,14 @@ const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySe
 const time = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t) % 60).padStart(2, '0')}`;
 const pips = (n: number) => `<span class="pips">${Array.from({ length: MAX_LEVEL }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
 
-export type ScreenId = 'garage' | 'crate' | 'busted' | 'pause';
+export type ScreenId = 'garage' | 'busted' | 'pause';
 
 /** The HUD and the screens (garage, heist crate, busted, pause): plain DOM over the canvas. */
 export class Hud {
   private hp = $('.bar.hp');
   private hpFill = $('.bar.hp .fill');
-  private shields = $('.shields');
+  private bustBar = $('.bustbar');
+  private bustFill = $('.bustbar .fill');
   private stars = $('.stars');
   private heat = $('.heat');
   private clock = $('.time');
@@ -29,7 +29,6 @@ export class Hud {
   private arrowEls: HTMLElement[] = [];
   private lastCombo = 0;
   private starCount = -1;
-  private shieldCount = -1;
   private toastTimer = 0;
 
   update(run: Run): void {
@@ -37,10 +36,8 @@ export class Hud {
     const hp = car.hp / car.maxHp;
     this.hpFill.style.width = `${Math.max(0, hp) * 100}%`;
     this.hp.classList.toggle('low', hp < 0.3);
-    if (this.shieldCount !== car.shields) {
-      this.shieldCount = car.shields;
-      this.shields.innerHTML = '<i></i>'.repeat(car.shields);
-    }
+    this.bustBar.classList.toggle('on', run.bust > 0.05);
+    this.bustFill.style.width = `${Math.min(1, run.bust / BUST.time) * 100}%`;
     if (this.starCount !== run.stars) {
       this.starCount = run.stars;
       this.stars.innerHTML = HEAT.stars.map((_, i) => `<span class="${i < run.stars ? '' : 'off'}">★</span>`).join('');
@@ -96,23 +93,12 @@ export class Hud {
   }
 
   show(id: ScreenId | null): void {
-    for (const s of ['garage', 'crate', 'busted', 'pause']) $(`#${s}`).classList.toggle('hidden', s !== id);
+    for (const s of ['garage', 'busted', 'pause']) $(`#${s}`).classList.toggle('hidden', s !== id);
     $('#hud').classList.toggle('hidden', id === 'garage' || (id === 'pause' && $('#pause').dataset.from === 'garage'));
   }
 
-  crate(cards: BoostId[], pick: (i: number) => void): void {
-    const box = $('#crate .cards');
-    box.innerHTML = cards
-      .map((id, i) => {
-        const b = BOOSTS[id];
-        return `<button class="card" data-i="${i}"><div class="badge" style="background:${b.colour}">${b.icon}</div><div class="text"><span class="name">${b.name}</span><span class="about">${b.about}</span></div><span class="key">Press ${i + 1}</span></button>`;
-      })
-      .join('');
-    box.querySelectorAll<HTMLButtonElement>('.card').forEach((b) => b.addEventListener('click', () => pick(Number(b.dataset.i))));
-    this.show('crate');
-  }
-
   busted(run: Run, score: number, best: number, levels: number, level: number, unlocked: WeaponId[]): void {
+    $('#busted h1').textContent = run.bustedBy === 'cornered' ? 'Boxed in!' : 'Busted';
     $('#busted .result').innerHTML = `
       <span>Survived</span><b>${time(run.time)}</b>
       <span>Robberies</span><b>${run.robberies}</b>

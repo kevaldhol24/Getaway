@@ -8,7 +8,6 @@ import { CAR, GARAGE, type PoliceKind } from './Tuning';
  */
 
 export type WeaponId = 'gun' | 'oil' | 'mines' | 'emp';
-export type BoostId = 'repair' | 'nitro' | 'shield' | 'overdrive' | 'plating' | 'grip';
 export type CarUpgradeId = 'health' | 'armour' | 'engine' | 'grip';
 
 /** What the garage puts on the car for a run. */
@@ -36,8 +35,6 @@ export interface Car {
   /** Seconds left spinning out (own oil), and the spin rate. */
   spin: number;
   spinRate: number;
-  /** Hits a shield will still block. */
-  shields: number;
 }
 
 /** What a police car is doing: patrolling (not after you), guarding loot, chasing you, or parked in a roadblock. */
@@ -86,7 +83,6 @@ export type HitSource = 'obstacle' | 'ram' | 'roadblock' | 'spikes' | 'mine';
 
 export type SimEvent =
   | { type: 'hit'; x: number; z: number; amount: number; source: HitSource }
-  | { type: 'blocked'; x: number; z: number }
   | { type: 'crash'; x: number; z: number }
   | { type: 'takedown'; x: number; z: number; combo: number; cash: number }
   | { type: 'rob'; x: number; z: number; cash: number }
@@ -96,14 +92,17 @@ export type SimEvent =
   | { type: 'spikes'; x: number; z: number }
   | { type: 'oil'; x: number; z: number }
   | { type: 'star'; stars: number; up: boolean }
-  | { type: 'crate' }
-  | { type: 'busted' };
+  | { type: 'busted'; by: 'damage' | 'cornered' };
 
 export interface Run {
   seed: number;
   rng: () => number;
   time: number;
-  mode: 'playing' | 'crate' | 'busted';
+  mode: 'playing' | 'busted';
+  /** How the run ended. */
+  bustedBy: 'damage' | 'cornered' | null;
+  /** Bust meter: seconds spent cornered (busted at `BUST.time`). */
+  bust: number;
   loadout: Loadout;
   car: Car;
   /** Steering this step: -1 left (anticlockwise), 0 straight, 1 right. */
@@ -128,11 +127,6 @@ export interface Run {
   spikeTimer: number;
   roadblockTimer: number;
   cooldowns: Partial<Record<WeaponId, number>>;
-  /** Run-only boosts picked from heist crates (stack counts). */
-  boosts: Partial<Record<BoostId, number>>;
-  /** Crate picks on offer, and how many crates are still waiting. */
-  cards: BoostId[];
-  pendingCrates: number;
   cash: number;
   xp: number;
   takedowns: number;
@@ -148,13 +142,15 @@ export function newRun(seed: number, loadout: Loadout = EMPTY_LOADOUT): Run {
   const maxHp = CAR.maxHp + loadout.car.health * GARAGE.car.health.per;
   const car: Car = {
     x: 0, z: 0, heading: -Math.PI / 2, vx: 0, vz: -CAR.speed * 0.6, hp: maxHp, maxHp, invuln: 0, slowed: 0, spin: 0,
-    spinRate: 0, shields: 0,
+    spinRate: 0,
   };
   return {
     seed,
     rng: mulberry32(seed ^ 0x9e3779b9),
     time: 0,
     mode: 'playing',
+    bustedBy: null,
+    bust: 0,
     loadout,
     car,
     steer: 0,
@@ -176,9 +172,6 @@ export function newRun(seed: number, loadout: Loadout = EMPTY_LOADOUT): Run {
     spikeTimer: 4,
     roadblockTimer: 6,
     cooldowns: {},
-    boosts: {},
-    cards: [],
-    pendingCrates: 0,
     cash: 0,
     xp: 0,
     takedowns: 0,

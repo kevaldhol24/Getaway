@@ -1,12 +1,11 @@
 import type { HitSource, Police, Role, Run } from './state';
 import {
-  CAR, COMBO, CRASH, CRATE, DAMAGE, GARAGE, HAZARDS, HEAT, LOOT, PATROL, POLICE, SPAWN, STEP, WANTED, WEAPONS, XP,
+  BUST, CAR, COMBO, CRASH, DAMAGE, GARAGE, HAZARDS, HEAT, LOOT, PATROL, PHYSICS, POLICE, SPAWN, STEP, WANTED, WEAPONS, XP,
   type PoliceKind,
 } from './Tuning';
-import { dealCrate } from './crates';
 import { blocked, nearObstacles, updateChunks } from './world';
 
-/** Advances a run by one fixed step. Does nothing while a crate's cards are up or after the bust. */
+/** Advances a run by one fixed step. Does nothing after the bust. */
 export function step(run: Run, dt = STEP): void {
   if (run.mode !== 'playing') return;
   const before = Math.floor(run.time / 10);
@@ -27,16 +26,15 @@ export function step(run: Run, dt = STEP): void {
   weapons(run, dt);
   hazards(run, dt);
   robbery(run);
+  cornered(run, dt);
 
   if ((run.comboTimer -= dt) <= 0) run.combo = 0;
-  if (run.car.hp <= 0) {
-    run.car.hp = 0;
+  const by = run.car.hp <= 0 ? 'damage' : run.bust >= BUST.time ? 'cornered' : null;
+  if (by) {
+    run.car.hp = Math.max(0, run.car.hp);
     run.mode = 'busted';
-    run.events.push({ type: 'busted' });
-  } else if (run.pendingCrates > 0) {
-    run.mode = 'crate';
-    run.cards = dealCrate(run);
-    run.events.push({ type: 'crate' });
+    run.bustedBy = by;
+    run.events.push({ type: 'busted', by });
   }
 }
 
@@ -46,7 +44,6 @@ const fwdX = (h: number) => Math.cos(h);
 const fwdZ = (h: number) => Math.sin(h);
 /** Shortest signed angle from a to b. */
 const angleTo = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
-const boost = (run: Run, id: keyof Run['boosts']) => run.boosts[id] ?? 0;
 const wanted = (run: Run) => WANTED[run.stars];
 const chasing = (p: Police) => p.role === 'chase' && p.wreck <= 0;
 
@@ -75,14 +72,8 @@ function hurt(run: Run, amount: number, source: HitSource): void {
   const car = run.car;
   if (car.invuln > 0) return;
   car.invuln = CAR.invuln;
-  if (car.shields > 0) {
-    car.shields--;
-    run.events.push({ type: 'blocked', x: car.x, z: car.z });
-    return;
-  }
   const armour = run.loadout.car.armour * GARAGE.car.armour.per;
-  const plating = boost(run, 'plating') * CRATE.plating;
-  const dmg = amount * Math.max(0.3, (1 - armour) * (1 - plating));
+  const dmg = amount * Math.max(0.3, 1 - armour);
   car.hp -= dmg;
   run.events.push({ type: 'hit', x: car.x, z: car.z, amount: dmg, source });
 }
@@ -152,14 +143,14 @@ function moveCar(run: Run, dt: number): void {
   const L = run.loadout.car;
   car.invuln = Math.max(0, car.invuln - dt);
   car.slowed = Math.max(0, car.slowed - dt);
-  const turn = CAR.turn * (1 + L.grip * GARAGE.car.grip.per) * (1 + boost(run, 'grip') * CRATE.grip);
+  const turn = CAR.turn * (1 + L.grip * GARAGE.car.grip.per);
   let grip = CAR.grip;
   if (car.spin > 0) {
     car.heading += car.spinRate * dt;
     grip = 1.5;
   } else car.heading += run.steer * turn * dt;
   car.spin = Math.max(-1, car.spin - dt);
-  const top = CAR.speed * (1 + L.engine * GARAGE.car.engine.per) * (1 + boost(run, 'nitro') * CRATE.nitro) * (car.slowed > 0 ? DAMAGE.spikeSpeed : 1);
+  const top = CAR.speed * (1 + L.engine * GARAGE.car.engine.per) * (car.slowed > 0 ? DAMAGE.spikeSpeed : 1);
   drive(car, top, CAR.accel, grip, dt);
   car.x += car.vx * dt;
   car.z += car.vz * dt;
@@ -288,7 +279,8 @@ function movePolice(run: Run, p: Police, dt: number): void {
   const dist = Math.hypot(car.x - p.x, car.z - p.z);
   // Not wanted: nobody chases you. Wanted: patrols and guards notice you when you're close.
   if (run.stars === 0 && p.role === 'chase') p.role = 'patrol';
-  if (run.stars > 0 && (p.role === 'patrol' || p.role === 'guard') && dist < (p.role === 'guard' ? 20 : PATROL.spotRange)) p.role = 'chase';
+  // Guards never leave their treasure until it's taken.
+  if (run.stars > 0 && p.role === 'patrol' && dist < PATROL.spotRange) p.role = 'chase';
 
   let wild = false;
   if (p.stun > 0) {
@@ -308,13 +300,15 @@ function movePolice(run: Run, p: Police, dt: number): void {
     p.heading += (p.wander + feeler(run, p) * 1.2) * dt;
     drive(p, t.speed * PATROL.speedShare, t.accel, t.grip, dt);
   } else {
-    const lead = t.lead * (1 + w.smart);
+    // Far: aim where you're going (smarter at more stars). Close: drive straight into you, faster, to ram.
+    const ramming = dist < PHYSICS.ramRange;
+    const lead = ramming ? 0.12 : t.lead * (1 + w.smart);
     const tx = car.x + car.vx * lead;
     const tz = car.z + car.vz * lead;
-    const want = Math.atan2(tz - p.z, tx - p.x) + feeler(run, p) * (t.avoid + w.smart * 0.3);
+    const want = Math.atan2(tz - p.z, tx - p.x) + feeler(run, p) * (t.avoid + w.smart * 0.3) * (ramming ? 0.4 : 1);
     p.heading += Math.max(-t.turn * dt, Math.min(t.turn * dt, angleTo(p.heading, want)));
-    const far = dist > 45 ? 1.2 : 1;
-    drive(p, t.speed * w.speed * far, t.accel, t.grip, dt);
+    const boostBy = dist > 45 ? 1.2 : ramming ? PHYSICS.ramBoost : 1;
+    drive(p, t.speed * w.speed * boostBy, t.accel * (ramming ? 1.4 : 1), t.grip, dt);
   }
   p.x += p.vx * dt;
   p.z += p.vz * dt;
@@ -419,13 +413,17 @@ function carPoliceCollisions(run: Run): void {
       }
       continue;
     }
-    car.x -= nx * (min - d) * 0.35;
-    car.z -= nz * (min - d) * 0.35;
-    p.x += nx * (min - d) * 0.65;
-    p.z += nz * (min - d) * 0.65;
+    // Real bumps: both cars are pushed apart and swap momentum along the hit, by mass (police get heavier with stars).
+    const mp = PHYSICS.playerMass;
+    const mc = PHYSICS.policeMass + PHYSICS.massPerStar * run.stars;
+    const overlap = min - d;
+    car.x -= nx * overlap * (mc / (mp + mc));
+    car.z -= nz * overlap * (mc / (mp + mc));
+    p.x += nx * overlap * (mp / (mp + mc));
+    p.z += nz * overlap * (mp / (mp + mc));
     // Ramming a police car is a crime (heat); only cars already after you hurt you.
     const hunting = p.role === 'chase';
-    if (run.ramTimer <= 0 && Math.abs(closing) > 4) {
+    if (run.ramTimer <= 0 && Math.abs(closing) > 4 && p.role !== 'guard') {
       run.ramTimer = HEAT.ramCooldown;
       addHeat(run, HEAT.ram);
     }
@@ -433,17 +431,41 @@ function carPoliceCollisions(run: Run): void {
       const base = p.kind === 'interceptor' ? DAMAGE.interceptorRam : DAMAGE.patrolRam;
       hurt(run, base * (1 + DAMAGE.ramPerStar * Math.max(0, run.stars - 1)), 'ram');
     }
-    // The police car is knocked aside; the player loses a little speed.
-    const imp = Math.max(0, closing) + 4;
-    p.vx += nx * imp;
-    p.vz += nz * imp;
-    car.vx *= 0.85;
-    car.vz *= 0.85;
-    if (Math.abs(closing) > 10) {
+    if (closing > 0) {
+      const j = ((1 + PHYSICS.bounce) * closing) / (1 / mp + 1 / mc);
+      car.vx -= (j / mp) * nx;
+      car.vz -= (j / mp) * nz;
+      p.vx += (j / mc) * nx;
+      p.vz += (j / mc) * nz;
+      // A hard hit knocks your nose round towards where you're now going.
+      if (closing > 5) {
+        const sp = Math.hypot(car.vx, car.vz);
+        if (sp > 1) car.heading += angleTo(car.heading, Math.atan2(car.vz, car.vx)) * Math.min(1, closing / 25);
+      }
+    }
+    if (Math.abs(closing) > 12 && p.role !== 'guard') {
       p.spin = CRASH.spinout * 0.7;
       p.spinRate = (run.rng() < 0.5 ? -1 : 1) * 5;
     }
   }
+}
+
+/** Fills the bust meter while police (or police and an obstacle) box you in; drive clear and it empties. */
+function cornered(run: Run, dt: number): void {
+  const car = run.car;
+  let pins = 0;
+  for (const p of run.police) {
+    if (p.wreck > 0 || p.stun > 0 || p.spin > 0 || (p.role !== 'chase' && p.role !== 'block')) continue;
+    if (Math.hypot(p.x - car.x, p.z - car.z) < BUST.close) pins++;
+  }
+  if (pins > 0)
+    nearObstacles(run, car.x, car.z, CAR.radius + 3, (o) => {
+      if (Math.hypot(o.x - car.x, o.z - car.z) < o.r + CAR.radius + 0.8) pins++;
+    });
+  if (pins >= BUST.need) {
+    const slow = Math.hypot(car.vx, car.vz) < BUST.speed ? BUST.slowBy : 1;
+    run.bust += dt * (pins - BUST.need + 1) * slow * 0.5;
+  } else run.bust = Math.max(0, run.bust - BUST.decay * dt);
 }
 
 // ---------- weapons (yours: from the garage) ----------
@@ -462,7 +484,7 @@ function nearestPolice(run: Run, range: number, skip?: Police): Police | null {
 
 function damagePolice(run: Run, p: Police, amount: number): void {
   if (p.wreck > 0) return;
-  if (p.role !== 'block') p.role = 'chase';
+  if (p.role === 'patrol') p.role = 'chase';
   p.hp -= amount;
   if (p.hp <= 0) takedown(run, p);
 }
@@ -476,8 +498,7 @@ function ready(run: Run, id: 'gun' | 'oil' | 'mines' | 'emp', base: number, perL
     run.cooldowns[id] = left;
     return false;
   }
-  const overdrive = 1 + boost(run, 'overdrive') * CRATE.overdrive;
-  run.cooldowns[id] = Math.max(0.15, (base + perLevel * (level - 1)) / overdrive);
+  run.cooldowns[id] = Math.max(0.15, base + perLevel * (level - 1));
   return true;
 }
 
@@ -654,7 +675,6 @@ function robbery(run: Run): void {
   run.cash += cash;
   run.xp += XP.rob;
   run.robberies++;
-  run.pendingCrates++;
   run.lootTimer = LOOT.respawn;
   for (const p of run.police) if (p.role === 'guard' && p.site === site.id) p.role = 'chase';
   addHeat(run, HEAT.rob + HEAT.robPerStar * run.stars);

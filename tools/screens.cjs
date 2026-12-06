@@ -31,10 +31,6 @@ const puppeteer = require('puppeteer-core');
         await p.screenshot({ path: `${out}/garage-after-${t}.png` });
         await p.click('#btn-drive');
       }
-      if (await p.$eval('#crate', (e) => !e.classList.contains('hidden'))) {
-        await p.screenshot({ path: `${out}/cards-${t}.png` });
-        await p.keyboard.press('Digit1');
-      }
       t += 0.5;
     }
     await p.screenshot({ path: `${out}/play-${s}.png` });

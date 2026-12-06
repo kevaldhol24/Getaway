@@ -153,15 +153,18 @@ export const WEAPONS = {
   emp: { cooldown: 7, perLevel: -0.7, radius: 7, radiusPerLevel: 1, stun: 1.6, stunPerLevel: 0.3, damage: 6 },
 };
 
-/** Run-only boosts from heist crates (stacking): what each pick adds. */
-export const CRATE = {
-  repair: 0.35,
-  nitro: 0.1,
-  shield: 2,
-  overdrive: 0.2,
-  plating: 0.15,
-  grip: 0.15,
-};
+/**
+ * Bumping cars: masses for the push each takes (police get heavier with stars), and how bouncy a hit is.
+ * Chasers within `ramRange` stop leading and drive straight at you, `ramBoost` faster.
+ */
+export const PHYSICS = { playerMass: 1, policeMass: 1.25, massPerStar: 0.1, bounce: 0.35, ramRange: 11, ramBoost: 1.22 };
+
+/**
+ * Busted when boxed in: with at least `need` police chasers (or a chaser and an obstacle) within `close` m of you, the
+ * bust meter fills (each extra one faster); `slowBy` times faster when you're slower than `speed`. It empties at
+ * `decay` a second once you're clear. Full after `time` s.
+ */
+export const BUST = { close: 3.6, need: 2, speed: 8, slowBy: 2, time: 2, decay: 1 };
 
 /** The garage: unlock levels and prices (cash). Weapon `upgrades[i]` is the price of level i + 2. */
 export const GARAGE = {

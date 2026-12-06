@@ -3,7 +3,7 @@ import type { Run } from '../sim/state';
 import type { Settings } from '../core/Settings';
 import {
   INTERCEPTOR_CAR, LIGHT, PATROL_CAR, PLAYER_CAR, blobTexture, grassTexture, mineGeometry, rockGeometry,
-  spikeGeometry, treeGeometry, vanGeometry,
+  spikeGeometry, treasureGeometry, treeGeometry,
 } from './models';
 
 const dummy = new THREE.Object3D();
@@ -48,7 +48,6 @@ export class View {
   private groundTex: THREE.Texture;
   private playerMesh: THREE.Mesh;
   private playerShadow: THREE.Mesh;
-  private shield: THREE.Mesh;
   private pools: Record<string, Pool> = {};
   private particles: Particle[] = [];
   private rings: Ring[] = [];
@@ -90,8 +89,7 @@ export class View {
     this.playerMesh = new THREE.Mesh(PLAYER_CAR(), matte());
     this.playerShadow = new THREE.Mesh(shadowGeo, shadowMat);
     this.playerShadow.scale.set(5, 1, 3.2);
-    this.shield = new THREE.Mesh(new THREE.SphereGeometry(2.6, 20, 12), new THREE.MeshBasicMaterial({ color: 0xc46bff, transparent: true, opacity: 0.25, depthWrite: false }));
-    this.scene.add(this.playerMesh, this.playerShadow, this.shield);
+    this.scene.add(this.playerMesh, this.playerShadow);
 
     const add = (name: string, pool: Pool) => {
       this.pools[name] = pool;
@@ -106,7 +104,7 @@ export class View {
     add('carShadow', new Pool(shadowGeo, shadowMat, 80));
     add('red', new Pool(LIGHT(), new THREE.MeshBasicMaterial({ color: 0xff2a2a }), 80));
     add('blue', new Pool(LIGHT(), new THREE.MeshBasicMaterial({ color: 0x2a7bff }), 80));
-    add('van', new Pool(vanGeometry(), matte(), 6));
+    add('treasure', new Pool(treasureGeometry(), matte({ flatShading: true }), 6));
     add('lootRing', new Pool(new THREE.RingGeometry(3.2, 3.8, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd84a, transparent: true, opacity: 0.8, depthWrite: false }), 6));
     add('beacon', new Pool(new THREE.CylinderGeometry(0.6, 0.6, 1, 10, 1, true).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: 0xffe27a, transparent: true, opacity: 0.25, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }), 6));
     add('bullet', new Pool(new THREE.SphereGeometry(0.22, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffe27a }), 80));
@@ -173,8 +171,7 @@ export class View {
         this.burst(e.x, e.z, 26, [0xffd84a, 0x3b7049, 0xfff2a0], 12);
         this.flash(e.x, e.z, 4);
         if (settings.shake) this.shake = Math.max(this.shake, 0.4);
-      } else if (e.type === 'blocked') this.rings.push({ x: e.x, z: e.z, r: 4, t: 0, max: 0.35, color: 0xc46bff });
-      else if (e.type === 'oil') this.burst(e.x, e.z, 10, [0x15161c, 0x3a3f55], 6);
+      } else if (e.type === 'oil') this.burst(e.x, e.z, 10, [0x15161c, 0x3a3f55], 6);
       else if (e.type === 'spikes') this.burst(e.x, e.z, 10, [0x333333, 0xffcc00], 6);
     }
   }
@@ -254,9 +251,6 @@ export class View {
     this.playerMesh.rotation.x = run.steer * 0.06;
     this.playerShadow.position.set(car.x, 0.04, car.z);
     this.playerShadow.rotation.y = -car.heading;
-    this.shield.visible = car.shields > 0;
-    this.shield.position.set(car.x, 0.8, car.z);
-    this.shield.scale.setScalar(1 + Math.sin(this.time * 6) * 0.04);
 
     const flashOn = Math.floor(this.time * 6) % 2 === 0;
     for (const p of run.police) {
@@ -281,17 +275,17 @@ export class View {
       }
     }
     for (const l of run.loot) {
-      P.van.put(l.x, 0, l.z, -l.heading);
+      P.treasure.put(l.x, 0, l.z, -l.heading + this.time * 0.6);
       const pulse = 1 + Math.sin(this.time * 4 + l.id) * 0.08;
       P.lootRing.put(l.x, 0.06, l.z, this.time, pulse);
       P.beacon.put(l.x, 0, l.z, 0, 1, 14, 1);
-      P.carShadow.put(l.x, 0.04, l.z, -l.heading, 6, 1, 3.6);
+      P.carShadow.put(l.x, 0.04, l.z, 0, 4.2, 1, 4.2);
     }
     for (const b of run.bullets) P.bullet.put(b.x, 1.3, b.z);
     for (const s of run.slicks) P.slick.put(s.x, 0.05, s.z, 0, s.r * Math.min(1, s.life * 2), 1, s.r * Math.min(1, s.life * 2));
     for (const m of run.mines) P.mine.put(m.x, 0, m.z, this.time);
     for (const s of run.spikes) P.spike.put(s.x, 0.02, s.z, -s.angle, s.half * 2, 1, 1);
-    for (const k of ['patrol', 'interceptor', 'wreck', 'carShadow', 'red', 'blue', 'van', 'lootRing', 'beacon', 'bullet', 'slick', 'mine', 'spike']) P[k].end();
+    for (const k of ['patrol', 'interceptor', 'wreck', 'carShadow', 'red', 'blue', 'treasure', 'lootRing', 'beacon', 'bullet', 'slick', 'mine', 'spike']) P[k].end();
   }
 
   private drawEffects(dt: number): void {

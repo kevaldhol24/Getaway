@@ -4,28 +4,29 @@
 
 | Item | State |
 | --- | --- |
-| Stage | Prototype, revision 2 (heists + heat + garage); waiting for Keval's second playtest |
+| Stage | Prototype, revision 3; waiting for Keval's third playtest |
 | Live build | https://kevaldhol24.github.io/Getaway/ (add `?stats` for fps) |
 | Engine | Three.js + TypeScript + Vite |
-| Version | 0.2.0 (prototype) |
+| Version | 0.3.0 (prototype) |
 | Kill gate | Retry after revision 2 (first playtest: controls, camera, smoothness passed; difficulty and progression failed) |
 
-## What the prototype has (revision 2)
+## What the prototype has (revision 3)
 
 - Garage screen (start and between runs): level + XP, cash, 4 weapons (locked by level, buy, upgrade to 5, equip
   in 2 slots), 4 car upgrades (health, armour, engine, tyres). Saved in the browser (`getaway.profile`).
 - Run: endless grassland with rocks and trees; auto-drive, hold left/right half to steer.
-- 0 stars at the start; patrol cars cruise and ignore you. Cash vans with police guards; drive into one to rob it
-  (cash, XP, heat, guards chase, a crate). A gold arrow points at each van.
+- 0 stars at the start; patrol cars cruise and ignore you. Gold treasure crates with police guards that never leave
+  them; drive into one to grab it (cash, XP, heat, the guards chase). A gold arrow points at each.
+- Car-to-car hits push you by physics; close chasers ram straight at you.
+- Busted at 0 health, or boxed in: a BUSTING meter fills when 2+ chasers (or a chaser and an obstacle) are close.
 - Heat → stars 0-5: more chasers, more health, faster, smarter; spike strips from 2 stars, roadblocks from 3.
   Ramming police and wrecking them add heat. No chaser near for 4 s → heat cools; at 0 stars they give up.
-- Heist crate: pick 1 of 3 run-only boosts (repair, nitro, shield, overdrive, plating, grip).
 - Your own oil spins you out and your own mines hurt you.
 - Busted: results (time, robberies, wrecks, most wanted, cash banked, score), level-ups and unlocks, back to garage.
 
 ## Next steps
 
-1. Keval plays several runs (and buys things in the garage) and reports back.
+1. Keval plays several runs (and buys things in the garage) and reports back on revision 3.
 2. Tune from his feedback; then the kill gate (`kill-gate` skill).
 
 ## Known gaps / risks

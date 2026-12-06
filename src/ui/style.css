@@ -89,8 +89,11 @@ h2 { margin: 0; font-size: 26px; font-weight: 900; }
 /* Revision 2: heat, cash, shields, toasts */
 .heat { font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #ffd84a; min-height: 14px; }
 .heat.cool { color: #7ad0ff; }
-.shields { margin-top: 5px; display: flex; gap: 4px; }
-.shields i { width: 14px; height: 14px; border-radius: 50%; background: #c46bff; border: 2px solid #fff; display: block; }
+.bustbar { position: relative; margin: 4px auto 0; width: 130px; height: 14px; border-radius: 8px; background: rgba(0, 0, 0, 0.5); border: 2px solid #ff4a3d; overflow: hidden; visibility: hidden; }
+.bustbar.on { visibility: visible; animation: throb 0.4s infinite alternate; }
+.bustbar .fill { height: 100%; width: 0; background: #ff4a3d; }
+.bustbar span { position: absolute; inset: 0; font-size: 10px; font-weight: 900; line-height: 10px; letter-spacing: 2px; color: #fff; }
+@keyframes throb { to { transform: scale(1.08); } }
 .toast { position: fixed; left: 50%; top: 30%; transform: translateX(-50%); font-size: 26px; font-weight: 900; color: #ffd84a; text-shadow: 0 3px 0 #7a4a00, 0 4px 10px rgba(0, 0, 0, 0.5); opacity: 0; transition: opacity 0.4s; white-space: nowrap; }
 .toast.on { opacity: 1; transition: none; }
 .toast.bad { color: #ff6a5a; text-shadow: 0 3px 0 #5a0a00, 0 4px 10px rgba(0, 0, 0, 0.5); }

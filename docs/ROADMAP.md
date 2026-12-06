@@ -30,7 +30,8 @@ Box cars, no art, no sound. Answers: is steering while your build grows fun for 
 - [x] Tuning from Keval's first playtest → concept revision 2
 - [x] Revision 2: heat 0-5 stars, guarded cash vans, crates with run-only boosts, tougher police per star, own oil and mines hurt you
 - [x] Revision 2: garage with level unlocks, buy/upgrade weapons, 2 slots, car upgrades, saved in the browser
-- [ ] Second playtest and tuning
+- [x] Second playtest → revision 3: no in-run picks, boxed-in bust meter, physical rams, loyal guards, gold crates
+- [ ] Third playtest and tuning
 
 ## Kill gate (after Keval plays 5+ runs on his phone)
 

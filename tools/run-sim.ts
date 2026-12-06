@@ -6,7 +6,6 @@
  */
 import { EMPTY_LOADOUT, newRun, type Loadout, type Run } from '../src/sim/state';
 import { step } from '../src/sim/step';
-import { chooseCrate } from '../src/sim/crates';
 import { nearObstacles } from '../src/sim/world';
 import { CAR, STEP } from '../src/sim/Tuning';
 
@@ -59,10 +58,6 @@ function play(seed: number) {
   let think = 0;
   const dmg: Record<string, number> = {};
   while (run.mode !== 'busted' && run.time < MAX_TIME) {
-    if (run.mode === 'crate') {
-      chooseCrate(run, Math.floor(run.rng() * run.cards.length));
-      continue;
-    }
     if ((think -= STEP) <= 0) {
       think = skill >= 1 ? 0 : 0.05 + (1 - skill) * 0.25;
       let best = 0;
@@ -77,11 +72,11 @@ function play(seed: number) {
     for (const e of run.events) if (e.type === 'hit') dmg[e.source] = Math.round((dmg[e.source] ?? 0) + e.amount);
     run.events.length = 0;
   }
-  return { time: run.time, stars: run.maxStars, robs: run.robberies, takedowns: run.takedowns, cash: run.cash, xp: run.xp, dmg };
+  return { by: run.bustedBy, time: run.time, stars: run.maxStars, robs: run.robberies, takedowns: run.takedowns, cash: run.cash, xp: run.xp, dmg };
 }
 
 const results = Array.from({ length: runs }, (_, i) => play(1000 + i));
 const med = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 for (const r of results)
-  console.log(`${(r.time / 60).toFixed(1).padStart(5)} min  max ${r.stars}*  robs ${String(r.robs).padStart(2)}  takedowns ${String(r.takedowns).padStart(3)}  cash ${String(r.cash).padStart(4)}  xp ${String(r.xp).padStart(3)}  dmg ${JSON.stringify(r.dmg)}`);
-console.log(`\n[${process.env.LOADOUT ?? 'none'}] median run ${(med(results.map((r) => r.time)) / 60).toFixed(2)} min, robs ${med(results.map((r) => r.robs))}, takedowns ${med(results.map((r) => r.takedowns))}, cash ${med(results.map((r) => r.cash))}, xp ${med(results.map((r) => r.xp))}, max stars ${med(results.map((r) => r.stars))}`);
+  console.log(`${(r.time / 60).toFixed(1).padStart(5)} min  ${String(r.by).padEnd(8)} max ${r.stars}*  robs ${String(r.robs).padStart(2)}  takedowns ${String(r.takedowns).padStart(3)}  cash ${String(r.cash).padStart(4)}  xp ${String(r.xp).padStart(3)}  dmg ${JSON.stringify(r.dmg)}`);
+console.log(`\n[${process.env.LOADOUT ?? 'none'}] median run ${(med(results.map((r) => r.time)) / 60).toFixed(2)} min, robs ${med(results.map((r) => r.robs))}, takedowns ${med(results.map((r) => r.takedowns))}, cash ${med(results.map((r) => r.cash))}, xp ${med(results.map((r) => r.xp))}, max stars ${med(results.map((r) => r.stars))}, cornered ${results.filter((r) => r.by === 'cornered').length}/${runs}`);
