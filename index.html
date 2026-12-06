@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0f1a24" />
+<title>Getaway (prototype)</title>
+<link rel="icon" href="./favicon.svg" />
+</head>
+<body>
+<div id="game"></div>
+<div id="touch-hint"><div class="half left"><span>Hold to turn left</span></div><div class="half right"><span>Hold to turn right</span></div></div>
+<div id="hud">
+  <div class="top">
+    <div class="left">
+      <div class="bar hp"><div class="fill"></div><span class="label">Health</span></div>
+      <div class="stats"><span class="coins">0</span> coins · <span class="takedowns">0</span> takedowns</div>
+    </div>
+    <div class="mid">
+      <div class="stars"></div>
+      <div class="time">0:00</div>
+    </div>
+    <div class="right">
+      <button class="icon" id="btn-pause" aria-label="Pause">II</button>
+    </div>
+  </div>
+  <div class="xp"><div class="fill"></div><span class="lvl">Lv 1</span></div>
+  <div class="combo"></div>
+  <div class="arrows"></div>
+  <div class="flash"></div>
+  <pre class="perf"></pre>
+</div>
+
+<div class="screen" id="start">
+  <div class="panel">
+    <h1>Getaway</h1>
+    <p class="sub">Prototype</p>
+    <p>Your car drives itself and your weapons fire on their own.<br />Steer to dodge, lead the police into rocks and trees, grab coin bags, and pick an upgrade at every level-up.</p>
+    <p class="controls"><b>Phone:</b> hold the left or right half of the screen.<br /><b>Keyboard:</b> A / D or arrow keys. P to pause.</p>
+    <button class="primary" id="btn-start">Drive</button>
+    <p class="best"></p>
+  </div>
+</div>
+
+<div class="screen hidden" id="levelup">
+  <div class="panel wide">
+    <h2>Level up</h2>
+    <p class="sub">Pick one</p>
+    <div class="cards"></div>
+  </div>
+</div>
+
+<div class="screen hidden" id="busted">
+  <div class="panel">
+    <h1 class="bad">Busted</h1>
+    <div class="result"></div>
+    <button class="primary" id="btn-again">Drive again</button>
+    <p class="hint">or press Space</p>
+  </div>
+</div>
+
+<div class="screen hidden" id="pause">
+  <div class="panel">
+    <h2>Paused</h2>
+    <div class="settings">
+      <div class="row"><span>Camera tilt</span><div class="seg" data-key="tilt"><button data-v="90">Top</button><button data-v="60">60°</button><button data-v="45">45°</button></div></div>
+      <div class="row"><span>Camera turns with car</span><div class="seg" data-key="rotate"><button data-v="false">Off</button><button data-v="true">On</button></div></div>
+      <div class="row"><span>Zoom</span><div class="seg" data-key="zoom"><button data-v="near">Near</button><button data-v="mid">Mid</button><button data-v="far">Far</button></div></div>
+      <div class="row"><span>Screen shake</span><div class="seg" data-key="shake"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
+      <div class="row"><span>Performance stats</span><div class="seg" data-key="stats"><button data-v="false">Off</button><button data-v="true">On</button></div></div>
+    </div>
+    <button class="primary" id="btn-resume">Resume</button>
+    <button class="secondary" id="btn-quit">Restart run</button>
+  </div>
+</div>
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>

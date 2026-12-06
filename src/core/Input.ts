@@ -1,0 +1,60 @@
+/**
+ * Steering: hold the left or right half of the screen (each finger counted separately; both halves = straight), or
+ * A / D / arrow keys (read by physical position). Other keys: 1-3 pick a card, P pauses, Space / Enter (re)starts.
+ */
+export class Input {
+  private keys = new Set<string>();
+  private touches = new Map<number, -1 | 1>();
+  /** Called on a key press that isn't steering. */
+  onKey: (code: string) => void = () => {};
+
+  constructor(private area: HTMLElement) {
+    addEventListener('keydown', (e) => {
+      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(e.code)) e.preventDefault();
+      if (!e.repeat) this.onKey(e.code);
+      this.keys.add(e.code);
+    });
+    addEventListener('keyup', (e) => this.keys.delete(e.code));
+    addEventListener('blur', () => {
+      this.keys.clear();
+      this.touches.clear();
+    });
+    const down = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      this.touches.set(e.pointerId, e.clientX < innerWidth / 2 ? -1 : 1);
+    };
+    const move = (e: PointerEvent) => {
+      if (this.touches.has(e.pointerId)) this.touches.set(e.pointerId, e.clientX < innerWidth / 2 ? -1 : 1);
+    };
+    const up = (e: PointerEvent) => this.touches.delete(e.pointerId);
+    area.addEventListener('pointerdown', down);
+    area.addEventListener('pointermove', move);
+    addEventListener('pointerup', up);
+    addEventListener('pointercancel', up);
+  }
+
+  /** -1 left (anticlockwise), 0 straight, 1 right. */
+  steer(): number {
+    let left = this.keys.has('KeyA') || this.keys.has('ArrowLeft');
+    let right = this.keys.has('KeyD') || this.keys.has('ArrowRight');
+    for (const side of this.touches.values()) {
+      if (side < 0) left = true;
+      else right = true;
+    }
+    return (right ? 1 : 0) - (left ? 1 : 0);
+  }
+
+  /** Which halves are held (for the touch hint). */
+  held(): { left: boolean; right: boolean } {
+    const sides = [...this.touches.values()];
+    return { left: sides.includes(-1), right: sides.includes(1) };
+  }
+
+  clearTouches(): void {
+    this.touches.clear();
+  }
+
+  get element(): HTMLElement {
+    return this.area;
+  }
+}

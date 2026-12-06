@@ -1,0 +1,330 @@
+import * as THREE from 'three';
+import type { Run } from '../sim/state';
+import type { Settings } from '../core/Settings';
+import {
+  INTERCEPTOR_CAR, LIGHT, PATROL_CAR, PLAYER_CAR, bagGeometry, blobTexture, grassTexture, mineGeometry, rockGeometry,
+  spikeGeometry, treeGeometry,
+} from './models';
+
+const dummy = new THREE.Object3D();
+
+/** One instanced mesh: call `put` for each copy this frame, then `end`. */
+class Pool {
+  readonly mesh: THREE.InstancedMesh;
+  private n = 0;
+  constructor(geo: THREE.BufferGeometry, mat: THREE.Material, readonly max: number) {
+    this.mesh = new THREE.InstancedMesh(geo, mat, max);
+    this.mesh.frustumCulled = false;
+    this.mesh.count = 0;
+  }
+  put(x: number, y: number, z: number, rotY = 0, sx = 1, sy = sx, sz = sx, color?: THREE.Color): void {
+    if (this.n >= this.max) return;
+    dummy.position.set(x, y, z);
+    dummy.rotation.set(0, rotY, 0);
+    dummy.scale.set(sx, sy, sz);
+    dummy.updateMatrix();
+    this.mesh.setMatrixAt(this.n, dummy.matrix);
+    if (color) this.mesh.setColorAt(this.n, color);
+    this.n++;
+  }
+  end(): void {
+    this.mesh.count = this.n;
+    this.mesh.instanceMatrix.needsUpdate = true;
+    if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
+    this.n = 0;
+  }
+}
+
+interface Particle { x: number; y: number; z: number; vx: number; vy: number; vz: number; life: number; max: number; size: number; color: THREE.Color; spin: number }
+interface Ring { x: number; z: number; r: number; t: number; max: number; color: number }
+
+const matte = (opts: THREE.MeshLambertMaterialParameters = {}) => new THREE.MeshLambertMaterial({ vertexColors: true, ...opts });
+
+export class View {
+  readonly renderer: THREE.WebGLRenderer;
+  readonly scene = new THREE.Scene();
+  readonly camera = new THREE.PerspectiveCamera(45, 1, 1, 400);
+  private ground: THREE.Mesh;
+  private groundTex: THREE.Texture;
+  private playerMesh: THREE.Mesh;
+  private playerShadow: THREE.Mesh;
+  private pools: Record<string, Pool> = {};
+  private particles: Particle[] = [];
+  private rings: Ring[] = [];
+  private ringMeshes: THREE.Mesh[] = [];
+  private flashes: { x: number; z: number; t: number; r: number }[] = [];
+  private flashMeshes: THREE.Mesh[] = [];
+  private chunkVersion = -1;
+  private camTarget = new THREE.Vector3();
+  private camYaw = -Math.PI / 2;
+  private shake = 0;
+  private time = 0;
+  private tmp = new THREE.Vector3();
+
+  constructor(parent: HTMLElement) {
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.15;
+    this.renderer.info.autoReset = true;
+    parent.appendChild(this.renderer.domElement);
+
+    this.scene.background = new THREE.Color(0x9fd8f0);
+    this.scene.fog = new THREE.Fog(0x9fd8f0, 110, 200);
+    this.scene.add(new THREE.HemisphereLight(0xeaf6ff, 0x5b7a3a, 1.6));
+    const sun = new THREE.DirectionalLight(0xfff1d8, 2.2);
+    sun.position.set(-0.5, 1, 0.35);
+    this.scene.add(sun);
+
+    this.groundTex = grassTexture();
+    this.groundTex.repeat.set(400 / 24, 400 / 24);
+    this.ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: this.groundTex }));
+    this.scene.add(this.ground);
+
+    const blob = blobTexture();
+    const shadowMat = new THREE.MeshBasicMaterial({ map: blob, transparent: true, depthWrite: false });
+    const shadowGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+
+    this.playerMesh = new THREE.Mesh(PLAYER_CAR(), matte());
+    this.playerShadow = new THREE.Mesh(shadowGeo, shadowMat);
+    this.playerShadow.scale.set(5, 1, 3.2);
+    this.scene.add(this.playerMesh, this.playerShadow);
+
+    const add = (name: string, pool: Pool) => {
+      this.pools[name] = pool;
+      this.scene.add(pool.mesh);
+    };
+    add('rock', new Pool(rockGeometry(), matte({ flatShading: true }), 400));
+    add('tree', new Pool(treeGeometry(), matte({ flatShading: true }), 500));
+    add('treeShadow', new Pool(shadowGeo, shadowMat, 500));
+    add('patrol', new Pool(PATROL_CAR(), matte(), 40));
+    add('interceptor', new Pool(INTERCEPTOR_CAR(), matte(), 40));
+    add('wreck', new Pool(PATROL_CAR(), matte({ color: 0x3a3a3a }), 40));
+    add('carShadow', new Pool(shadowGeo, shadowMat, 80));
+    add('red', new Pool(LIGHT(), new THREE.MeshBasicMaterial({ color: 0xff2a2a }), 80));
+    add('blue', new Pool(LIGHT(), new THREE.MeshBasicMaterial({ color: 0x2a7bff }), 80));
+    add('bag', new Pool(bagGeometry(), matte(), 40));
+    add('bullet', new Pool(new THREE.SphereGeometry(0.22, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffe27a }), 80));
+    add('slick', new Pool(new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x15161c, transparent: true, opacity: 0.82, depthWrite: false }), 30));
+    add('mine', new Pool(mineGeometry(), matte(), 20));
+    add('spike', new Pool(spikeGeometry(), matte(), 20));
+    add('particle', new Pool(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), 400));
+
+    for (let i = 0; i < 6; i++) {
+      const m = new THREE.Mesh(new THREE.RingGeometry(0.92, 1, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x5fd0ff, transparent: true, depthWrite: false }));
+      m.visible = false;
+      this.ringMeshes.push(m);
+      this.scene.add(m);
+    }
+    for (let i = 0; i < 10; i++) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffb03a, transparent: true, depthWrite: false }));
+      m.visible = false;
+      this.flashMeshes.push(m);
+      this.scene.add(m);
+    }
+  }
+
+  /** Forgets the last run (call when a new run starts). */
+  reset(): void {
+    this.chunkVersion = -1;
+    this.particles = [];
+    this.rings = [];
+    this.flashes = [];
+    this.camTarget.set(0, 0, 0);
+    this.shake = 0;
+  }
+
+  resize(w: number, h: number): void {
+    this.renderer.setSize(w, h);
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+  }
+
+  /** Reacts to the sim's events (bursts, rings, shake), then draws the run. */
+  render(run: Run, settings: Settings, dt: number): void {
+    this.time += dt;
+    this.events(run, settings);
+    this.updateCamera(run, settings, dt);
+    this.drawWorld(run);
+    this.drawEffects(dt);
+    this.renderer.render(this.scene, this.camera);
+  }
+
+  private events(run: Run, settings: Settings): void {
+    for (const e of run.events) {
+      if (e.type === 'takedown') {
+        this.burst(e.x, e.z, 14, [0xf4f6fa, 0x1f5fd6, 0x444444, 0xffb03a], 10);
+        this.flash(e.x, e.z, 2.6);
+        if (settings.shake) this.shake = Math.max(this.shake, 0.35);
+      } else if (e.type === 'hit') {
+        this.burst(e.x, e.z, 6, [0xffd35a, 0xffffff], 6);
+        if (settings.shake) this.shake = Math.max(this.shake, 0.8);
+      } else if (e.type === 'blast') {
+        this.flash(e.x, e.z, e.r);
+        this.burst(e.x, e.z, 18, [0xff6a2a, 0xffc23a, 0x333333], 14);
+        if (settings.shake) this.shake = Math.max(this.shake, 0.6);
+      } else if (e.type === 'emp') this.rings.push({ x: e.x, z: e.z, r: e.r, t: 0, max: 0.45, color: 0x5fd0ff });
+      else if (e.type === 'pickup') this.burst(e.x, e.z, 8, [0xffd84a, 0xfff2a0], 5);
+      else if (e.type === 'spikes') this.burst(e.x, e.z, 10, [0x333333, 0xffcc00], 6);
+    }
+  }
+
+  private burst(x: number, z: number, n: number, colors: number[], speed: number): void {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const s = speed * (0.4 + Math.random() * 0.8);
+      const life = 0.5 + Math.random() * 0.6;
+      this.particles.push({
+        x, y: 0.8, z, vx: Math.cos(a) * s, vy: 4 + Math.random() * 6, vz: Math.sin(a) * s, life, max: life,
+        size: 0.25 + Math.random() * 0.35, color: new THREE.Color(colors[i % colors.length]), spin: Math.random() * 6,
+      });
+    }
+    if (this.particles.length > 380) this.particles.splice(0, this.particles.length - 380);
+  }
+
+  private flash(x: number, z: number, r: number): void {
+    this.flashes.push({ x, z, t: 0, r });
+  }
+
+  private updateCamera(run: Run, s: Settings, dt: number): void {
+    const car = run.car;
+    const lead = 0.55;
+    const want = this.tmp.set(car.x + car.vx * lead, 0, car.z + car.vz * lead);
+    if (this.camTarget.lengthSq() === 0) this.camTarget.copy(want);
+    this.camTarget.lerp(want, Math.min(1, dt * 4));
+    const portrait = this.camera.aspect < 1;
+    const dist = { near: 32, mid: 42, far: 54 }[s.zoom] * (portrait ? 1.35 : 1);
+    const tilt = THREE.MathUtils.degToRad(s.tilt);
+    // The camera sits "behind": south when north-up, behind the car when it turns with it.
+    let yaw = Math.PI / 2;
+    if (s.rotate) {
+      const target = car.heading + Math.PI;
+      this.camYaw += Math.atan2(Math.sin(target - this.camYaw), Math.cos(target - this.camYaw)) * Math.min(1, dt * 3);
+      yaw = this.camYaw;
+    } else this.camYaw = car.heading + Math.PI;
+    const flat = s.tilt >= 89 ? 0.01 : Math.cos(tilt) * dist;
+    const cam = this.camera;
+    cam.position.set(this.camTarget.x + Math.cos(yaw) * flat, Math.sin(tilt) * dist, this.camTarget.z + Math.sin(yaw) * flat);
+    if (s.tilt >= 89) cam.up.set(-Math.cos(yaw), 0, -Math.sin(yaw));
+    else cam.up.set(0, 1, 0);
+    if (this.shake > 0) {
+      cam.position.x += (Math.random() - 0.5) * this.shake;
+      cam.position.z += (Math.random() - 0.5) * this.shake;
+      this.shake = Math.max(0, this.shake - dt * 2.5);
+    }
+    cam.lookAt(this.camTarget);
+    // Ground follows the camera; the texture is offset so the grass stays put in the world.
+    this.ground.position.set(this.camTarget.x, 0, this.camTarget.z);
+    this.groundTex.offset.set(this.camTarget.x / 24, -this.camTarget.z / 24);
+  }
+
+  private drawWorld(run: Run): void {
+    const P = this.pools;
+    if (run.chunkVersion !== this.chunkVersion) {
+      this.chunkVersion = run.chunkVersion;
+      for (const list of run.obstacles.values())
+        for (const o of list) {
+          if (o.kind === 'rock') P.rock.put(o.x, 0, o.z, o.rot, o.s);
+          else {
+            P.tree.put(o.x, 0, o.z, o.rot, o.s);
+            P.treeShadow.put(o.x + 0.6, 0.03, o.z + 0.3, 0, 4 * o.s, 1, 4 * o.s);
+          }
+        }
+      P.rock.end();
+      P.tree.end();
+      P.treeShadow.end();
+    }
+
+    const car = run.car;
+    const blink = car.invuln > 0 && Math.floor(this.time * 20) % 2 === 0;
+    this.playerMesh.visible = !blink;
+    this.playerMesh.position.set(car.x, 0, car.z);
+    this.playerMesh.rotation.y = -car.heading;
+    // Lean into turns a little.
+    this.playerMesh.rotation.x = run.steer * 0.06;
+    this.playerShadow.position.set(car.x, 0.04, car.z);
+    this.playerShadow.rotation.y = -car.heading;
+
+    const flashOn = Math.floor(this.time * 6) % 2 === 0;
+    for (const p of run.police) {
+      const rot = -p.heading;
+      if (p.wreck > 0) {
+        P.wreck.put(p.x, 0, p.z, rot);
+        if (Math.random() < 0.3) this.particles.push({ x: p.x, y: 1.4, z: p.z, vx: 0, vy: 2.5, vz: 0, life: 0.8, max: 0.8, size: 0.5, color: new THREE.Color(0x555555), spin: 1 });
+        continue;
+      }
+      (p.kind === 'interceptor' ? P.interceptor : P.patrol).put(p.x, 0, p.z, rot);
+      P.carShadow.put(p.x, 0.04, p.z, rot, 5, 1, 3.2);
+      // Light bar: two halves across the roof, swapping colour.
+      const lx = Math.cos(p.heading) * -0.6;
+      const lz = Math.sin(p.heading) * -0.6;
+      const sx = -Math.sin(p.heading) * 0.3;
+      const sz = Math.cos(p.heading) * 0.3;
+      const stunned = p.stun > 0 && Math.floor(this.time * 12) % 2 === 0;
+      if (!stunned) {
+        (flashOn ? P.red : P.blue).put(p.x + lx + sx, 1.82, p.z + lz + sz, rot);
+        (flashOn ? P.blue : P.red).put(p.x + lx - sx, 1.82, p.z + lz - sz, rot);
+      }
+    }
+    for (const b of run.bags) P.bag.put(b.x, Math.sin(this.time * 3 + b.id) * 0.2 + 0.1, b.z, this.time * 1.5 + b.id);
+    for (const b of run.bullets) P.bullet.put(b.x, 1.3, b.z);
+    for (const s of run.slicks) P.slick.put(s.x, 0.05, s.z, 0, s.r * Math.min(1, s.life * 2), 1, s.r * Math.min(1, s.life * 2));
+    for (const m of run.mines) P.mine.put(m.x, 0, m.z, this.time);
+    for (const s of run.spikes) P.spike.put(s.x, 0.02, s.z, -s.angle, s.half * 2, 1, 1);
+    for (const k of ['patrol', 'interceptor', 'wreck', 'carShadow', 'red', 'blue', 'bag', 'bullet', 'slick', 'mine', 'spike']) P[k].end();
+  }
+
+  private drawEffects(dt: number): void {
+    const P = this.pools.particle;
+    for (const p of this.particles) {
+      p.life -= dt;
+      p.vy -= 18 * dt;
+      p.x += p.vx * dt;
+      p.y = Math.max(0.1, p.y + p.vy * dt);
+      p.z += p.vz * dt;
+      if (p.y <= 0.1) { p.vx *= 0.9; p.vz *= 0.9; }
+      const k = Math.max(0, p.life / p.max);
+      P.put(p.x, p.y, p.z, p.spin * p.life, p.size * (0.4 + k * 0.6), p.size * (0.4 + k * 0.6), p.size * (0.4 + k * 0.6), p.color);
+    }
+    this.particles = this.particles.filter((p) => p.life > 0);
+    P.end();
+
+    this.ringMeshes.forEach((m) => (m.visible = false));
+    this.rings = this.rings.filter((r) => (r.t += dt) < r.max);
+    this.rings.forEach((r, i) => {
+      const m = this.ringMeshes[i];
+      if (!m) return;
+      const k = r.t / r.max;
+      m.visible = true;
+      m.position.set(r.x, 0.3, r.z);
+      m.scale.setScalar(r.r * (0.3 + 0.7 * k));
+      (m.material as THREE.MeshBasicMaterial).opacity = 1 - k;
+    });
+    this.flashMeshes.forEach((m) => (m.visible = false));
+    this.flashes = this.flashes.filter((f) => (f.t += dt) < 0.3);
+    this.flashes.forEach((f, i) => {
+      const m = this.flashMeshes[i];
+      if (!m) return;
+      const k = f.t / 0.3;
+      m.visible = true;
+      m.position.set(f.x, 0.8, f.z);
+      m.scale.setScalar(f.r * (0.5 + k * 0.7));
+      (m.material as THREE.MeshBasicMaterial).opacity = 0.85 * (1 - k);
+    });
+  }
+
+  /** Screen position (CSS px) of a world point, and whether it's on screen. */
+  project(x: number, z: number, w: number, h: number): { x: number; y: number; on: boolean; behind: boolean } {
+    const v = this.tmp.set(x, 0.8, z).project(this.camera);
+    const behind = v.z > 1;
+    const sx = ((v.x + 1) / 2) * w;
+    const sy = ((1 - v.y) / 2) * h;
+    return { x: sx, y: sy, behind, on: !behind && sx > 0 && sx < w && sy > 0 && sy < h };
+  }
+
+  /** Draw calls and triangles of the last frame (for ?stats). */
+  stats(): { calls: number; tris: number } {
+    return { calls: this.renderer.info.render.calls, tris: this.renderer.info.render.triangles };
+  }
+}
