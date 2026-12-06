@@ -63,7 +63,7 @@ export class View {
   private camTarget = new THREE.Vector3();
   private camYaw = -Math.PI / 2;
   private shake = 0;
-  private speedZoom = 0.82;
+  private speedZoom = 0.6;
   private pointer: THREE.Mesh;
   private time = 0;
   private tmp = new THREE.Vector3();
@@ -165,7 +165,7 @@ export class View {
     this.flashes = [];
     this.camTarget.set(0, 0, 0);
     this.shake = 0;
-    this.speedZoom = 0.82;
+    this.speedZoom = 0.6;
   }
 
   resize(w: number, h: number): void {
@@ -238,8 +238,8 @@ export class View {
     const portrait = this.camera.aspect < 1;
     // Zoom with speed: close in when slow (start, after a crash), out at top speed and further with turbo.
     const speed = Math.hypot(car.vx, car.vz);
-    // Only a little: zooming far out at speed makes the car feel slower.
-    const wantZoom = 0.82 + 0.16 * Math.min(1.5, speed / CAR.speed);
+    // Wide range (Keval, v0.8.2): close when slow so low speed still feels quick, well out at top speed and turbo.
+    const wantZoom = 0.6 + 0.5 * Math.min(1.4, speed / CAR.speed);
     this.speedZoom += (wantZoom - this.speedZoom) * Math.min(1, dt * (wantZoom < this.speedZoom ? 3 : 1.2));
     const dist = { near: 32, mid: 42, far: 54 }[s.zoom] * (portrait ? 1.35 : 1) * this.speedZoom;
     const tilt = THREE.MathUtils.degToRad(s.tilt);

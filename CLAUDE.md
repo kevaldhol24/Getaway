@@ -97,8 +97,8 @@ Proven pieces (Android CI, portal layer, save, telemetry, touch controls, econom
   robs non-stop); chase v0.6.0 ~0.7 min going for checkpoints, ~2.8 min when only evading (35 police wrecked).
   `?dev` in the URL exposes `window.__run()` for headless checks (e.g. teleport the car next to a treasure).
 - `npx tsx tools/drift-test.ts` (`DRIFT=0` for the old steering): slide angle, speed kept and recovery time of the
-  drift. Run it whenever DRIFT or CAR changes. Keval's targets (v0.8.1): a wide circle (~28 m across), a drift costs
-  ~60% of speed, straight again fast. v0.8.1: drift speed ~10.8 of 24 m/s, U-turn ~3.9 s, back to top ~0.8 s.
+  drift. Run it whenever DRIFT or CAR changes. Keval's targets (v0.8.2): a full loop in 3-4 s, a wide circle, keeps
+  enough speed to feel good (60% loss felt bad). v0.8.2: loop 3.5 s, ~20 m circle, drift speed ~19 of 24 m/s.
 - Visual checks: headless Chrome via puppeteer-core with `--use-angle=swiftshader --enable-unsafe-swiftshader`;
   screenshot the game (`tools/screens.cjs`, needs `npx vite preview --port 4180` running). Swiftshader is far too slow
   for timing; frame rate is measured on Keval's phone (`?stats`).

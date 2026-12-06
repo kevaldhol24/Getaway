@@ -13,6 +13,13 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-06: Drift loop 3.5 s, wide speed zoom (v0.8.2)
+
+- Done: Keval found the 60% drift loss bad. Drift now loops in 3.5 s on a ~20 m circle, keeping ~80% speed.
+  Camera zooms in when slow (x0.6) and well out at speed (x1.1, turbo x1.3). Bot ~1.5 min, 33 wrecked.
+- Unfinished: check on Keval's phone that x0.6 isn't too close at the start.
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.8.2)
+
 ## 2026-12-06: Drift costs 60%, circle kept wide (v0.8.1)
 
 - Done: drift now drops speed to ~45% (Keval asked for 60% loss); turn rate tied to speed so the circle stays ~28 m

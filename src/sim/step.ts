@@ -166,10 +166,7 @@ function moveCar(run: Run, dt: number): void {
   car.slowed = Math.max(0, car.slowed - dt);
   const tyres = 1 + L.grip * GARAGE.car.grip.per;
   const drift = run.options.drift;
-  // Drift: the turn rate follows speed so the circle stays ~DRIFT.radius wide even when the slide has slowed you.
-  const turn = drift
-    ? Math.min(CAR.turn * tyres, Math.max(DRIFT.minTurn, Math.hypot(car.vx, car.vz) / DRIFT.radius) * tyres)
-    : CAR.turn * tyres;
+  const turn = CAR.turn * tyres * (drift ? DRIFT.turn : 1);
   // Drift steering: holding a side breaks traction (the car slides); straight ahead the grip returns.
   let grip = drift ? (run.steer !== 0 ? DRIFT.grip * tyres : DRIFT.recover * tyres) : CAR.grip;
   if (car.spin > 0) {
