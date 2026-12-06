@@ -1,6 +1,6 @@
 import type { HitSource, Police, Role, Run } from './state';
 import {
-  BUST, CAR, COMBO, CRASH, DAMAGE, GARAGE, HAZARDS, HEAT, LOOT, PATROL, PHYSICS, POLICE, SPAWN, STEP, WANTED, WEAPONS, XP,
+  BUST, CAR, COMBO, CRASH, DAMAGE, DRIFT, GARAGE, HAZARDS, HEAT, LOOT, PATROL, PHYSICS, POLICE, SPAWN, STEP, WANTED, WEAPONS, XP,
   type PoliceKind,
 } from './Tuning';
 import { blocked, nearObstacles, updateChunks } from './world';
@@ -143,14 +143,24 @@ function moveCar(run: Run, dt: number): void {
   const L = run.loadout.car;
   car.invuln = Math.max(0, car.invuln - dt);
   car.slowed = Math.max(0, car.slowed - dt);
-  const turn = CAR.turn * (1 + L.grip * GARAGE.car.grip.per);
-  let grip = CAR.grip;
+  const tyres = 1 + L.grip * GARAGE.car.grip.per;
+  const drift = run.options.drift;
+  const turn = CAR.turn * tyres * (drift ? DRIFT.turn : 1);
+  // Drift steering: holding a side breaks traction (the car slides); straight ahead the grip returns.
+  let grip = drift ? (run.steer !== 0 ? DRIFT.grip * tyres : DRIFT.recover * tyres) : CAR.grip;
   if (car.spin > 0) {
     car.heading += car.spinRate * dt;
     grip = 1.5;
   } else car.heading += run.steer * turn * dt;
   car.spin = Math.max(-1, car.spin - dt);
-  const top = CAR.speed * (1 + L.engine * GARAGE.car.engine.per) * (car.slowed > 0 ? DAMAGE.spikeSpeed : 1);
+  let top = CAR.speed * (1 + L.engine * GARAGE.car.engine.per) * (car.slowed > 0 ? DAMAGE.spikeSpeed : 1);
+  if (drift) {
+    const speed = Math.hypot(car.vx, car.vz);
+    if (speed > 1) {
+      const slip = Math.abs(Math.atan2(Math.sin(Math.atan2(car.vz, car.vx) - car.heading), Math.cos(Math.atan2(car.vz, car.vx) - car.heading)));
+      top *= 1 - DRIFT.slideDrag * Math.min(1, slip / (Math.PI / 2));
+    }
+  }
   drive(car, top, CAR.accel, grip, dt);
   car.x += car.vx * dt;
   car.z += car.vz * dt;

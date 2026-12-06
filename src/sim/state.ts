@@ -10,6 +10,14 @@ import { CAR, GARAGE, type PoliceKind } from './Tuning';
 export type WeaponId = 'gun' | 'oil' | 'mines' | 'emp';
 export type CarUpgradeId = 'health' | 'armour' | 'engine' | 'grip';
 
+/** Experiment switches for a run (Settings → Experiments). */
+export interface RunOptions {
+  obstacles: boolean;
+  drift: boolean;
+}
+
+export const DEFAULT_OPTIONS: RunOptions = { obstacles: true, drift: true };
+
 /** What the garage puts on the car for a run. */
 export interface Loadout {
   /** Equipped weapons and their level (1..5). */
@@ -104,6 +112,7 @@ export interface Run {
   /** Bust meter: seconds spent cornered (busted at `BUST.time`). */
   bust: number;
   loadout: Loadout;
+  options: RunOptions;
   car: Car;
   /** Steering this step: -1 left (anticlockwise), 0 straight, 1 right. */
   steer: number;
@@ -138,7 +147,7 @@ export interface Run {
   events: SimEvent[];
 }
 
-export function newRun(seed: number, loadout: Loadout = EMPTY_LOADOUT): Run {
+export function newRun(seed: number, loadout: Loadout = EMPTY_LOADOUT, options: RunOptions = DEFAULT_OPTIONS): Run {
   const maxHp = CAR.maxHp + loadout.car.health * GARAGE.car.health.per;
   const car: Car = {
     x: 0, z: 0, heading: -Math.PI / 2, vx: 0, vz: -CAR.speed * 0.6, hp: maxHp, maxHp, invuln: 0, slowed: 0, spin: 0,
@@ -152,6 +161,7 @@ export function newRun(seed: number, loadout: Loadout = EMPTY_LOADOUT): Run {
     bustedBy: null,
     bust: 0,
     loadout,
+    options,
     car,
     steer: 0,
     police: [],

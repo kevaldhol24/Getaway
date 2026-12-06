@@ -1,6 +1,6 @@
 /**
  * Bot runs in Node with the real sim: `npm run sim -- [runs] [skill]`, env `LOADOUT=none|oil|gun|mid|max` (garage
- * set-ups to compare) and `MAX_MIN` (cap a run, default 12). Prints each run (length, stars, robberies, takedowns,
+ * set-ups to compare), `OBSTACLES=0` (no rocks and trees), `DRIFT=0` (old grippy steering) and `MAX_MIN` (cap a run, default 12). Prints each run (length, stars, robberies, takedowns,
  * cash, damage by source) and medians. The bot drives to the nearest loot, robs it, and dodges what it sees.
  * skill 0..1: how far ahead the bot looks and how often it decides.
  */
@@ -16,10 +16,11 @@ const LOADOUTS: Record<string, Loadout> = {
   none: EMPTY_LOADOUT,
   oil: { weapons: { oil: 1 }, car: { health: 0, armour: 0, engine: 0, grip: 0 } },
   gun: { weapons: { gun: 1 }, car: { health: 1, armour: 0, engine: 0, grip: 0 } },
-  mid: { weapons: { gun: 3, mines: 2 }, car: { health: 2, armour: 2, engine: 1, grip: 1 } },
-  max: { weapons: { gun: 5, emp: 5 }, car: { health: 5, armour: 5, engine: 5, grip: 5 } },
+  mid: { weapons: { oil: 3, mines: 2 }, car: { health: 2, armour: 2, engine: 1, grip: 1 } },
+  max: { weapons: { mines: 5, emp: 5 }, car: { health: 5, armour: 5, engine: 5, grip: 5 } },
 };
 const loadout = LOADOUTS[process.env.LOADOUT ?? 'none'];
+const options = { obstacles: process.env.OBSTACLES !== '0', drift: process.env.DRIFT !== '0' };
 
 /** Scores where the car would be if it held `steer` for a moment: obstacles, police and mines bad, loot good. */
 function rate(run: Run, steer: number): number {
@@ -54,7 +55,7 @@ function rate(run: Run, steer: number): number {
 }
 
 function play(seed: number) {
-  const run = newRun(seed, loadout);
+  const run = newRun(seed, loadout, options);
   let think = 0;
   const dmg: Record<string, number> = {};
   while (run.mode !== 'busted' && run.time < MAX_TIME) {

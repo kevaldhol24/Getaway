@@ -50,6 +50,8 @@ export class View {
   private playerShadow: THREE.Mesh;
   private pools: Record<string, Pool> = {};
   private particles: Particle[] = [];
+  private skids: { x: number; z: number; rot: number; t: number }[] = [];
+  private skidTimer = 0;
   private rings: Ring[] = [];
   private ringMeshes: THREE.Mesh[] = [];
   private flashes: { x: number; z: number; t: number; r: number }[] = [];
@@ -111,6 +113,8 @@ export class View {
     add('slick', new Pool(new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x15161c, transparent: true, opacity: 0.82, depthWrite: false }), 30));
     add('mine', new Pool(mineGeometry(), matte(), 20));
     add('spike', new Pool(spikeGeometry(), matte(), 20));
+    // Tyre marks left while the car slides (drift steering).
+    add('skid', new Pool(new THREE.PlaneGeometry(0.42, 0.9).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x1d2a16, transparent: true, opacity: 0.35, depthWrite: false }), 600));
     add('particle', new Pool(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), 400));
 
     for (let i = 0; i < 6; i++) {
@@ -131,6 +135,7 @@ export class View {
   reset(): void {
     this.chunkVersion = -1;
     this.particles = [];
+    this.skids = [];
     this.rings = [];
     this.flashes = [];
     this.camTarget.set(0, 0, 0);
@@ -149,6 +154,7 @@ export class View {
     this.events(run, settings);
     this.updateCamera(run, settings, dt);
     this.drawWorld(run);
+    this.drawSkids(run, dt);
     this.drawEffects(dt);
     this.renderer.render(this.scene, this.camera);
   }
@@ -286,6 +292,28 @@ export class View {
     for (const m of run.mines) P.mine.put(m.x, 0, m.z, this.time);
     for (const s of run.spikes) P.spike.put(s.x, 0.02, s.z, -s.angle, s.half * 2, 1, 1);
     for (const k of ['patrol', 'interceptor', 'wreck', 'carShadow', 'red', 'blue', 'treasure', 'lootRing', 'beacon', 'bullet', 'slick', 'mine', 'spike']) P[k].end();
+  }
+
+  /** Leaves tyre marks at the rear wheels while the car slides sideways; they fade out over a few seconds. */
+  private drawSkids(run: Run, dt: number): void {
+    const car = run.car;
+    const speed = Math.hypot(car.vx, car.vz);
+    const slip = speed > 5 ? Math.abs(Math.atan2(Math.sin(Math.atan2(car.vz, car.vx) - car.heading), Math.cos(Math.atan2(car.vz, car.vx) - car.heading))) : 0;
+    this.skidTimer -= dt;
+    if (dt > 0 && slip > 0.22 && this.skidTimer <= 0) {
+      this.skidTimer = 0.035;
+      const fx = Math.cos(car.heading), fz = Math.sin(car.heading);
+      for (const side of [-0.85, 0.85]) this.skids.push({ x: car.x - fx * 1.1 - fz * side, z: car.z - fz * 1.1 + fx * side, rot: -car.heading, t: 0 });
+      if (this.skids.length > 590) this.skids.splice(0, this.skids.length - 590);
+    }
+    const P = this.pools.skid;
+    for (const s of this.skids) {
+      s.t += dt;
+      const k = Math.max(0, 1 - s.t / 4);
+      P.put(s.x, 0.03, s.z, s.rot + Math.PI / 2, 1, 1, k);
+    }
+    this.skids = this.skids.filter((s) => s.t < 4);
+    P.end();
   }
 
   private drawEffects(dt: number): void {

@@ -29,9 +29,15 @@ view.resize(innerWidth, innerHeight);
 
 // ---------- garage ----------
 
+/** Weapons switched off in Settings → Experiments: hidden in the garage and never put on the car. */
+const hiddenWeapons = (): WeaponId[] => (settings.gun ? [] : ['gun']);
+
 function showGarage(): void {
   phase = 'garage';
-  hud.garage(profile, (a) => {
+  // A hidden weapon frees its slot (it stays owned, so switching it back on restores it).
+  const hidden = hiddenWeapons();
+  profile.equipped = profile.equipped.filter((id) => !hidden.includes(id));
+  hud.garage(profile, hidden, (a) => {
     if (a.kind === 'weapon') buyWeapon(profile, a.id as WeaponId);
     else if (a.kind === 'equip') toggleEquip(profile, a.id as WeaponId);
     else buyCar(profile, a.id as CarUpgradeId);
@@ -41,7 +47,9 @@ function showGarage(): void {
 }
 
 function start(): void {
-  run = newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0, loadoutOf(profile));
+  const loadout = loadoutOf(profile);
+  for (const id of hiddenWeapons()) delete loadout.weapons[id];
+  run = newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0, loadout, { obstacles: settings.obstacles, drift: settings.drift });
   view.reset();
   input.clearTouches();
   phase = 'playing';
@@ -59,7 +67,7 @@ function endRun(): void {
   const score = scoreOf(run, SCORE.perSecond, SCORE.perTakedown, SCORE.perCash);
   const { levels, unlocked } = bankRun(profile, run, score);
   saveProfile(profile);
-  hud.busted(run, score, profile.best, levels, profile.level, unlocked);
+  hud.busted(run, score, profile.best, levels, profile.level, unlocked.filter((id) => !hiddenWeapons().includes(id)));
 }
 
 // ---------- pause and settings ----------

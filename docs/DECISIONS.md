@@ -5,6 +5,7 @@ Keval and add a new row (don't delete the old one).
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 6 Dec 2026 | Experiments as Settings switches (may be reverted): roof gun off by default (hidden, still owned), drift steering on by default (DRIFT in Tuning.ts), a rocks-and-trees on/off switch | Keval wants the gun gone, drift-only steering and a no-obstacles option, but may revert, so each is one switch |
 | 6 Dec 2026 | Revision 3: heist crates (run-only boost picks) removed; all upgrades only in the garage | Second playtest: the pick screen interrupted a good escape |
 | 6 Dec 2026 | Busted also when boxed in: bust meter fills with 2+ chasers (or chaser + obstacle) within 3.6 m, x2 when slower than 8 m/s, full at 2 s, empties at 1/s | Keval: police should be able to surround and bust you. A pure "stopped and touching" rule never triggered with auto-drive (bumps knock police off) |
 | 6 Dec 2026 | Car-to-car hits use mass and momentum (player 1, police 1.25 + 0.1 per star, bounce 0.35); chasers within 11 m ram straight at you at 1.22x speed | Police felt like you were transparent to them |

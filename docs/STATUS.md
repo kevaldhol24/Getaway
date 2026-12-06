@@ -4,10 +4,10 @@
 
 | Item | State |
 | --- | --- |
-| Stage | Prototype, revision 3; waiting for Keval's third playtest |
+| Stage | Prototype, revision 3 + experiments (no gun, drift, obstacles switch); waiting for Keval's playtest |
 | Live build | https://kevaldhol24.github.io/Getaway/ (add `?stats` for fps) |
 | Engine | Three.js + TypeScript + Vite |
-| Version | 0.3.0 (prototype) |
+| Version | 0.4.0 (prototype) |
 | Kill gate | Retry after revision 2 (first playtest: controls, camera, smoothness passed; difficulty and progression failed) |
 
 ## What the prototype has (revision 3)
@@ -23,6 +23,10 @@
   Ramming police and wrecking them add heat. No chaser near for 4 s → heat cools; at 0 stars they give up.
 - Your own oil spins you out and your own mines hurt you.
 - Busted: results (time, robberies, wrecks, most wanted, cash banked, score), level-ups and unlocks, back to garage.
+
+## Experiments (Settings → Experiments, from the next run)
+
+- Drift steering: on (default). Rocks and trees: on (default). Roof gun: off (default, hidden in the garage).
 
 ## Next steps
 

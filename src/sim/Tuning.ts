@@ -18,6 +18,12 @@ export const CAR = {
   invuln: 0.55,
 };
 
+/**
+ * Drift steering (experiment, on by default; Settings → Experiments): while a side is held the tyres lose grip, so
+ * the car swings round faster and slides; let go and grip comes back. Sliding sideways bleeds speed.
+ */
+export const DRIFT = { turn: 1.2, grip: 1.15, recover: 3.4, slideDrag: 0.3 };
+
 export const DAMAGE = {
   obstacle: 10,
   /** Ram damage at 1 star; each star adds `ramPerStar` of it. */

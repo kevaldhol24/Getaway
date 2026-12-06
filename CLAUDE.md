@@ -1,9 +1,9 @@
 # Getaway (working title)
 
-Solo top-down police-chase heist game: the car drives itself, the player steers left and right, robs guarded cash vans,
-and GTA-style heat (0-5 stars) brings more, smarter, tougher police. Weapons are unlocked, bought and upgraded in a
-garage between runs and fire on their own; each heist drops a crate with a run-only boost (1 of 3). Runs last 3–6
-minutes. (Concept revision 2, 6 Dec 2026: see `docs/CONCEPT.md`.) Built for
+Solo top-down police-chase heist game: the car drives itself, the player steers left and right (drifting), grabs
+guarded gold crates, and GTA-style heat (0-5 stars) brings more, smarter, tougher police that ram you and can box you
+in. Weapons are unlocked, bought and upgraded in a garage between runs and fire on their own; nothing pops up during a
+run. Runs last 3–6 minutes. (Concept revision 3 + experiments, 6 Dec 2026: see `docs/CONCEPT.md`.) Built for
 Google Play (Android) and the web portals (CrazyGames, Playgama, Poki) by KDIT Labs.
 
 **Who does what:** Keval (the owner) decides and playtests on his phone. He does not write game code and cannot
@@ -50,7 +50,10 @@ Use the `session-end` skill for this. A session that doesn't update the docs lea
 
 - Three.js + TypeScript + Vite; Capacitor for Android. No engine switch mid-project.
 - Solo only. One mode in v1: endless heist run + garage between runs.
-- No mid-run level-ups; in-run variety only from heist crates. Upgrades live in the garage.
+- Nothing to pick during a run; every upgrade lives in the garage between runs.
+- **Experiments are switches, not deletions.** Keval tries ideas he may revert: build them behind a Settings →
+  Experiments switch (`src/core/Settings.ts`, passed into the run as `RunOptions`) so reverting is one tap or one
+  default change. Current: drift steering (on), rocks and trees (on), roof gun (off).
 - Your own mines and oil hurt you too.
 - Camera: high-angle top-down (~60° tilt), fixed north-up; final pick after the prototype's camera toggles.
 - Not isometric, not voxel (that's Smashy Road).

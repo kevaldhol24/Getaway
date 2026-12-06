@@ -4,6 +4,17 @@ Agreed 6 Dec 2026. This is the spec. Change it only with Keval's agreement, and 
 `DECISIONS.md`. (A copy with a diagram lives in Claude Docs: https://claude.ai/artifact/MDksMoYR7xqbvPVHwibuh6 —
 this file is the source of truth.)
 
+## Experiments (6 Dec 2026, may be reverted)
+
+Switches in Settings → Experiments, applied from the next run. Keval may revert any of them, so they're switches, not
+deletions.
+
+| Switch | Default | What it does |
+| --- | --- | --- |
+| Drift steering | On | Holding a side breaks traction: the car swings round faster and slides, leaving tyre marks; straight ahead the grip comes back. Sliding bleeds speed. Off = the old grippy steering |
+| Rocks and trees | On | Off = an empty plain (testing the chase on its own) |
+| Roof gun | Off | Off = the gun is hidden in the garage and never put on the car (it stays owned) |
+
 ## Revision 3 (6 Dec 2026, after the second playtest): read this first
 
 Changes on top of revision 2 (below); where they disagree, this wins.

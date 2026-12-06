@@ -39,7 +39,7 @@ export function updateChunks(run: Run): boolean {
       const k = chunkKey(ccx + dx, ccz + dz);
       want.add(k);
       if (!run.obstacles.has(k)) {
-        run.obstacles.set(k, makeChunk(run.seed, ccx + dx, ccz + dz));
+        run.obstacles.set(k, run.options.obstacles ? makeChunk(run.seed, ccx + dx, ccz + dz) : []);
         changed = true;
       }
     }

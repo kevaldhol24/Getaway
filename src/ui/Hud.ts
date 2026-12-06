@@ -115,7 +115,7 @@ export class Hud {
   }
 
   /** Fills the garage screen from the profile; `act` is called with what was pressed. */
-  garage(p: Profile, act: (a: { kind: 'weapon' | 'equip' | 'car'; id: string }) => void): void {
+  garage(p: Profile, hidden: WeaponId[], act: (a: { kind: 'weapon' | 'equip' | 'car'; id: string }) => void): void {
     $('#garage .lvl').textContent = `Level ${p.level}`;
     $<HTMLElement>('#garage .xpbar .fill').style.width = `${(p.xp / xpToNext(p.level)) * 100}%`;
     $('#garage .xptext').textContent = `${p.xp} / ${xpToNext(p.level)} XP`;
@@ -124,7 +124,7 @@ export class Hud {
     $('#garage .best').textContent = p.best ? `Best score ${p.best}` : '';
     $('#garage .g-tip').style.display = p.runs >= 3 ? 'none' : '';
 
-    $('#g-weapons').innerHTML = WEAPON_ORDER.map((id: WeaponId) => {
+    $('#g-weapons').innerHTML = WEAPON_ORDER.filter((id) => !hidden.includes(id)).map((id: WeaponId) => {
       const info = WEAPON_INFO[id];
       const state = weaponState(p, id);
       const lvl = p.weapons[id] ?? 0;

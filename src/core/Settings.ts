@@ -5,10 +5,14 @@ export interface Settings {
   zoom: 'near' | 'mid' | 'far';
   shake: boolean;
   stats: boolean;
+  /** Experiments (Settings → Experiments): apply from the next run. */
+  drift: boolean;
+  obstacles: boolean;
+  gun: boolean;
 }
 
 const KEY = 'getaway.settings';
-export const DEFAULTS: Settings = { tilt: 60, rotate: false, zoom: 'mid', shake: true, stats: false };
+export const DEFAULTS: Settings = { tilt: 60, rotate: false, zoom: 'mid', shake: true, stats: false, drift: true, obstacles: true, gun: false };
 
 export function loadSettings(): Settings {
   try {

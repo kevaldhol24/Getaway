@@ -13,6 +13,18 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-06: Experiments (no gun, drift steering, obstacles switch)
+
+- Done: Keval asked to remove the gun, add a switch to turn off all obstacles, and make steering drift-only, as an
+  experiment he may revert. All three are Settings → Experiments switches (apply from the next run): drift steering
+  (DRIFT in Tuning.ts: low grip while steering, grip back when straight, sliding bleeds speed; tyre marks in the
+  view), rocks and trees on/off (empty chunks), roof gun off (hidden in the garage, freed from its slot, stays owned).
+  Bot sim takes `DRIFT=0` and `OBSTACLES=0`. Garage `mid`/`max` bot loadouts no longer use the gun.
+- Decided: see DECISIONS.md (experiments as switches).
+- Unfinished: playtest pending; if Keval keeps them, remove the switches later and simplify.
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.4.0)
+- Pick up here: Keval's playtest of drift + no gun → keep or revert → kill gate.
+
 ## 2026-12-06: Revision 3 (boxed-in busts, physical rams, no in-run picks)
 
 - Done: second playtest feedback: only busted at 0 health; police felt like the player was transparent to them; the
