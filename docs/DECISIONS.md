@@ -5,6 +5,7 @@ Keval and add a new row (don't delete the old one).
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 6 Dec 2026 | Checkpoints: radius 9 → 16 m, fill 2.2 → 1.8 s, drain 0.6 → 0.35/s | Keval: the area was too small, really hard to collect |
 | 6 Dec 2026 | Chase mode (default): a copy of how Super Retro Chase plays (checkpoints you hold, endless growing pursuit, police with the same drift physics, impact-scaled damage, turbo, car-only upgrades), as a Game mode switch beside Heist | Keval: police felt sticky; wants to clone that game's core first, then add our elements |
 | 6 Dec 2026 | Chase tuning: police speed x1.0, turn x0.82, slide grip 3, 0.7 s wobble after bumping you; damage 3-18 by impact; heat +0.6/s, +6 per checkpoint; checkpoints 9 m, fill 2.2 s | First values wrecked the bot in 30 s, mostly from repeated rams by police that stuck to the car |
 | 6 Dec 2026 | Turbo added (all modes): X / Space or an on-screen button, meter drain 0.55/s, refill 0.1/s (+0.03 per Turbo upgrade level); garage gains a Turbo upgrade | Super Retro Chase's second input |

@@ -13,6 +13,12 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-06: Bigger checkpoints (v0.6.2)
+
+- Done: checkpoints were too hard to collect. Radius 16 m (was 9), fill 1.8 s (was 2.2), drain 0.35/s (was 0.6).
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.6.2)
+- Pick up here: Keval's Chase playtest.
+
 ## 2026-12-06: Checkpoint indicator fix (v0.6.1)
 
 - Done: Keval saw no indication of the next checkpoint. Cause: the edge arrow had class `cp`, which is also the

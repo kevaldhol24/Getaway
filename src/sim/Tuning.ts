@@ -38,9 +38,9 @@ export const DRIFT = { turn: 1.05, turnIn: 6, turnOut: 9, grip: 4, recover: 9, s
  *   and `damageMax`; a wreck ends the run.
  */
 export const CHASE = {
-  radius: 9,
-  fillTime: 2.2,
-  drain: 0.6,
+  radius: 16,
+  fillTime: 1.8,
+  drain: 0.35,
   near: 70,
   far: 120,
   cash: 25,
