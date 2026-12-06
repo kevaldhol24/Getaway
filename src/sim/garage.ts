@@ -17,7 +17,7 @@ export interface Profile {
 }
 
 export const WEAPON_ORDER: WeaponId[] = ['oil', 'gun', 'mines', 'emp'];
-export const CAR_ORDER: CarUpgradeId[] = ['health', 'armour', 'engine', 'grip'];
+export const CAR_ORDER: CarUpgradeId[] = ['engine', 'grip', 'turbo', 'health', 'armour'];
 export const MAX_LEVEL = 5;
 
 export const WEAPON_INFO: Record<WeaponId, { name: string; about: string; colour: string; icon: string }> = {
@@ -31,11 +31,12 @@ export const CAR_INFO: Record<CarUpgradeId, { name: string; about: string }> = {
   health: { name: 'Max health', about: `+${GARAGE.car.health.per} health per level` },
   armour: { name: 'Armour', about: `${Math.round(GARAGE.car.armour.per * 100)}% less damage per level` },
   engine: { name: 'Engine', about: `+${Math.round(GARAGE.car.engine.per * 100)}% top speed per level` },
-  grip: { name: 'Tyres', about: `Turn ${Math.round(GARAGE.car.grip.per * 100)}% tighter per level` },
+  grip: { name: 'Tyres', about: `${Math.round(GARAGE.car.grip.per * 100)}% more grip and tighter turns per level` },
+  turbo: { name: 'Turbo', about: `Turbo refills faster (+${Math.round(GARAGE.car.turbo.per * 100)}% a second per level)` },
 };
 
 export function newProfile(): Profile {
-  return { version: 2, cash: 0, xp: 0, level: 1, weapons: {}, equipped: [], car: { health: 0, armour: 0, engine: 0, grip: 0 }, best: 0, runs: 0 };
+  return { version: 2, cash: 0, xp: 0, level: 1, weapons: {}, equipped: [], car: { health: 0, armour: 0, engine: 0, grip: 0, turbo: 0 }, best: 0, runs: 0 };
 }
 
 /** XP needed to go from `level` to the next. */

@@ -4,10 +4,10 @@
 
 | Item | State |
 | --- | --- |
-| Stage | Prototype, revision 3 + experiments (no gun, drift, obstacles switch); waiting for Keval's playtest |
+| Stage | Prototype: Chase mode (Super Retro Chase-style core) is the default; Heist mode behind a switch; waiting for Keval's playtest |
 | Live build | https://kevaldhol24.github.io/Getaway/ (add `?stats` for fps) |
 | Engine | Three.js + TypeScript + Vite |
-| Version | 0.5.0 (prototype) |
+| Version | 0.6.0 (prototype) |
 | Kill gate | Retry after revision 2 (first playtest: controls, camera, smoothness passed; difficulty and progression failed) |
 
 ## What the prototype has (revision 3)
@@ -26,6 +26,7 @@
 
 ## Experiments (Settings → Experiments, from the next run)
 
+- Game mode: Chase (default) or Heist.
 - Drift steering: on (default). Rocks and trees: on (default). Roof gun: off (default, hidden in the garage).
 
 ## Next steps

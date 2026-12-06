@@ -27,6 +27,43 @@ export const CAR = {
  */
 export const DRIFT = { turn: 1.05, turnIn: 6, turnOut: 9, grip: 4, recover: 9, slideDrag: 0.05 };
 
+/**
+ * Chase mode (Settings → Experiments → Game mode; modelled on how Super Retro Chase plays, not its look):
+ * - checkpoints: a circle of `radius` m appears `near`-`far` m away; stay inside to fill its bar (`fillTime` s), the bar
+ *   drains at `drain`/s when you leave; a full bar pays `cash` (+`cashGrow` for each one before) and adds heat;
+ * - the heat rises by itself (`heatPerSecond`), so the chase only ever gets harder; police from the start;
+ * - police drive with the same drifting physics as you: a bit faster on a straight, worse at turning, so a drift
+ *   shakes them and they overshoot and crash;
+ * - damage scales with how hard you hit (`damagePerSpeed` per m/s of impact above `damageFrom`), between `damageMin`
+ *   and `damageMax`; a wreck ends the run.
+ */
+export const CHASE = {
+  radius: 9,
+  fillTime: 2.2,
+  drain: 0.6,
+  near: 70,
+  far: 120,
+  cash: 25,
+  cashGrow: 5,
+  checkpointHeat: 6,
+  startHeat: 10,
+  heatPerSecond: 0.6,
+  policeSpeed: 1.0,
+  policeTurn: 0.82,
+  policeGrip: 3,
+  policeLead: 0.3,
+  bounce: 0.5,
+  /** Seconds a police car wobbles out of control after bumping you (so it can't stick to you). */
+  bumpWobble: 0.7,
+  damageFrom: 4,
+  damagePerSpeed: 0.9,
+  damageMin: 3,
+  damageMax: 18,
+};
+
+/** Turbo (X / Space, or the on-screen button): faster while held, from a meter that refills when you let go. */
+export const TURBO = { boost: 1.45, accel: 2.2, drain: 0.55, recharge: 0.1, rechargePerLevel: 0.03 };
+
 export const DAMAGE = {
   obstacle: 10,
   /** Ram damage at 1 star; each star adds `ramPerStar` of it. */
@@ -189,5 +226,6 @@ export const GARAGE = {
     armour: { per: 0.07, prices: [100, 180, 280, 420, 600] },
     engine: { per: 0.04, prices: [90, 170, 270, 400, 580] },
     grip: { per: 0.08, prices: [70, 130, 210, 320, 460] },
+    turbo: { per: 0.03, prices: [90, 160, 250, 370, 520] },
   },
 };

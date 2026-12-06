@@ -132,4 +132,14 @@ h2 { margin: 0; font-size: 26px; font-weight: 900; }
 .g-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 13px; opacity: 0.75; }
 .link { background: none; border: 0; color: #fff; text-decoration: underline; padding: 6px 0; }
 .unlocks { margin: 6px 0; font-weight: 800; color: var(--good); }
+/* Chase mode: checkpoint fill bar and the turbo button (also a meter) */
+.cp { position: fixed; left: 50%; top: 96px; transform: translateX(-50%); width: 180px; height: 16px; border-radius: 9px; background: rgba(0, 0, 0, 0.5); border: 2px solid #3fe07a; overflow: hidden; visibility: hidden; }
+.cp.on { visibility: visible; }
+.cp .fill { height: 100%; width: 0; background: #3fe07a; }
+.cp span { position: absolute; inset: 0; font-size: 10px; font-weight: 900; line-height: 12px; letter-spacing: 2px; text-align: center; }
+.turbo { pointer-events: auto; position: fixed; left: 50%; transform: translateX(-50%); bottom: max(14px, env(safe-area-inset-bottom)); width: 120px; height: 50px; border-radius: 26px; border: 2px solid #fff; background: rgba(0, 0, 0, 0.45); color: #fff; overflow: hidden; padding: 0; touch-action: none; }
+.turbo .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: linear-gradient(90deg, #3fb8ff, #7ad0ff); opacity: 0.55; }
+.turbo span { position: relative; font-weight: 900; letter-spacing: 2px; font-size: 14px; }
+.turbo.on { border-color: #7ad0ff; box-shadow: 0 0 18px #3fb8ff; }
+.arrow.cp { border-bottom-color: #3fe07a; border-left-width: 12px; border-right-width: 12px; border-bottom-width: 24px; margin: -12px 0 0 -12px; }
 #btn-drive { position: sticky; bottom: 0; box-shadow: 0 -12px 18px rgba(12, 22, 32, 0.9); }

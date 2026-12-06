@@ -4,6 +4,27 @@ Agreed 6 Dec 2026. This is the spec. Change it only with Keval's agreement, and 
 `DECISIONS.md`. (A copy with a diagram lives in Claude Docs: https://claude.ai/artifact/MDksMoYR7xqbvPVHwibuh6 —
 this file is the source of truth.)
 
+## Chase mode (6 Dec 2026, v0.6.0): the default for now
+
+Keval wants to start from a copy of how **Super Retro Chase** (CrazyGames, InsertCoin Games) plays, then add our own
+ideas on top. Its mechanics only, never its name, retro look, cars or music. What we know about it (from its store pages):
+follow an indicator to checkpoints and stay inside the circle to fill a bar that drains when you leave; cash from
+checkpoints; police chase you; damage scales with impact between a floor and a cap; a wreck ends the run; inputs are
+only left/right and turbo; upgrades include traction and speed; the police cars use the same car physics as the
+player. Not known (we chose): timings, how the pursuit grows, upgrade list, prices.
+
+Our Chase mode (all numbers in `CHASE` and `TURBO` in `src/sim/Tuning.ts`):
+
+- **Checkpoints:** one at a time, 70-120 m away, a 9 m green circle with a light beam and a green edge arrow. Inside,
+  a bar fills in 2.2 s; outside it drains. Full = cash ($25, +$5 for each earlier one), XP, more heat.
+- **Endless pursuit:** police from the start; the heat rises by itself (and with each checkpoint), so there are more
+  and better police over time. No cooling down, no patrols, guards, spikes or roadblocks.
+- **Police drive like you** (the same drift physics): equal top speed, worse turning, wider slides, so a drift shakes
+  them off and they overshoot into rocks and each other. After bumping you they wobble off line for 0.7 s (no sticking).
+- **Damage scales with impact** (rams and crashes): 3 to 18 per hit. 0 health = wrecked. No boxed-in bust in this mode.
+- **Turbo:** hold X / Space or the on-screen TURBO button; a meter drains while held and refills after.
+- **Garage:** no weapons; car upgrades only: engine, tyres (grip and turning), turbo (refill), max health, armour.
+
 ## Experiments (6 Dec 2026, may be reverted)
 
 Switches in Settings → Experiments, applied from the next run. Keval may revert any of them, so they're switches, not
@@ -11,6 +32,7 @@ deletions.
 
 | Switch | Default | What it does |
 | --- | --- | --- |
+| Game mode | Chase | Chase (above) or Heist (revisions 2-3 below) |
 | Drift steering | On | Arcade "easy drift" (v0.5.0, aiming at the feel of Super Retro Chase on CrazyGames, not its look): the turn eases in and out, the tail slides out ~35° while a side is held, speed is kept through the slide (~98%), and the car straightens in ~0.2 s when you let go; tyre marks and smoke. Off = the old grippy steering |
 | Rocks and trees | On | Off = an empty plain (testing the chase on its own) |
 | Roof gun | Off | Off = the gun is hidden in the garage and never put on the car (it stays owned) |

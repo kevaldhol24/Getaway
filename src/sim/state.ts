@@ -1,5 +1,5 @@
 import { mulberry32 } from '../util/rng';
-import { CAR, GARAGE, type PoliceKind } from './Tuning';
+import { CAR, CHASE, GARAGE, type PoliceKind } from './Tuning';
 
 /**
  * A run's whole state as plain data. The sim (`step.ts`) changes it; views only read it. Plane coordinates: x to
@@ -8,15 +8,20 @@ import { CAR, GARAGE, type PoliceKind } from './Tuning';
  */
 
 export type WeaponId = 'gun' | 'oil' | 'mines' | 'emp';
-export type CarUpgradeId = 'health' | 'armour' | 'engine' | 'grip';
+export type CarUpgradeId = 'health' | 'armour' | 'engine' | 'grip' | 'turbo';
 
 /** Experiment switches for a run (Settings → Experiments). */
 export interface RunOptions {
+  /** 'chase': checkpoints and an endless pursuit (the Super Retro Chase style core). 'heist': guarded gold and heat. */
+  mode: 'chase' | 'heist';
   obstacles: boolean;
   drift: boolean;
 }
 
-export const DEFAULT_OPTIONS: RunOptions = { obstacles: true, drift: true };
+export const DEFAULT_OPTIONS: RunOptions = { mode: 'chase', obstacles: true, drift: true };
+
+/** A checkpoint (chase mode): stay inside its circle until `fill` reaches 1. */
+export interface Checkpoint { x: number; z: number; r: number; fill: number }
 
 /** What the garage puts on the car for a run. */
 export interface Loadout {
@@ -26,7 +31,7 @@ export interface Loadout {
   car: Record<CarUpgradeId, number>;
 }
 
-export const EMPTY_LOADOUT: Loadout = { weapons: {}, car: { health: 0, armour: 0, engine: 0, grip: 0 } };
+export const EMPTY_LOADOUT: Loadout = { weapons: {}, car: { health: 0, armour: 0, engine: 0, grip: 0, turbo: 0 } };
 
 export interface Car {
   x: number;
@@ -91,6 +96,7 @@ export interface Spike { x: number; z: number; angle: number; half: number; used
 
 export type HitSource = 'obstacle' | 'ram' | 'roadblock' | 'spikes' | 'mine';
 
+
 export type SimEvent =
   | { type: 'hit'; x: number; z: number; amount: number; source: HitSource }
   | { type: 'crash'; x: number; z: number }
@@ -102,6 +108,7 @@ export type SimEvent =
   | { type: 'spikes'; x: number; z: number }
   | { type: 'oil'; x: number; z: number }
   | { type: 'star'; stars: number; up: boolean }
+  | { type: 'checkpoint'; x: number; z: number; cash: number }
   | { type: 'busted'; by: 'damage' | 'cornered' };
 
 export interface Run {
@@ -118,6 +125,12 @@ export interface Run {
   car: Car;
   /** Steering this step: -1 left (anticlockwise), 0 straight, 1 right. */
   steer: number;
+  /** Turbo held this step, and the turbo meter (0..1). */
+  boost: boolean;
+  turbo: number;
+  /** Chase mode: the current checkpoint and how many have been collected. */
+  checkpoint: Checkpoint | null;
+  checkpoints: number;
   police: Police[];
   nextId: number;
   spawnTimer: number;
@@ -167,11 +180,15 @@ export function newRun(seed: number, loadout: Loadout = EMPTY_LOADOUT, options: 
     options,
     car,
     steer: 0,
+    boost: false,
+    turbo: 1,
+    checkpoint: null,
+    checkpoints: 0,
     police: [],
     nextId: 1,
     spawnTimer: 2,
-    heat: 0,
-    stars: 0,
+    heat: options.mode === 'chase' ? CHASE.startHeat : 0,
+    stars: options.mode === 'chase' ? 1 : 0,
     calm: 0,
     ramTimer: 0,
     obstacles: new Map(),

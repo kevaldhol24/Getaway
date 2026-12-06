@@ -1,6 +1,6 @@
 import type { HitSource, Police, Role, Run } from './state';
 import {
-  BUST, CAR, COMBO, CRASH, DAMAGE, DRIFT, GARAGE, HAZARDS, HEAT, LOOT, PATROL, PHYSICS, POLICE, SPAWN, STEP, WANTED, WEAPONS, XP,
+  BUST, CAR, CHASE, COMBO, CRASH, DAMAGE, DRIFT, TURBO, GARAGE, HAZARDS, HEAT, LOOT, PATROL, PHYSICS, POLICE, SPAWN, STEP, WANTED, WEAPONS, XP,
   type PoliceKind,
 } from './Tuning';
 import { blocked, nearObstacles, updateChunks } from './world';
@@ -13,20 +13,25 @@ export function step(run: Run, dt = STEP): void {
   if (Math.floor(run.time / 10) > before) run.xp += XP.per10s;
   if (updateChunks(run)) run.chunkVersion++;
 
+  const heist = run.options.mode === 'heist';
   moveCar(run, dt);
   updateHeat(run, dt);
   spawnPolice(run, dt);
-  keepPatrols(run);
-  keepLoot(run, dt);
+  if (heist) {
+    keepPatrols(run);
+    keepLoot(run, dt);
+  }
   for (const p of run.police) movePolice(run, p, dt);
   policeCollisions(run);
   carPoliceCollisions(run);
   run.police = run.police.filter((p) => !(p.wreck < 0) && !gone(run, p));
 
   weapons(run, dt);
-  hazards(run, dt);
-  robbery(run);
-  cornered(run, dt);
+  if (heist) {
+    hazards(run, dt);
+    robbery(run);
+    cornered(run, dt);
+  } else checkpoints(run, dt);
 
   if ((run.comboTimer -= dt) <= 0) run.combo = 0;
   const by = run.car.hp <= 0 ? 'damage' : run.bust >= BUST.time ? 'cornered' : null;
@@ -46,6 +51,9 @@ const fwdZ = (h: number) => Math.sin(h);
 const angleTo = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 const wanted = (run: Run) => WANTED[run.stars];
 const chasing = (p: Police) => p.role === 'chase' && p.wreck <= 0;
+const chaseMode = (run: Run) => run.options.mode === 'chase';
+/** Chase mode: damage grows with how hard you hit, between a floor and a cap. */
+const impact = (speed: number) => Math.min(CHASE.damageMax, Math.max(CHASE.damageMin, (speed - CHASE.damageFrom) * CHASE.damagePerSpeed));
 
 /** Turns velocity towards the heading (grip) and speeds up or slows down towards `top`. */
 function drive(o: { heading: number; vx: number; vz: number }, top: number, accel: number, grip: number, dt: number): void {
@@ -173,6 +181,12 @@ function moveCar(run: Run, dt: number): void {
   } else car.heading += run.steer * turn * dt;
   car.spin = Math.max(-1, car.spin - dt);
   let top = CAR.speed * (1 + L.engine * GARAGE.car.engine.per) * (car.slowed > 0 ? DAMAGE.spikeSpeed : 1);
+  let accel = CAR.accel;
+  if (run.boost && run.turbo > 0) {
+    top *= TURBO.boost;
+    accel *= TURBO.accel;
+    run.turbo = Math.max(0, run.turbo - TURBO.drain * dt);
+  } else if (!run.boost) run.turbo = Math.min(1, run.turbo + (TURBO.recharge + TURBO.rechargePerLevel * L.turbo) * dt);
   if (drift) {
     const speed = Math.hypot(car.vx, car.vz);
     if (speed > 1) {
@@ -180,8 +194,8 @@ function moveCar(run: Run, dt: number): void {
       top *= 1 - DRIFT.slideDrag * Math.min(1, slip / (Math.PI / 2));
     }
   }
-  if (drift && car.spin <= 0) slide(car, top, CAR.accel, grip, dt);
-  else drive(car, top, CAR.accel, grip, dt);
+  if (drift && car.spin <= 0) slide(car, top, accel, grip, dt);
+  else drive(car, top, accel, grip, dt);
   car.x += car.vx * dt;
   car.z += car.vz * dt;
 
@@ -201,7 +215,7 @@ function moveCar(run: Run, dt: number): void {
       car.vz = (car.vz - 2 * into * nz) * DAMAGE.bounceKeep;
       if (Math.hypot(car.vx, car.vz) > 1) car.heading = Math.atan2(car.vz, car.vx);
       if (-into > 4) {
-        hurt(run, DAMAGE.obstacle, 'obstacle');
+        hurt(run, chaseMode(run) ? impact(-into) : DAMAGE.obstacle, 'obstacle');
         run.events.push({ type: 'crash', x: car.x, z: car.z });
       }
     }
@@ -212,6 +226,13 @@ function moveCar(run: Run, dt: number): void {
 
 function updateHeat(run: Run, dt: number): void {
   run.ramTimer = Math.max(0, run.ramTimer - dt);
+  if (chaseMode(run)) {
+    // Chase mode: the pursuit only ever grows.
+    run.heat += CHASE.heatPerSecond * dt;
+    run.calm = 0;
+    updateStars(run);
+    return;
+  }
   const seen = run.police.some((p) => chasing(p) && Math.hypot(p.x - run.car.x, p.z - run.car.z) < HEAT.calmRange);
   run.calm = seen ? 0 : run.calm + dt;
   if (run.calm > HEAT.calmAfter && run.heat > 0) {
@@ -225,7 +246,7 @@ function updateHeat(run: Run, dt: number): void {
 /** While you're wanted and they still know where you are, more chasers come in from off screen. */
 function spawnPolice(run: Run, dt: number): void {
   const w = wanted(run);
-  if (run.stars === 0 || run.calm > HEAT.calmAfter) return;
+  if (run.stars === 0 || (!chaseMode(run) && run.calm > HEAT.calmAfter)) return;
   if ((run.spawnTimer -= dt) > 0) return;
   run.spawnTimer = w.spawnEvery;
   if (run.police.filter(chasing).length >= w.maxPolice) return;
@@ -329,6 +350,16 @@ function movePolice(run: Run, p: Police, dt: number): void {
     if (run.rng() < dt * 0.4) p.wander = (run.rng() * 2 - 1) * 0.8;
     p.heading += (p.wander + feeler(run, p) * 1.2) * dt;
     drive(p, t.speed * PATROL.speedShare, t.accel, t.grip, dt);
+  } else if (chaseMode(run)) {
+    // Chase mode: police drive like you (drifting physics), a bit faster on a straight but worse at turning, so a
+    // drift shakes them off and they overshoot.
+    const tx = car.x + car.vx * CHASE.policeLead;
+    const tz = car.z + car.vz * CHASE.policeLead;
+    const want = Math.atan2(tz - p.z, tx - p.x) + feeler(run, p) * (t.avoid + w.smart * 0.3);
+    const turn = CAR.turn * CHASE.policeTurn * (1 + 0.04 * run.stars);
+    p.heading += Math.max(-turn * dt, Math.min(turn * dt, angleTo(p.heading, want)));
+    const catchUp = dist > 45 ? 1.2 : 1;
+    slide(p, CAR.speed * CHASE.policeSpeed * w.speed * catchUp, t.accel, CHASE.policeGrip, dt);
   } else {
     // Far: aim where you're going (smarter at more stars). Close: drive straight into you, faster, to ram.
     const ramming = dist < PHYSICS.ramRange;
@@ -457,12 +488,20 @@ function carPoliceCollisions(run: Run): void {
       run.ramTimer = HEAT.ramCooldown;
       addHeat(run, HEAT.ram);
     }
-    if (hunting && Math.abs(closing) > 2 && p.stun <= 0) {
+    if (chaseMode(run)) {
+      if (Math.abs(closing) > CHASE.damageFrom) hurt(run, impact(Math.abs(closing)), 'ram');
+      // The bump throws the police car off line for a moment, so it can't stick to you.
+      if (p.spin <= 0 && Math.abs(closing) > 2) {
+        p.spin = CHASE.bumpWobble;
+        p.spinRate = (run.rng() < 0.5 ? -1 : 1) * (1.5 + run.rng() * 2);
+      }
+    } else if (hunting && Math.abs(closing) > 2 && p.stun <= 0) {
       const base = p.kind === 'interceptor' ? DAMAGE.interceptorRam : DAMAGE.patrolRam;
       hurt(run, base * (1 + DAMAGE.ramPerStar * Math.max(0, run.stars - 1)), 'ram');
     }
     if (closing > 0) {
-      const j = ((1 + PHYSICS.bounce) * closing) / (1 / mp + 1 / mc);
+      const bounce = chaseMode(run) ? CHASE.bounce : PHYSICS.bounce;
+      const j = ((1 + bounce) * closing) / (1 / mp + 1 / mc);
       car.vx -= (j / mp) * nx;
       car.vz -= (j / mp) * nz;
       p.vx += (j / mc) * nx;
@@ -709,4 +748,31 @@ function robbery(run: Run): void {
   for (const p of run.police) if (p.role === 'guard' && p.site === site.id) p.role = 'chase';
   addHeat(run, HEAT.rob + HEAT.robPerStar * run.stars);
   run.events.push({ type: 'rob', x: site.x, z: site.z, cash });
+}
+
+// ---------- checkpoints (chase mode) ----------
+
+function checkpoints(run: Run, dt: number): void {
+  const car = run.car;
+  if (!run.checkpoint) {
+    for (let tries = 0; tries < 10; tries++) {
+      const at = spot(run, car.heading + (run.rng() * 2 - 1) * 2, CHASE.near + run.rng() * (CHASE.far - CHASE.near), CHASE.radius + 1);
+      if (!at) continue;
+      run.checkpoint = { x: at.x, z: at.z, r: CHASE.radius, fill: 0 };
+      break;
+    }
+    if (!run.checkpoint) return;
+  }
+  const c = run.checkpoint;
+  const inside = Math.hypot(car.x - c.x, car.z - c.z) < c.r;
+  c.fill = inside ? c.fill + dt / CHASE.fillTime : Math.max(0, c.fill - CHASE.drain * dt);
+  if (c.fill < 1) return;
+  const cash = CHASE.cash + CHASE.cashGrow * run.checkpoints;
+  run.cash += cash;
+  run.xp += XP.rob;
+  run.checkpoints++;
+  run.heat += CHASE.checkpointHeat;
+  updateStars(run);
+  run.events.push({ type: 'checkpoint', x: c.x, z: c.z, cash });
+  run.checkpoint = null;
 }

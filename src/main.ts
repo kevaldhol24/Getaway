@@ -30,14 +30,14 @@ view.resize(innerWidth, innerHeight);
 // ---------- garage ----------
 
 /** Weapons switched off in Settings → Experiments: hidden in the garage and never put on the car. */
-const hiddenWeapons = (): WeaponId[] => (settings.gun ? [] : ['gun']);
+const hiddenWeapons = (): WeaponId[] => (settings.mode === 'chase' ? ['gun', 'oil', 'mines', 'emp'] : settings.gun ? [] : ['gun']);
 
 function showGarage(): void {
   phase = 'garage';
   // A hidden weapon frees its slot (it stays owned, so switching it back on restores it).
   const hidden = hiddenWeapons();
   profile.equipped = profile.equipped.filter((id) => !hidden.includes(id));
-  hud.garage(profile, hidden, (a) => {
+  hud.garage(profile, hidden, settings.mode, (a) => {
     if (a.kind === 'weapon') buyWeapon(profile, a.id as WeaponId);
     else if (a.kind === 'equip') toggleEquip(profile, a.id as WeaponId);
     else buyCar(profile, a.id as CarUpgradeId);
@@ -49,7 +49,7 @@ function showGarage(): void {
 function start(): void {
   const loadout = loadoutOf(profile);
   for (const id of hiddenWeapons()) delete loadout.weapons[id];
-  run = newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0, loadout, { obstacles: settings.obstacles, drift: settings.drift });
+  run = newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0, loadout, { mode: settings.mode, obstacles: settings.obstacles, drift: settings.drift });
   view.reset();
   input.clearTouches();
   phase = 'playing';
@@ -120,6 +120,7 @@ document.getElementById('btn-drive')!.addEventListener('click', start);
 document.getElementById('btn-again')!.addEventListener('click', start);
 document.getElementById('btn-garage')!.addEventListener('click', showGarage);
 document.getElementById('btn-pause')!.addEventListener('click', () => pause(true));
+input.bindTurbo(document.getElementById('btn-turbo')!);
 document.getElementById('btn-settings')!.addEventListener('click', () => openSettings('garage'));
 document.getElementById('btn-resume')!.addEventListener('click', () => (pauseEl.dataset.from === 'garage' ? showGarage() : pause(false)));
 document.getElementById('btn-quit')!.addEventListener('click', () => {
@@ -137,8 +138,8 @@ function edgeArrows(): void {
   const h = innerHeight;
   const cx = w / 2;
   const cy = h / 2;
-  const list: { x: number; y: number; angle: number; kind: 'police' | 'loot' }[] = [];
-  const add = (x: number, z: number, kind: 'police' | 'loot') => {
+  const list: { x: number; y: number; angle: number; kind: 'police' | 'loot' | 'cp' }[] = [];
+  const add = (x: number, z: number, kind: 'police' | 'loot' | 'cp') => {
     const p = view.project(x, z, w, h);
     if (p.on) return;
     let dx = p.x - cx;
@@ -151,6 +152,7 @@ function edgeArrows(): void {
   const car = run.car;
   for (const p of run.police) if (p.role === 'chase' && p.wreck <= 0 && Math.hypot(p.x - car.x, p.z - car.z) < 75) add(p.x, p.z, 'police');
   for (const l of run.loot) add(l.x, l.z, 'loot');
+  if (run.checkpoint) add(run.checkpoint.x, run.checkpoint.z, 'cp');
   hud.setArrows(list);
 }
 
@@ -158,7 +160,9 @@ function reactTo(run: Run): void {
   for (const e of run.events) {
     if (e.type === 'hit') hud.hit();
     else if (e.type === 'rob') hud.toast(`Gold! +$${e.cash}`);
-    else if (e.type === 'star' && e.up) hud.toast(`${'★'.repeat(e.stars)} Wanted`, 'bad');
+    else if (e.type === 'checkpoint') hud.toast(`Checkpoint! +$${e.cash}`);
+    else if (e.type === 'star' && e.up && run.options.mode === 'heist') hud.toast(`${'★'.repeat(e.stars)} Wanted`, 'bad');
+    else if (e.type === 'star' && e.up) hud.toast('More police!', 'bad');
     else if (e.type === 'star' && e.stars === 0) hud.toast('Lost them!', 'cool');
     else if (e.type === 'oil') hud.toast('Your own oil!', 'bad');
   }
@@ -174,6 +178,7 @@ function frame(now: number): void {
 
   if (phase === 'playing') {
     run.steer = input.steer();
+    run.boost = input.boost();
     acc += dt;
     let steps = 0;
     while (acc >= STEP && steps++ < 6 && run.mode === 'playing') {

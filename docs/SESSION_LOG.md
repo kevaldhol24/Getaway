@@ -13,6 +13,20 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-06: Chase mode, the Super Retro Chase-style core (v0.6.0)
+
+- Done: Keval liked the new drift but the police "stuck" to him, and asked to clone Super Retro Chase first and add
+  our elements on top. Researched its store and itch pages (checkpoints held to fill, impact-scaled damage, wreck ends
+  the run, left/right + turbo, traction/speed upgrades, police use the player's car physics). Built Chase mode as the
+  default Game mode (Heist kept): checkpoints with fill bar and green arrow, endless heat, police on the same drift
+  physics with a wobble after bumping you, impact damage, turbo (button, X, Space) with a meter, garage Turbo upgrade,
+  weapons hidden in Chase. Bot: `MODE`, `EVADE=1`.
+- Decided: see DECISIONS.md (Chase mode, tuning, turbo).
+- Unfinished: bot going for checkpoints lasts ~0.7 min; evading only ~2.8 min, so checkpoints are the risk; a human
+  should balance both. No box towers or other props yet (the original has destructible stacks).
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.6.0)
+- Pick up here: Keval's Chase playtest → tune → then add our own elements (his list) on top.
+
 ## 2026-12-06: Arcade drift rebuilt (v0.5.0)
 
 - Done: Keval said our drift wasn't good next to Super Retro Chase (CrazyGames, InsertCoin Games, Unity; its page

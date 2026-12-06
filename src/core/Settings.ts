@@ -6,13 +6,14 @@ export interface Settings {
   shake: boolean;
   stats: boolean;
   /** Experiments (Settings → Experiments): apply from the next run. */
+  mode: 'chase' | 'heist';
   drift: boolean;
   obstacles: boolean;
   gun: boolean;
 }
 
 const KEY = 'getaway.settings';
-export const DEFAULTS: Settings = { tilt: 60, rotate: false, zoom: 'mid', shake: true, stats: false, drift: true, obstacles: true, gun: false };
+export const DEFAULTS: Settings = { tilt: 60, rotate: false, zoom: 'mid', shake: true, stats: false, mode: 'chase', drift: true, obstacles: true, gun: false };
 
 export function loadSettings(): Settings {
   try {

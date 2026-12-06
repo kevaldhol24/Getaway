@@ -1,6 +1,8 @@
 # Getaway (working title)
 
-Solo top-down police-chase heist game: the car drives itself, the player steers left and right (drifting), grabs
+Solo top-down police-chase game with two modes (Settings → Experiments → Game mode). **Chase** (default, v0.6.0):
+modelled on how Super Retro Chase plays (not its look): reach checkpoints and stay inside to fill them, endless and
+growing pursuit by police who drift like you, impact-scaled damage, turbo, car upgrades. **Heist**: the car drives itself, the player steers left and right (drifting), grabs
 guarded gold crates, and GTA-style heat (0-5 stars) brings more, smarter, tougher police that ram you and can box you
 in. Weapons are unlocked, bought and upgraded in a garage between runs and fire on their own; nothing pops up during a
 run. Runs last 3–6 minutes. (Concept revision 3 + experiments, 6 Dec 2026: see `docs/CONCEPT.md`.) Built for
@@ -53,7 +55,8 @@ Use the `session-end` skill for this. A session that doesn't update the docs lea
 - Nothing to pick during a run; every upgrade lives in the garage between runs.
 - **Experiments are switches, not deletions.** Keval tries ideas he may revert: build them behind a Settings →
   Experiments switch (`src/core/Settings.ts`, passed into the run as `RunOptions`) so reverting is one tap or one
-  default change. Current: drift steering (on), rocks and trees (on), roof gun (off).
+  default change. Current: game mode (chase), drift steering (on), rocks and trees (on), roof gun (off).
+- **Clone the feel, never the look:** match other games' mechanics only, never their name, art, levels or music.
 - Your own mines and oil hurt you too.
 - Camera: high-angle top-down (~60° tilt), fixed north-up; final pick after the prototype's camera toggles.
 - Not isometric, not voxel (that's Smashy Road).
@@ -90,7 +93,8 @@ Proven pieces (Android CI, portal layer, save, telemetry, touch controls, econom
 
 - `npm run sim -- [runs] [skill]` (`tools/run-sim.ts`): bot runs in Node with the real sim; prints run length, stars,
   takedowns, cash, damage by source and how each run ended (damage or cornered). Use it whenever enemies, weapons or tuning change. `MAX_MIN=8` caps a run.
-  Baseline (6 Dec 2026, v0.3.0): no gear ~1 min, mid gear ~1.3 min (the bot robs non-stop, never lies low).
+  `MODE=chase|heist`, `EVADE=1` (bot only runs from police). Baselines (6 Dec 2026): heist no gear ~1 min (the bot
+  robs non-stop); chase v0.6.0 ~0.7 min going for checkpoints, ~2.8 min when only evading (35 police wrecked).
   `?dev` in the URL exposes `window.__run()` for headless checks (e.g. teleport the car next to a treasure).
 - `npx tsx tools/drift-test.ts` (`DRIFT=0` for the old steering): slide angle, speed kept and recovery time of the
   drift. Run it whenever DRIFT or CAR changes. Targets: slide 20-40°, speed ≥ 90%, straight within ~0.4 s.

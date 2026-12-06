@@ -1,5 +1,6 @@
 import type { Run, WeaponId, CarUpgradeId } from '../sim/state';
 import { BUST, GARAGE, HEAT } from '../sim/Tuning';
+import type { RunOptions } from '../sim/state';
 import {
   CAR_INFO, CAR_ORDER, MAX_LEVEL, WEAPON_INFO, WEAPON_ORDER, carPrice, weaponPrice, weaponState, xpToNext, type Profile,
 } from '../sim/garage';
@@ -14,6 +15,9 @@ export type ScreenId = 'garage' | 'busted' | 'pause';
 export class Hud {
   private hp = $('.bar.hp');
   private hpFill = $('.bar.hp .fill');
+  private cp = $('.cp');
+  private cpFill = $('.cp .fill');
+  private turbo = $('#btn-turbo .fill');
   private bustBar = $('.bustbar');
   private bustFill = $('.bustbar .fill');
   private stars = $('.stars');
@@ -43,7 +47,13 @@ export class Hud {
       this.stars.innerHTML = HEAT.stars.map((_, i) => `<span class="${i < run.stars ? '' : 'off'}">★</span>`).join('');
     }
     const cooling = run.stars > 0 && run.calm > HEAT.calmAfter;
-    this.heat.textContent = run.stars === 0 ? 'Not wanted' : cooling ? 'Cooling down' : 'Wanted';
+    const chase = run.options.mode === 'chase';
+    this.heat.textContent = chase ? `Checkpoints ${run.checkpoints}` : run.stars === 0 ? 'Not wanted' : cooling ? 'Cooling down' : 'Wanted';
+    const c = run.checkpoint;
+    const inside = !!c && Math.hypot(run.car.x - c.x, run.car.z - c.z) < c.r;
+    this.cp.classList.toggle('on', chase && !!c && (inside || c.fill > 0));
+    this.cpFill.style.width = `${(c?.fill ?? 0) * 100}%`;
+    this.turbo.style.width = `${run.turbo * 100}%`;
     this.heat.classList.toggle('cool', cooling || run.stars === 0);
     this.clock.textContent = time(run.time);
     this.cash.textContent = `$${run.cash}`;
@@ -71,7 +81,7 @@ export class Hud {
   }
 
   /** Arrows at the screen edge pointing at things off screen. */
-  setArrows(list: { x: number; y: number; angle: number; kind: 'police' | 'loot' }[]): void {
+  setArrows(list: { x: number; y: number; angle: number; kind: 'police' | 'loot' | 'cp' }[]): void {
     while (this.arrowEls.length < list.length) {
       const el = document.createElement('div');
       el.className = 'arrow';
@@ -83,6 +93,7 @@ export class Hud {
       el.style.display = a ? '' : 'none';
       if (!a) return;
       el.classList.toggle('loot', a.kind === 'loot');
+      el.classList.toggle('cp', a.kind === 'cp');
       el.style.transform = `translate(${a.x}px, ${a.y}px) rotate(${a.angle + Math.PI / 2}rad)`;
     });
   }
@@ -98,10 +109,10 @@ export class Hud {
   }
 
   busted(run: Run, score: number, best: number, levels: number, level: number, unlocked: WeaponId[]): void {
-    $('#busted h1').textContent = run.bustedBy === 'cornered' ? 'Boxed in!' : 'Busted';
+    $('#busted h1').textContent = run.bustedBy === 'cornered' ? 'Boxed in!' : run.options.mode === 'chase' ? 'Wrecked' : 'Busted';
     $('#busted .result').innerHTML = `
       <span>Survived</span><b>${time(run.time)}</b>
-      <span>Robberies</span><b>${run.robberies}</b>
+      ${run.options.mode === 'chase' ? `<span>Checkpoints</span><b>${run.checkpoints}</b>` : `<span>Robberies</span><b>${run.robberies}</b>`}
       <span>Police wrecked</span><b>${run.takedowns}</b>
       <span>Most wanted</span><b>${run.maxStars ? '★'.repeat(run.maxStars) : 'none'}</b>
       <span>Best combo</span><b>x${Math.max(1, run.bestCombo)}</b>
@@ -115,14 +126,18 @@ export class Hud {
   }
 
   /** Fills the garage screen from the profile; `act` is called with what was pressed. */
-  garage(p: Profile, hidden: WeaponId[], act: (a: { kind: 'weapon' | 'equip' | 'car'; id: string }) => void): void {
+  garage(p: Profile, hidden: WeaponId[], mode: RunOptions['mode'], act: (a: { kind: 'weapon' | 'equip' | 'car'; id: string }) => void): void {
     $('#garage .lvl').textContent = `Level ${p.level}`;
     $<HTMLElement>('#garage .xpbar .fill').style.width = `${(p.xp / xpToNext(p.level)) * 100}%`;
     $('#garage .xptext').textContent = `${p.xp} / ${xpToNext(p.level)} XP`;
     $('#garage .g-cash').textContent = `$${p.cash}`;
     $('#garage .slots').textContent = `${p.equipped.length} of ${GARAGE.slots} on the car`;
     $('#garage .best').textContent = p.best ? `Best score ${p.best}` : '';
-    $('#garage .g-tip').style.display = p.runs >= 3 ? 'none' : '';
+    $('#garage .chase-tip').style.display = mode === 'chase' && p.runs < 3 ? '' : 'none';
+    $('#garage .heist-tip').style.display = mode === 'heist' && p.runs < 3 ? '' : 'none';
+    // Chase mode has no weapons (like the game it's modelled on): the section is hidden.
+    $('#g-weapons').style.display = mode === 'chase' ? 'none' : '';
+    $<HTMLElement>('#garage h3').style.display = mode === 'chase' ? 'none' : '';
 
     $('#g-weapons').innerHTML = WEAPON_ORDER.filter((id) => !hidden.includes(id)).map((id: WeaponId) => {
       const info = WEAPON_INFO[id];
