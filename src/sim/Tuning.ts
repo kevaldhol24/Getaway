@@ -25,9 +25,13 @@ export const CAR = {
  * - straight ahead the grip comes back fast at `recover`, so you come out of a drift clean;
  * - speed is kept through the slide (`slideDrag` small), so drifting is never a punishment.
  */
-export const DRIFT = { turn: 0.64, turnIn: 6, turnOut: 9, grip: 2.8, recover: 9, slideDrag: 0.35 };
-/** Drifting costs speed (`DRIFT.slideDrag`) but refills turbo `turbo` a second faster while you slide (`speed` = extra top speed, off). */
-export const DRIFT_REWARD = { speed: 0, turbo: 0.25, fullAt: 0.5 };
+/** `radius`: the drift circle (m) the turn rate aims for at any speed, so a slowed drift stays wide; `minTurn` rad/s floor. */
+export const DRIFT = { turn: 0.64, radius: 14, minTurn: 0.7, turnIn: 6, turnOut: 9, grip: 2.8, recover: 9, slideDrag: 0.6 };
+/**
+ * Drifting costs speed: at a full slide (`fullAt` rad, ~17°) top speed drops by `DRIFT.slideDrag` (60%), less in a
+ * light slide. It refills turbo `turbo` a second faster while you slide (`speed` = extra top speed, off).
+ */
+export const DRIFT_REWARD = { speed: 0, turbo: 0.25, fullAt: 0.3 };
 
 /**
  * Chase mode (Settings → Experiments → Game mode; modelled on how Super Retro Chase plays, not its look):

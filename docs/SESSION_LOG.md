@@ -13,6 +13,15 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-06: Drift costs 60%, circle kept wide (v0.8.1)
+
+- Done: drift now drops speed to ~45% (Keval asked for 60% loss); turn rate tied to speed so the circle stays ~28 m
+  across; U-turn ~3.9 s; speed back in ~0.8 s. Bot (checkpoints) ~1.9 min, 44 police wrecked.
+- Unfinished: a U-turn now takes ~4 s; if that feels sluggish, raise DRIFT.minTurn (tighter, faster) or lower
+  slideDrag.
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.8.1)
+- Pick up here: Keval's playtest.
+
 ## 2026-12-06: Real speed, bigger drift, drift costs speed (v0.8.0)
 
 - Done: top speed 24 m/s (from 17) with police, spawns, checkpoints and loot scaled; speedometer rescaled (top ~125);

@@ -166,7 +166,10 @@ function moveCar(run: Run, dt: number): void {
   car.slowed = Math.max(0, car.slowed - dt);
   const tyres = 1 + L.grip * GARAGE.car.grip.per;
   const drift = run.options.drift;
-  const turn = CAR.turn * tyres * (drift ? DRIFT.turn : 1);
+  // Drift: the turn rate follows speed so the circle stays ~DRIFT.radius wide even when the slide has slowed you.
+  const turn = drift
+    ? Math.min(CAR.turn * tyres, Math.max(DRIFT.minTurn, Math.hypot(car.vx, car.vz) / DRIFT.radius) * tyres)
+    : CAR.turn * tyres;
   // Drift steering: holding a side breaks traction (the car slides); straight ahead the grip returns.
   let grip = drift ? (run.steer !== 0 ? DRIFT.grip * tyres : DRIFT.recover * tyres) : CAR.grip;
   if (car.spin > 0) {
@@ -193,7 +196,7 @@ function moveCar(run: Run, dt: number): void {
       const slip = Math.abs(Math.atan2(Math.sin(Math.atan2(car.vz, car.vx) - car.heading), Math.cos(Math.atan2(car.vz, car.vx) - car.heading)));
       // Drifting pays: a little extra speed and turbo while you slide.
       const k = Math.min(1, slip / DRIFT_REWARD.fullAt);
-      top *= (1 - DRIFT.slideDrag * Math.min(1, slip / (Math.PI / 2))) * (1 + DRIFT_REWARD.speed * k);
+      top *= (1 - DRIFT.slideDrag * k) * (1 + DRIFT_REWARD.speed * k);
       if (!run.boost) run.turbo = Math.min(1, run.turbo + DRIFT_REWARD.turbo * k * dt);
     }
   }

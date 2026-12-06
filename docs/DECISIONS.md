@@ -5,6 +5,7 @@ Keval and add a new row (don't delete the old one).
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 6 Dec 2026 | Drift costs ~60% of speed (slideDrag 0.6 at a 17° slide); turn rate follows speed (radius 14 m, floor 0.7 rad/s) so the slowed drift stays wide (~28 m across); U-turn ~3.9 s | Keval: drift should lose 60%, not 10%, and the circle should be bigger. A slower car on a fixed turn rate would have tightened the circle to ~6 m |
 | 6 Dec 2026 | Car top speed 17 → 24 m/s (accel 18), police scaled with it; speedometer x5.2 so top reads ~125; camera zoom range cut to x0.82-0.98; grass tile 24 → 11 m; spawn, checkpoint and loot distances scaled up | Keval: 145 on the speedometer didn't feel like 145; his reference shows 125 and feels faster. The car was only ~5 lengths/s and the camera zoomed out at speed |
 | 6 Dec 2026 | Drift: circle ~15 m (turn 0.64), loses speed again (slideDrag 0.35, ~12% in a normal drift), no speed bonus; turbo refill bonus kept | Keval: bigger circle, and drifting should cost speed (reverses the v0.7.0 drift speed bonus) |
 | 6 Dec 2026 | Drift circle wider (DRIFT.turn 1.05 → 0.68, ~10 m radius), slide grip 2.8, no slide drag; drifting adds up to +10% top speed and refills turbo +0.25/s | Keval: drift circle too tiny; the car felt like it lost speed while drifting (the sim kept 98%, so it was the feel: tight slow-looking circles and no reward) |

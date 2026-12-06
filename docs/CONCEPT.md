@@ -25,8 +25,9 @@ Our Chase mode (all numbers in `CHASE` and `TURBO` in `src/sim/Tuning.ts`):
 - **Damage scales with impact** (rams and crashes): 3 to 18 per hit. 0 health = wrecked. No boxed-in bust in this mode.
 - **Turbo:** hold X / Space or the on-screen TURBO button; a meter drains while held and refills after.
 - **Speed:** top speed 24 m/s (was 17): it has to feel fast, not just read fast.
-- **Drift:** a wide ~15 m circle (turn x0.64); sliding costs speed (~12% in a normal drift, more in a hard one) but
-  refills turbo faster.
+- **Drift:** costs ~60% of speed (24 → ~10 m/s) and keeps a wide circle (~28 m across): the turn rate follows speed
+  (DRIFT.radius 14 m, floor 0.7 rad/s), so a U-turn takes ~4 s of drifting. Speed comes back in ~0.8 s when you let
+  go. Sliding refills turbo faster.
 - **Camera** zooms a little with speed (x0.82 slow → x0.98 top); zooming far out made speed feel slower. Finer
   grass pattern (11 m) so the ground visibly rushes past.
 - **Speedometer** bottom right (arcade km/h: game m/s x5.2, top ~125, turbo ~180).
