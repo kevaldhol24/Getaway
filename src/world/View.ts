@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Run } from '../sim/state';
+import { CAR } from '../sim/Tuning';
 import type { Settings } from '../core/Settings';
 import {
   INTERCEPTOR_CAR, LIGHT, PATROL_CAR, PLAYER_CAR, blobTexture, grassTexture, mineGeometry, rockGeometry,
@@ -60,6 +61,7 @@ export class View {
   private camTarget = new THREE.Vector3();
   private camYaw = -Math.PI / 2;
   private shake = 0;
+  private speedZoom = 0.72;
   private pointer: THREE.Mesh;
   private time = 0;
   private tmp = new THREE.Vector3();
@@ -160,6 +162,7 @@ export class View {
     this.flashes = [];
     this.camTarget.set(0, 0, 0);
     this.shake = 0;
+    this.speedZoom = 0.72;
   }
 
   resize(w: number, h: number): void {
@@ -230,7 +233,11 @@ export class View {
     if (this.camTarget.lengthSq() === 0) this.camTarget.copy(want);
     this.camTarget.lerp(want, Math.min(1, dt * 4));
     const portrait = this.camera.aspect < 1;
-    const dist = { near: 32, mid: 42, far: 54 }[s.zoom] * (portrait ? 1.35 : 1);
+    // Zoom with speed: close in when slow (start, after a crash), out at top speed and further with turbo.
+    const speed = Math.hypot(car.vx, car.vz);
+    const wantZoom = 0.72 + 0.4 * Math.min(1.5, speed / CAR.speed);
+    this.speedZoom += (wantZoom - this.speedZoom) * Math.min(1, dt * (wantZoom < this.speedZoom ? 3 : 1.2));
+    const dist = { near: 32, mid: 42, far: 54 }[s.zoom] * (portrait ? 1.35 : 1) * this.speedZoom;
     const tilt = THREE.MathUtils.degToRad(s.tilt);
     // The camera sits "behind": south when north-up, behind the car when it turns with it.
     let yaw = Math.PI / 2;
@@ -334,19 +341,13 @@ export class View {
 
   /** Leaves tyre marks at the rear wheels while the car slides sideways; they fade out over a few seconds. */
   private drawSkids(run: Run, dt: number): void {
-    const car = run.car;
-    const speed = Math.hypot(car.vx, car.vz);
-    const slip = speed > 5 ? Math.abs(Math.atan2(Math.sin(Math.atan2(car.vz, car.vx) - car.heading), Math.cos(Math.atan2(car.vz, car.vx) - car.heading))) : 0;
     this.skidTimer -= dt;
-    if (dt > 0 && slip > 0.22 && this.skidTimer <= 0) {
+    if (dt > 0 && this.skidTimer <= 0) {
       this.skidTimer = 0.022;
-      const fx = Math.cos(car.heading), fz = Math.sin(car.heading);
-      for (const side of [-0.85, 0.85]) this.skids.push({ x: car.x - fx * 1.1 - fz * side, z: car.z - fz * 1.1 + fx * side, rot: -Math.atan2(car.vz, car.vx), t: 0 });
-      // A puff of tyre smoke from the outside rear wheel in a hard slide.
-      if (slip > 0.38 && Math.random() < 0.5) {
-        const side = Math.random() < 0.5 ? -0.85 : 0.85;
-        this.particles.push({ x: car.x - fx * 1.3 - fz * side, y: 0.4, z: car.z - fz * 1.3 + fx * side, vx: -car.vx * 0.1, vy: 1.2, vz: -car.vz * 0.1, life: 0.7, max: 0.7, size: 0.7, color: new THREE.Color(0xe8ecef), spin: 1 });
-      }
+      this.skidMarks(run.car, 0.22);
+      // Police drift too: their tyre marks (only near you, to keep the count down).
+      for (const p of run.police)
+        if (p.wreck <= 0 && p.role === 'chase' && Math.hypot(p.x - run.car.x, p.z - run.car.z) < 45) this.skidMarks(p, 0.3);
       if (this.skids.length > 590) this.skids.splice(0, this.skids.length - 590);
     }
     const P = this.pools.skid;
@@ -357,6 +358,21 @@ export class View {
     }
     this.skids = this.skids.filter((s) => s.t < 4);
     P.end();
+  }
+
+  /** Tyre marks (and smoke in a hard slide) at a car's rear wheels while it slides sideways. */
+  private skidMarks(c: { x: number; z: number; heading: number; vx: number; vz: number }, minSlip: number): void {
+    const speed = Math.hypot(c.vx, c.vz);
+    if (speed < 5) return;
+    const travel = Math.atan2(c.vz, c.vx);
+    const slip = Math.abs(Math.atan2(Math.sin(travel - c.heading), Math.cos(travel - c.heading)));
+    if (slip < minSlip) return;
+    const fx = Math.cos(c.heading), fz = Math.sin(c.heading);
+    for (const side of [-0.85, 0.85]) this.skids.push({ x: c.x - fx * 1.1 - fz * side, z: c.z - fz * 1.1 + fx * side, rot: -travel, t: 0 });
+    if (slip > 0.38 && Math.random() < 0.35) {
+      const side = Math.random() < 0.5 ? -0.85 : 0.85;
+      this.particles.push({ x: c.x - fx * 1.3 - fz * side, y: 0.4, z: c.z - fz * 1.3 + fx * side, vx: -c.vx * 0.1, vy: 1.2, vz: -c.vz * 0.1, life: 0.7, max: 0.7, size: 0.7, color: new THREE.Color(0xe8ecef), spin: 1 });
+    }
   }
 
   private drawEffects(dt: number): void {

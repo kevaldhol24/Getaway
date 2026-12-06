@@ -25,7 +25,9 @@ export const CAR = {
  * - straight ahead the grip comes back fast at `recover`, so you come out of a drift clean;
  * - speed is kept through the slide (`slideDrag` small), so drifting is never a punishment.
  */
-export const DRIFT = { turn: 1.05, turnIn: 6, turnOut: 9, grip: 4, recover: 9, slideDrag: 0.05 };
+export const DRIFT = { turn: 0.68, turnIn: 6, turnOut: 9, grip: 2.8, recover: 9, slideDrag: 0 };
+/** Drifting pays: while sliding the car gets up to `speed` more top speed and refills turbo `turbo` a second faster. */
+export const DRIFT_REWARD = { speed: 0.1, turbo: 0.25, fullAt: 0.5 };
 
 /**
  * Chase mode (Settings → Experiments → Game mode; modelled on how Super Retro Chase plays, not its look):
@@ -48,9 +50,10 @@ export const CHASE = {
   checkpointHeat: 6,
   startHeat: 10,
   heatPerSecond: 0.6,
-  policeSpeed: 1.0,
-  policeTurn: 0.82,
-  policeGrip: 3,
+  /** Police top speed and turning, as shares of yours (with drift steering on): faster, but wider turns. */
+  policeSpeed: 1.12,
+  policeTurn: 0.8,
+  policeGrip: 2.2,
   policeLead: 0.3,
   bounce: 0.5,
   /** Seconds a police car wobbles out of control after bumping you (so it can't stick to you). */

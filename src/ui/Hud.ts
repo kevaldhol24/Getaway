@@ -5,6 +5,9 @@ import {
   CAR_INFO, CAR_ORDER, MAX_LEVEL, WEAPON_INFO, WEAPON_ORDER, carPrice, weaponPrice, weaponState, xpToNext, type Profile,
 } from '../sim/garage';
 
+/** Game speed (m/s) to the km/h shown on the speedometer: inflated, arcade-style. */
+const SPEEDO_SCALE = 7.2;
+
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T;
 const time = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t) % 60).padStart(2, '0')}`;
 const pips = (n: number) => `<span class="pips">${Array.from({ length: MAX_LEVEL }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
@@ -18,6 +21,9 @@ export class Hud {
   private cp = $('.cp');
   private cpFill = $('.cp .fill');
   private turbo = $('#btn-turbo .fill');
+  private speedo = $('.speedo');
+  private speedNum = $('.speedo b');
+  private speedFill = $('.speedo .arc .fill');
   private bustBar = $('.bustbar');
   private bustFill = $('.bustbar .fill');
   private stars = $('.stars');
@@ -54,6 +60,11 @@ export class Hud {
     this.cp.classList.toggle('on', chase && !!c && (inside || c.fill > 0));
     this.cpFill.style.width = `${(c?.fill ?? 0) * 100}%`;
     this.turbo.style.width = `${run.turbo * 100}%`;
+    // Arcade speedometer: game m/s shown ×7.2 as km/h (so top speed reads ~120, turbo ~175).
+    const kmh = Math.round(Math.hypot(run.car.vx, run.car.vz) * SPEEDO_SCALE);
+    this.speedNum.textContent = String(kmh);
+    this.speedFill.style.width = `${Math.min(100, (kmh / 190) * 100)}%`;
+    this.speedo.classList.toggle('boost', run.boost && run.turbo > 0);
     this.heat.classList.toggle('cool', cooling || run.stars === 0);
     this.clock.textContent = time(run.time);
     this.cash.textContent = `$${run.cash}`;

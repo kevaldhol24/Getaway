@@ -5,6 +5,9 @@ Keval and add a new row (don't delete the old one).
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 6 Dec 2026 | Drift circle wider (DRIFT.turn 1.05 → 0.68, ~10 m radius), slide grip 2.8, no slide drag; drifting adds up to +10% top speed and refills turbo +0.25/s | Keval: drift circle too tiny; the car felt like it lost speed while drifting (the sim kept 98%, so it was the feel: tight slow-looking circles and no reward) |
+| 6 Dec 2026 | Chase police 12% faster than you, turning x0.8 of your (drift) turn, slide grip 2.2, tyre marks shown | Keval: police faster than him, and drifting too |
+| 6 Dec 2026 | Camera zooms with speed (x0.72 slow → x1.12 top, more with turbo); runs start from a standstill; arcade speedometer (m/s x7.2 = km/h) | Keval's asks |
 | 6 Dec 2026 | Checkpoints: radius 9 → 16 m, fill 2.2 → 1.8 s, drain 0.6 → 0.35/s | Keval: the area was too small, really hard to collect |
 | 6 Dec 2026 | Chase mode (default): a copy of how Super Retro Chase plays (checkpoints you hold, endless growing pursuit, police with the same drift physics, impact-scaled damage, turbo, car-only upgrades), as a Game mode switch beside Heist | Keval: police felt sticky; wants to clone that game's core first, then add our elements |
 | 6 Dec 2026 | Chase tuning: police speed x1.0, turn x0.82, slide grip 3, 0.7 s wobble after bumping you; damage 3-18 by impact; heat +0.6/s, +6 per checkpoint; checkpoints 9 m, fill 2.2 s | First values wrecked the bot in 30 s, mostly from repeated rams by police that stuck to the car |

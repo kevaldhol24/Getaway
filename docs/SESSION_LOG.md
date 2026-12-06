@@ -13,6 +13,16 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-06: Wide drift, faster drifting police, speed camera, speedometer (v0.7.0)
+
+- Done: drift circle widened to ~10 m; drifting keeps 100% speed and gives a small speed and turbo bonus (Keval felt
+  speed loss; the sim showed 98% kept, so this fixes the feel). Chase police 12% faster, wider turns, looser slides,
+  their own tyre marks and smoke. Camera zooms with speed; runs start from a standstill. Speedometer bottom right.
+- Decided: see DECISIONS.md.
+- Unfinished: frame cost of police tyre marks on phones unmeasured (600-mark pool, police within 45 m only).
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.7.0)
+- Pick up here: Keval's playtest.
+
 ## 2026-12-06: Bigger checkpoints (v0.6.2)
 
 - Done: checkpoints were too hard to collect. Radius 16 m (was 9), fill 1.8 s (was 2.2), drain 0.35/s (was 0.6).

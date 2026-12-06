@@ -165,7 +165,7 @@ export interface Run {
 export function newRun(seed: number, loadout: Loadout = EMPTY_LOADOUT, options: RunOptions = DEFAULT_OPTIONS): Run {
   const maxHp = CAR.maxHp + loadout.car.health * GARAGE.car.health.per;
   const car: Car = {
-    x: 0, z: 0, heading: -Math.PI / 2, vx: 0, vz: -CAR.speed * 0.6, hp: maxHp, maxHp, invuln: 0, slowed: 0, spin: 0,
+    x: 0, z: 0, heading: -Math.PI / 2, vx: 0, vz: 0, hp: maxHp, maxHp, invuln: 0, slowed: 0, spin: 0,
     spinRate: 0,
     yaw: 0,
   };

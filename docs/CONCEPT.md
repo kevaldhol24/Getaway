@@ -20,10 +20,15 @@ Our Chase mode (all numbers in `CHASE` and `TURBO` in `src/sim/Tuning.ts`):
   shows its distance, and a green arrow sits at the screen edge when it's off screen. Full = cash ($25, +$5 for each earlier one), XP, more heat.
 - **Endless pursuit:** police from the start; the heat rises by itself (and with each checkpoint), so there are more
   and better police over time. No cooling down, no patrols, guards, spikes or roadblocks.
-- **Police drive like you** (the same drift physics): equal top speed, worse turning, wider slides, so a drift shakes
-  them off and they overshoot into rocks and each other. After bumping you they wobble off line for 0.7 s (no sticking).
+- **Police drive like you** (the same drift physics, with tyre marks): 12% faster on a straight, but wider turns and
+  looser slides, so a drift shakes them off and they overshoot into rocks and each other. After bumping you they wobble off line for 0.7 s (no sticking).
 - **Damage scales with impact** (rams and crashes): 3 to 18 per hit. 0 health = wrecked. No boxed-in bust in this mode.
 - **Turbo:** hold X / Space or the on-screen TURBO button; a meter drains while held and refills after.
+- **Drift:** a wide ~10 m circle (turn x0.68); no speed lost while sliding; sliding adds up to +10% top speed and
+  refills turbo faster (drifting pays).
+- **Camera** zooms with speed: in when slow (you start from a standstill; crashes slow you), out at top speed and
+  further with turbo.
+- **Speedometer** bottom right (arcade km/h: game m/s x7.2).
 - **Garage:** no weapons; car upgrades only: engine, tyres (grip and turning), turbo (refill), max health, armour.
 
 ## Experiments (6 Dec 2026, may be reverted)

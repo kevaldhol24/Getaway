@@ -1,6 +1,6 @@
 import type { HitSource, Police, Role, Run } from './state';
 import {
-  BUST, CAR, CHASE, COMBO, CRASH, DAMAGE, DRIFT, TURBO, GARAGE, HAZARDS, HEAT, LOOT, PATROL, PHYSICS, POLICE, SPAWN, STEP, WANTED, WEAPONS, XP,
+  BUST, CAR, CHASE, COMBO, CRASH, DAMAGE, DRIFT, DRIFT_REWARD, TURBO, GARAGE, HAZARDS, HEAT, LOOT, PATROL, PHYSICS, POLICE, SPAWN, STEP, WANTED, WEAPONS, XP,
   type PoliceKind,
 } from './Tuning';
 import { blocked, nearObstacles, updateChunks } from './world';
@@ -191,7 +191,10 @@ function moveCar(run: Run, dt: number): void {
     const speed = Math.hypot(car.vx, car.vz);
     if (speed > 1) {
       const slip = Math.abs(Math.atan2(Math.sin(Math.atan2(car.vz, car.vx) - car.heading), Math.cos(Math.atan2(car.vz, car.vx) - car.heading)));
-      top *= 1 - DRIFT.slideDrag * Math.min(1, slip / (Math.PI / 2));
+      // Drifting pays: a little extra speed and turbo while you slide.
+      const k = Math.min(1, slip / DRIFT_REWARD.fullAt);
+      top *= (1 - DRIFT.slideDrag * Math.min(1, slip / (Math.PI / 2))) * (1 + DRIFT_REWARD.speed * k);
+      if (!run.boost) run.turbo = Math.min(1, run.turbo + DRIFT_REWARD.turbo * k * dt);
     }
   }
   if (drift && car.spin <= 0) slide(car, top, accel, grip, dt);
@@ -356,7 +359,7 @@ function movePolice(run: Run, p: Police, dt: number): void {
     const tx = car.x + car.vx * CHASE.policeLead;
     const tz = car.z + car.vz * CHASE.policeLead;
     const want = Math.atan2(tz - p.z, tx - p.x) + feeler(run, p) * (t.avoid + w.smart * 0.3);
-    const turn = CAR.turn * CHASE.policeTurn * (1 + 0.04 * run.stars);
+    const turn = CAR.turn * (run.options.drift ? DRIFT.turn : 1) * CHASE.policeTurn * (1 + 0.04 * run.stars);
     p.heading += Math.max(-turn * dt, Math.min(turn * dt, angleTo(p.heading, want)));
     const catchUp = dist > 45 ? 1.2 : 1;
     slide(p, CAR.speed * CHASE.policeSpeed * w.speed * catchUp, t.accel, CHASE.policeGrip, dt);
