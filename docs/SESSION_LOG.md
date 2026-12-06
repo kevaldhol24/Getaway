@@ -13,6 +13,12 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-06: Reset purchases (v0.9.2)
+
+- Done: Settings opened from the garage has Progress → Reset purchases (`refundAll` in `sim/garage.ts`, full cash
+  back) and Start over (fresh profile). Two taps to confirm.
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.9.2)
+
 ## 2026-12-06: Car keeps running through hits (v0.9.1)
 
 - Done: Keval didn't like the car stopping on a hit. The player's car now keeps its engine on while spun (no scrub);

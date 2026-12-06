@@ -110,3 +110,24 @@ export function toggleEquip(p: Profile, id: WeaponId): void {
     p.equipped.push(id);
   }
 }
+
+/** Cash spent so far on weapons and car upgrades. */
+export function spent(p: Profile): number {
+  let total = 0;
+  for (const id of WEAPON_ORDER) {
+    const lvl = p.weapons[id] ?? 0;
+    if (lvl > 0) total += GARAGE.weapons[id].price + GARAGE.weapons[id].upgrades.slice(0, lvl - 1).reduce((a, b) => a + b, 0);
+  }
+  for (const id of CAR_ORDER) total += GARAGE.car[id].prices.slice(0, p.car[id]).reduce((a, b) => a + b, 0);
+  return total;
+}
+
+/** Sells everything back at full price: no weapons, no upgrades, the cash returned. Level and XP stay. */
+export function refundAll(p: Profile): number {
+  const back = spent(p);
+  p.cash += back;
+  p.weapons = {};
+  p.equipped = [];
+  for (const id of CAR_ORDER) p.car[id] = 0;
+  return back;
+}

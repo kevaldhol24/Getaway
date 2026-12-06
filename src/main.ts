@@ -2,7 +2,7 @@ import './ui/style.css';
 import { Input } from './core/Input';
 import { loadProfile, saveProfile } from './core/Profile';
 import { loadSettings, saveSettings, type Settings } from './core/Settings';
-import { bankRun, buyCar, buyWeapon, loadoutOf, toggleEquip } from './sim/garage';
+import { bankRun, buyCar, buyWeapon, loadoutOf, newProfile, refundAll, toggleEquip } from './sim/garage';
 import { newRun, scoreOf, type CarUpgradeId, type Run, type WeaponId } from './sim/state';
 import { step } from './sim/step';
 import { SCORE, STEP } from './sim/Tuning';
@@ -77,6 +77,8 @@ function openSettings(from: 'run' | 'garage'): void {
   pauseEl.querySelector('.pause-title')!.textContent = from === 'run' ? 'Paused' : 'Settings';
   document.getElementById('btn-resume')!.textContent = from === 'run' ? 'Resume' : 'Close';
   document.getElementById('btn-quit')!.style.display = from === 'run' ? '' : 'none';
+  // Resetting progress only from the garage, never mid-run.
+  (pauseEl.querySelector('.progress') as HTMLElement).style.display = from === 'garage' ? '' : 'none';
   syncSettings();
   hud.show('pause');
 }
@@ -123,6 +125,30 @@ document.getElementById('btn-pause')!.addEventListener('click', () => pause(true
 input.bindTurbo(document.getElementById('btn-turbo')!);
 document.getElementById('btn-settings')!.addEventListener('click', () => openSettings('garage'));
 document.getElementById('btn-resume')!.addEventListener('click', () => (pauseEl.dataset.from === 'garage' ? showGarage() : pause(false)));
+/** A button that needs a second tap within 3 s to act (so a stray tap can't wipe anything). */
+function confirmTap(id: string, act: () => string): void {
+  const b = document.getElementById(id) as HTMLButtonElement;
+  const label = b.textContent!;
+  let armed = 0;
+  b.addEventListener('click', () => {
+    if (!armed) {
+      b.textContent = 'Tap again to confirm';
+      armed = window.setTimeout(() => { armed = 0; b.textContent = label; }, 3000);
+      return;
+    }
+    clearTimeout(armed);
+    armed = 0;
+    b.textContent = act();
+    saveProfile(profile);
+    window.setTimeout(() => (b.textContent = label), 2000);
+  });
+}
+confirmTap('btn-refund', () => `Done: $${refundAll(profile)} back`);
+confirmTap('btn-wipe', () => {
+  Object.assign(profile, newProfile());
+  return 'Done: fresh start';
+});
+
 document.getElementById('btn-quit')!.addEventListener('click', () => {
   run.car.hp = 0;
   run.mode = 'busted';

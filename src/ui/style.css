@@ -149,3 +149,7 @@ h2 { margin: 0; font-size: 26px; font-weight: 900; }
 .speedo .arc .fill { height: 100%; width: 0; background: linear-gradient(90deg, #7ad0ff, #ffd84a, #ff6a3d); }
 .speedo.boost b { color: #7ad0ff; }
 #btn-drive { position: sticky; bottom: 0; box-shadow: 0 -12px 18px rgba(12, 22, 32, 0.9); }
+
+/* Settings: progress resets (garage only). */
+.progress .row button.small { padding: 6px 12px; font-size: 13px; width: auto; margin: 0; }
+.progress .row button.danger { color: #ff8a80; border-color: #ff8a80; }

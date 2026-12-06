@@ -5,6 +5,7 @@ Keval and add a new row (don't delete the old one).
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 6 Dec 2026 | Settings (from the garage only) → Progress: Reset purchases (sell everything back at full price, level and XP kept) and Start over (wipe the profile); each needs a second tap within 3 s | Keval asked for a way to reset his purchases (playtesting the garage) |
 | 6 Dec 2026 | The player's car keeps driving through a hit (no tyre scrub, the engine stays on; only the nose spins and steering waits) | Keval: the car stopping on a hit felt bad |
 | 6 Dec 2026 | Capsule car shapes + rigid-body crash impulses (spin, lift, tyre scrub); police jobs (ram / cut off / flank), police avoid each other, brake to turn, back off after a hit | Keval: crashes were the worst part (cars sank into each other, a head-on ram didn't throw him, police dumb and piling into each other). Bot runs got shorter (checkpoints ~0.9 min, evading ~1.5 min): police are better now; tune after Keval plays |
 | 6 Dec 2026 | Drift: fixed 1.8 rad/s turn (loop 3.5 s, ~20 m circle), loses ~20% speed; zoom range widened to 0.6 (stopped) → 1.1 (top) → 1.3 (turbo) | Keval: the 60% loss felt bad; wants a 3-4 s loop and a wide circle, slow speed zoomed in so it still feels fast. A 3-4 s loop on a big circle needs the car to keep speed (circle = speed x loop time / pi), so the loss had to drop |
