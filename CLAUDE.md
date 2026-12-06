@@ -1,0 +1,109 @@
+# Getaway (working title)
+
+Solo top-down police-chase game mixed with a survivor-style build loop: the car drives itself, the player steers left
+and right, weapons fire on their own, and every level-up offers 1 of 3 upgrades. Runs last 3–6 minutes. Built for
+Google Play (Android) and the web portals (CrazyGames, Playgama, Poki) by KDIT Labs.
+
+**Who does what:** Keval (the owner) decides and playtests on his phone. He does not write game code and cannot
+install anything on his machine (no Node, no editors, no Android Studio). Claude builds, tests and ships everything
+from the cloud. So every change must end in something Keval can open from a link or install from a GitHub Release.
+
+## Start of every session (do this first)
+
+1. Read `docs/STATUS.md` (where the game stands, what's next).
+2. Skim the newest entry in `docs/SESSION_LOG.md` and any decision in `docs/DECISIONS.md` newer than you know.
+3. Read the part of `docs/CONCEPT.md` the task touches. The concept is the spec: follow it, or change it with Keval's
+   agreement and record the change in `docs/DECISIONS.md`.
+4. Check `docs/ROADMAP.md` for the current phase and tick items as they're done.
+
+Use the `session-start` skill for this.
+
+## End of every session (never skip)
+
+Before the final reply of a session that changed anything:
+
+1. Add an entry to the top of `docs/SESSION_LOG.md`: date, what was done, what was decided, what's broken or
+   unfinished, where to pick up.
+2. Update `docs/STATUS.md` (stage, last build + link, next steps).
+3. Add every decision taken to `docs/DECISIONS.md` (newest first, with the why).
+4. Tick `docs/ROADMAP.md`.
+5. Commit and push (see Git below).
+
+Use the `session-end` skill for this. A session that doesn't update the docs leaves the next one blind.
+
+## Studio rules (agreed 6 Dec 2026)
+
+1. **One game at a time.** No new game or repo until this one ships or is killed.
+2. **Day-3 kill gate.** The prototype must pass `docs/ROADMAP.md` → Kill gate on Keval's phone. If it isn't fun after
+   a day of tuning, it's killed with no regrets. Use the `kill-gate` skill.
+3. **Hook first, assets later.** The hook is the level-up build loop; it must be fun with box cars before any art.
+4. **Game-centric assets.** Code-made models or free CC0 packs (Kenney) first; Synty (repo
+   `kevaldhol24/Game-assets`, private, licence forbids redistribution) only when the game needs it. Mixed sources are
+   fine if they read well together.
+5. **About 3 weeks from passing the gate to the store.** Polish comes through updates.
+6. **Ship to Play and the web portals together** from one codebase.
+7. **No scope creep.** Anything not in `docs/CONCEPT.md` → Scope → v1 goes to "Later" unless Keval agrees.
+
+## Locked decisions (details and reasons in docs/DECISIONS.md)
+
+- Three.js + TypeScript + Vite; Capacitor for Android. No engine switch mid-project.
+- Solo only. One mode in v1: endless survival run + garage between runs.
+- Camera: high-angle top-down (~60° tilt), fixed north-up; final pick after the prototype's camera toggles.
+- Not isometric, not voxel (that's Smashy Road).
+- Player weapons are cartoony and non-lethal (oil, spikes, goo, EMP); police vehicles spin out and pop into scrap; no
+  people shown or hurt. Keeps an Everyone rating and portal-friendly.
+- **No ads during a run, ever.** Rewarded revive / double cash; interstitials only between runs, never before the
+  session's first run.
+- **No instant deaths:** every shot is marked on the ground first; nothing kills from full health in one hit.
+- Police never spawn on screen; off-screen threats and pickups get edge arrows.
+
+## Code rules
+
+- **Sim apart from view.** Game rules live in plain TypeScript (`src/sim/`) stepped at a fixed 60 Hz, with no Three.js
+  or DOM, so they run in Node for tests and bot balancing. Views (`src/world/`) only read sim state.
+- **Seeded randomness only** (`src/util/rng.ts`), so a run can be replayed from its seed.
+- **Tunables in one place** (`src/sim/Tuning.ts`): speeds, damage, wanted-level timings, upgrade values, prices. No
+  magic numbers scattered in the code.
+- **Phones first.** Instanced meshes for repeated things, no real-time shadows (blob shadows), matte (Lambert)
+  materials, no post-processing. Budget in `docs/CONCEPT.md` → Tech plan. Measure with `?stats`, don't guess.
+- **Controls:** keys by physical position (`KeyboardEvent.code`); never bind Escape (CrazyGames rule); touch = hold
+  left or right half of the screen.
+- No UI frameworks: vanilla TS + CSS over the canvas. Keep Vite `base: './'`.
+- Every runtime asset loads by relative path (portals need it). Every third-party asset or sound gets a line in
+  `public/CREDITS.txt` with its licence.
+- Keep the code a newcomer session can read: small files, named constants, a comment where a rule isn't obvious.
+
+## Reusing Fart Rafting
+
+Proven pieces (Android CI, portal layer, save, telemetry, touch controls, economy sim) come from the Fart Rafting repo
+`kevaldhol24/TootRapids` (private). They are **copied and adapted, not shared**. What to take and from where:
+`docs/REUSE.md`.
+
+## Testing and builds
+
+- `npx tsx tools/run-sim.ts` (once it exists): bot runs in Node to check balance (run length, deaths, wanted level
+  reached). Use it whenever enemies, weapons or tuning change.
+- Visual checks: headless Chrome via puppeteer-core with `--use-angle=swiftshader --enable-unsafe-swiftshader`;
+  screenshot the game. Swiftshader is far too slow for timing; frame rate is measured on Keval's phone.
+- Keval tests from a **preview link** (Cloudflare Pages, a `preview/**` branch) and from **Android builds** made in
+  GitHub Actions. Use the `playtest-build` skill to hand him a build. Never tell him to run a command.
+
+## Git
+
+- Repo: https://github.com/kevaldhol24/Getaway, default branch `main`.
+- Commit and push at the end of every session (Keval has asked for this so any session can pick up). Small, clear
+  commit messages.
+- **Never add Claude/AI attribution** (no `Co-Authored-By`, no "Generated with Claude Code") to commits, PRs or files.
+- Android builds only from the `release` branch (Actions minutes cost money on private repos).
+- Never commit secrets, keystores or `.env` files with keys.
+
+## Docs map
+
+| File | What |
+| --- | --- |
+| `docs/STATUS.md` | Where the game stands right now, next steps |
+| `docs/SESSION_LOG.md` | Every session, newest first |
+| `docs/DECISIONS.md` | Every decision with its reason, newest first |
+| `docs/CONCEPT.md` | The game design (the spec) |
+| `docs/ROADMAP.md` | Phases with tick boxes: prototype, kill gate, v1, launch |
+| `docs/REUSE.md` | What to copy from Fart Rafting and how |
