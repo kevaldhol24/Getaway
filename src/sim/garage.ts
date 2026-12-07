@@ -1,5 +1,6 @@
 import type { CarUpgradeId, Loadout, Run, WeaponId } from './state';
-import { GARAGE, XP } from './Tuning';
+import { CARS, GARAGE, XP, type CarId } from './Tuning';
+import { countRun, newMission, type Mission } from './missions';
 
 /** What the player keeps between runs (saved in the browser by `core/Profile.ts`). */
 export interface Profile {
@@ -14,6 +15,12 @@ export interface Profile {
   car: Record<CarUpgradeId, number>;
   best: number;
   runs: number;
+  /** Cars owned and the one you drive. */
+  cars: CarId[];
+  carId: CarId;
+  /** Three missions at a time, and how many have been done (sets how hard new ones are). */
+  missions: Mission[];
+  missionsDone: number;
 }
 
 export const WEAPON_ORDER: WeaponId[] = ['oil', 'gun', 'mines', 'emp'];
@@ -36,7 +43,13 @@ export const CAR_INFO: Record<CarUpgradeId, { name: string; about: string }> = {
 };
 
 export function newProfile(): Profile {
-  return { version: 2, cash: 0, xp: 0, level: 1, weapons: {}, equipped: [], car: { health: 0, armour: 0, engine: 0, grip: 0, turbo: 0 }, best: 0, runs: 0 };
+  return { version: 2, cash: 0, xp: 0, level: 1, weapons: {}, equipped: [], car: { health: 0, armour: 0, engine: 0, grip: 0, turbo: 0 }, best: 0, runs: 0, cars: ['getaway'], carId: 'getaway', missions: fillMissions([], 0), missionsDone: 0 };
+}
+
+/** Tops the list up to three missions. */
+function fillMissions(list: Mission[], done: number): Mission[] {
+  while (list.length < 3) list.push(newMission(list.map((m) => m.kind), done + list.length));
+  return list;
 }
 
 /** XP needed to go from `level` to the next. */
@@ -45,12 +58,19 @@ export const xpToNext = (level: number) => XP.first + XP.more * (level - 1);
 export function loadoutOf(p: Profile): Loadout {
   const weapons: Loadout['weapons'] = {};
   for (const id of p.equipped) if (p.weapons[id]) weapons[id] = p.weapons[id];
-  return { weapons, car: { ...p.car } };
+  return { carId: p.carId, weapons, car: { ...p.car } };
 }
 
 /** Banks a finished run: cash, XP, level-ups, best score. Returns the weapons that unlocked. */
-export function bankRun(p: Profile, run: Run, score: number): { levels: number; unlocked: WeaponId[] } {
+export function bankRun(p: Profile, run: Run, score: number): { levels: number; unlocked: WeaponId[]; missions: Mission[] } {
   p.cash += run.cash;
+  // Missions: pay the done ones and deal new ones.
+  const missions = countRun(p.missions, run);
+  for (const m of missions) {
+    p.cash += m.reward;
+    p.missionsDone++;
+  }
+  p.missions = fillMissions(p.missions.filter((m) => !missions.includes(m)), p.missionsDone);
   p.xp += run.xp;
   p.runs++;
   p.best = Math.max(p.best, score);
@@ -60,7 +80,7 @@ export function bankRun(p: Profile, run: Run, score: number): { levels: number; 
     p.level++;
   }
   const unlocked = WEAPON_ORDER.filter((id) => GARAGE.weapons[id].unlock > before && GARAGE.weapons[id].unlock <= p.level);
-  return { levels: p.level - before, unlocked };
+  return { levels: p.level - before, unlocked, missions };
 }
 
 export type WeaponState = 'locked' | 'buy' | 'owned';
@@ -119,6 +139,7 @@ export function spent(p: Profile): number {
     if (lvl > 0) total += GARAGE.weapons[id].price + GARAGE.weapons[id].upgrades.slice(0, lvl - 1).reduce((a, b) => a + b, 0);
   }
   for (const id of CAR_ORDER) total += GARAGE.car[id].prices.slice(0, p.car[id]).reduce((a, b) => a + b, 0);
+  for (const id of p.cars) total += CARS[id].price;
   return total;
 }
 
@@ -129,5 +150,18 @@ export function refundAll(p: Profile): number {
   p.weapons = {};
   p.equipped = [];
   for (const id of CAR_ORDER) p.car[id] = 0;
+  p.cars = ['getaway'];
+  p.carId = 'getaway';
   return back;
+}
+
+/** Buys a car (it becomes the one you drive) or, if owned, drives it. */
+export function pickCar(p: Profile, id: CarId): boolean {
+  if (!p.cars.includes(id)) {
+    if (p.cash < CARS[id].price) return false;
+    p.cash -= CARS[id].price;
+    p.cars.push(id);
+  }
+  p.carId = id;
+  return true;
 }

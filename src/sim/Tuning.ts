@@ -301,3 +301,33 @@ export const POLICE_AI = {
    *  or of it touching a car you'd just hit; police that crash on their own give you nothing. */
   blameTime: 3,
 };
+
+/**
+ * Cars to buy in the garage (Keval, 7 Dec 2026: a reason to keep playing). Multipliers on the base car (`CAR`): top
+ * speed, acceleration, turning, health, weight (heavier = shoved less, shoves police more). Upgrades apply on top.
+ */
+export type CarId = 'getaway' | 'zippy' | 'brute' | 'bolt' | 'rhino';
+export const CARS: Record<CarId, { name: string; about: string; price: number; speed: number; accel: number; turn: number; hp: number; mass: number; look: { body: number; cabin: number; stripe?: number; length?: number; width?: number } }> = {
+  getaway: { name: 'Getaway', about: 'All-rounder', price: 0, speed: 1, accel: 1, turn: 1, hp: 1, mass: 1, look: { body: 0xff8a1f, cabin: 0xffa54d, stripe: 0x2a2a2a } },
+  zippy: { name: 'Zippy', about: 'Quick off the line, turns tight, fragile', price: 400, speed: 0.98, accel: 1.3, turn: 1.15, hp: 0.8, mass: 0.85, look: { body: 0x8ee03a, cabin: 0xb6f07a, length: 3.2, width: 1.8 } },
+  brute: { name: 'Brute', about: 'Muscle car: fast and heavy, wide turns', price: 900, speed: 1.08, accel: 0.95, turn: 0.9, hp: 1.2, mass: 1.35, look: { body: 0xd8262b, cabin: 0xe85050, stripe: 0xf4f4f4, length: 4.0, width: 2.05 } },
+  bolt: { name: 'Bolt', about: 'Supercar: the fastest, light', price: 1800, speed: 1.16, accel: 1.15, turn: 1.05, hp: 0.85, mass: 0.95, look: { body: 0x8a4dff, cabin: 0x1d1f2a, stripe: 0x3fe0ff, length: 3.9, width: 2.0 } },
+  rhino: { name: 'Rhino', about: 'Armoured truck: slow, huge health, rams police aside', price: 3000, speed: 0.92, accel: 0.8, turn: 0.82, hp: 1.9, mass: 2.3, look: { body: 0x5b6b3a, cabin: 0x46542c, stripe: 0x2a2a2a, length: 4.4, width: 2.25 } },
+};
+export const CAR_IDS = Object.keys(CARS) as CarId[];
+
+/**
+ * Missions (garage): three at a time; done ones pay cash and are replaced by a new kind. `goals` by tier (every three
+ * missions done the next ones get harder); `perRun`: must happen in one run, else it adds up across runs.
+ */
+export const MISSIONS = {
+  takedowns: { goals: [5, 15, 30, 60], reward: 60, perRun: false },
+  checkpoints: { goals: [5, 12, 25, 50], reward: 60, perRun: false },
+  drift: { goals: [2, 5, 10, 20], reward: 70, perRun: false },
+  smash: { goals: [2, 5, 10, 20], reward: 70, perRun: false },
+  grab: { goals: [2, 4, 8, 15], reward: 80, perRun: false },
+  stars: { goals: [3, 4, 5, 5], reward: 90, perRun: true },
+  survive: { goals: [60, 90, 120, 180], reward: 80, perRun: true },
+  combo: { goals: [2, 3, 4, 5], reward: 80, perRun: true },
+  cash: { goals: [100, 200, 350, 500], reward: 80, perRun: true },
+};

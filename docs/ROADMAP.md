@@ -49,6 +49,10 @@ All yes → Phase 2. Any no that a day of tuning can't fix → kill the game, re
 
 ## Phase 2: v1 content (~2 weeks)
 
+Chase mode (7 Dec 2026): [x] escalation by stars (vans, helicopter, spikes, roadblocks) [x] checkpoint kinds
+[x] missions [x] buyable cars. Still: pickups, sounds, zones.
+
+
 - [ ] Stars 4–5: SWAT vans, helicopters, tanks with telegraphed shots
 - [ ] All 8 weapons, all 7 boosts, card weighting, reroll
 - [ ] Zones: desert, jungle, snow (blend, cycle)

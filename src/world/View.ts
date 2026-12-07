@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import type { Run } from '../sim/state';
-import { CAR, HELI } from '../sim/Tuning';
+import { CAR, CARS, HELI, type CarId } from '../sim/Tuning';
 import type { Settings } from '../core/Settings';
 import {
   INTERCEPTOR_CAR, LIGHT, PATROL_CAR, PLAYER_CAR, blobTexture, grassTexture, mineGeometry, rockGeometry,
-  spikeGeometry, treasureGeometry, treeGeometry, heliGeometry, vanGeometry, crateGeometry, bagGeometry } from './models';
+  spikeGeometry, treasureGeometry, treeGeometry, heliGeometry, vanGeometry, crateGeometry, bagGeometry, carGeometry } from './models';
 
 const dummy = new THREE.Object3D();
 /** Metres per repeat of the grass texture. */
@@ -73,6 +73,7 @@ export class View {
   private speedZoom = 0.6;
   private pointer: THREE.Mesh;
   private heli: THREE.Group;
+  private carId: CarId = 'getaway';
   private rotor: THREE.Mesh;
   private rotor2: THREE.Mesh;
   private heliShadow: THREE.Mesh;
@@ -187,7 +188,15 @@ export class View {
   }
 
   /** Forgets the last run (call when a new run starts). */
-  reset(): void {
+  /** New run: the player's car model follows the car driven (CARS look). */
+  reset(carId: CarId = 'getaway'): void {
+    if (carId !== this.carId) {
+      this.carId = carId;
+      this.playerMesh.geometry.dispose();
+      this.playerMesh.geometry = carGeometry(CARS[carId].look);
+      const look = CARS[carId].look;
+      this.playerShadow.scale.set((look.length ?? 3.6) * 1.4, 1, (look.width ?? 1.95) * 1.65);
+    }
     this.chunkVersion = -1;
     this.particles = [];
     this.skids = [];

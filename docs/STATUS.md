@@ -1,14 +1,24 @@
 # Status
 
-**Updated:** 6 Dec 2026
+**Updated:** 7 Dec 2026
 
 | Item | State |
 | --- | --- |
-| Stage | Prototype: Chase mode (Super Retro Chase-style core) is the default; Heist mode behind a switch; waiting for Keval's playtest |
+| Stage | Kill gate passed (7 Dec). Phase 2: v1 content for Chase mode. Waiting for Keval's playtest of v0.13.0 |
 | Live build | https://kevaldhol24.github.io/Getaway/ (add `?stats` for fps) |
 | Engine | Three.js + TypeScript + Vite |
-| Version | 0.12.0 (prototype) |
-| Kill gate | Retry after revision 2 (first playtest: controls, camera, smoothness passed; difficulty and progression failed) |
+| Version | 0.13.0 |
+| Kill gate | Passed 7 Dec 2026 ("it is fun", 90 fps on his phone) |
+
+## Chase mode now (the default)
+
+- Quiet start; wanted from the first checkpoint touched or police rammed. Stars climb with time and checkpoints.
+- Escalation: 3 stars interceptors + spike strips, 4 armoured vans + roadblocks, 5 a helicopter with marked bombs.
+- Checkpoint kinds: park, drift zone, smash crates, timed cash grab.
+- Real crash physics; police that avoid rocks and each other; only your takedowns pay.
+- Garage: 3 missions (cash rewards, harder every 3 done), 5 cars (Getaway, Zippy $400, Brute $900, Bolt $1800,
+  Rhino $3000), upgrades. Settings → Progress: reset purchases / start over.
+- Camera default: turns with the car, 45°, far zoom.
 
 ## What the prototype has (revision 3)
 
@@ -31,8 +41,8 @@
 
 ## Next steps
 
-1. Keval plays several runs (and buys things in the garage) and reports back on revision 3.
-2. Tune from his feedback; then the kill gate (`kill-gate` skill).
+1. Keval plays v0.13.0: escalation, checkpoint kinds, missions, cars. Tune difficulty and prices from his feedback.
+2. Then (ROADMAP Phase 2): pickups (repair, turbo), sounds, more variety in the world (zones).
 
 ## Known gaps / risks
 

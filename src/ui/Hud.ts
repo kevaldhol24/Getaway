@@ -1,5 +1,6 @@
 import type { Checkpoint, Run, WeaponId, CarUpgradeId } from '../sim/state';
-import { BUST, GARAGE, HEAT } from '../sim/Tuning';
+import { missionText, type Mission } from '../sim/missions';
+import { BUST, CAR_IDS, CARS, GARAGE, HEAT } from '../sim/Tuning';
 import type { RunOptions } from '../sim/state';
 import {
   CAR_INFO, CAR_ORDER, MAX_LEVEL, WEAPON_INFO, WEAPON_ORDER, carPrice, weaponPrice, weaponState, xpToNext, type Profile,
@@ -140,7 +141,7 @@ export class Hud {
     $('#hud').classList.toggle('hidden', id === 'garage' || (id === 'pause' && $('#pause').dataset.from === 'garage'));
   }
 
-  busted(run: Run, score: number, best: number, levels: number, level: number, unlocked: WeaponId[]): void {
+  busted(run: Run, score: number, best: number, levels: number, level: number, unlocked: WeaponId[], missions: Mission[]): void {
     $('#busted h1').textContent = run.bustedBy === 'cornered' ? 'Boxed in!' : run.options.mode === 'chase' ? 'Wrecked' : 'Busted';
     $('#busted .result').innerHTML = `
       <span>Survived</span><b>${time(run.time)}</b>
@@ -151,6 +152,7 @@ export class Hud {
       <span class="score">Cash banked</span><b class="score">$${run.cash}</b>
       <span>Score</span><b>${score}${score >= best && score > 0 ? ' (best)' : ''}</b>`;
     const lines: string[] = [];
+    for (const m of missions) lines.push(`<span class="mdone">Mission done: ${missionText(m)} +$${m.reward}</span>`);
     if (levels > 0) lines.push(`Level up! You're level ${level}.`);
     for (const id of unlocked) lines.push(`${WEAPON_INFO[id].name} unlocked: buy it in the garage.`);
     $('#busted .unlocks').innerHTML = lines.join('<br />');
@@ -158,7 +160,7 @@ export class Hud {
   }
 
   /** Fills the garage screen from the profile; `act` is called with what was pressed. */
-  garage(p: Profile, hidden: WeaponId[], mode: RunOptions['mode'], act: (a: { kind: 'weapon' | 'equip' | 'car'; id: string }) => void): void {
+  garage(p: Profile, hidden: WeaponId[], mode: RunOptions['mode'], act: (a: { kind: 'weapon' | 'equip' | 'car' | 'pick'; id: string }) => void): void {
     $('#garage .lvl').textContent = `Level ${p.level}`;
     $<HTMLElement>('#garage .xpbar .fill').style.width = `${(p.xp / xpToNext(p.level)) * 100}%`;
     $('#garage .xptext').textContent = `${p.xp} / ${xpToNext(p.level)} XP`;
@@ -169,7 +171,22 @@ export class Hud {
     $('#garage .heist-tip').style.display = mode === 'heist' && p.runs < 3 ? '' : 'none';
     // Chase mode has no weapons (like the game it's modelled on): the section is hidden.
     $('#g-weapons').style.display = mode === 'chase' ? 'none' : '';
-    $<HTMLElement>('#garage h3').style.display = mode === 'chase' ? 'none' : '';
+    $<HTMLElement>('#garage .w-head').style.display = mode === 'chase' ? 'none' : '';
+
+    $('#g-missions').innerHTML = p.missions.map((m) => {
+      const k = Math.min(1, m.progress / m.goal);
+      return `<div class="g-row mission"><div class="txt"><div class="nm">${missionText(m)}</div><div class="mbar"><div style="width:${k * 100}%"></div></div></div><div class="acts"><span class="mprog">${Math.min(m.progress, m.goal)}/${m.goal}</span><span class="mpay">$${m.reward}</span></div></div>`;
+    }).join('');
+
+    $('#g-cars').innerHTML = CAR_IDS.map((id) => {
+      const c = CARS[id];
+      const owned = p.cars.includes(id);
+      const on = p.carId === id;
+      const bar = (label: string, v: number) => `<div class="stat"><span>${label}</span><div class="sbar"><div style="width:${Math.min(100, v * 55)}%"></div></div></div>`;
+      const hex = '#' + c.look.body.toString(16).padStart(6, '0');
+      const btn = on ? '<span class="driving">Driving</span>' : owned ? `<button class="equip" data-kind="pick" data-id="${id}">Drive</button>` : `<button class="buy" data-kind="pick" data-id="${id}" ${p.cash < c.price ? 'disabled' : ''}>$${c.price}</button>`;
+      return `<div class="car ${on ? 'on' : ''}"><div class="swatch" style="background:${hex}"></div><div class="nm">${c.name}</div><div class="ab">${c.about}</div>${bar('Speed', (c.speed + c.accel) / 2)}${bar('Handling', c.turn)}${bar('Tough', (c.hp + c.mass) / 2)}${btn}</div>`;
+    }).join('');
 
     $('#g-weapons').innerHTML = WEAPON_ORDER.filter((id) => !hidden.includes(id)).map((id: WeaponId) => {
       const info = WEAPON_INFO[id];
@@ -194,8 +211,8 @@ export class Hud {
       return `<div class="g-row"><div class="txt"><div class="nm">${info.name}${pips(p.car[id])}</div><div class="ab">${info.about}</div></div><div class="acts">${btn}</div></div>`;
     }).join('');
 
-    document.querySelectorAll<HTMLButtonElement>('#garage .g-list button').forEach((b) =>
-      b.addEventListener('click', () => act({ kind: b.dataset.kind as 'weapon' | 'equip' | 'car', id: b.dataset.id! })),
+    document.querySelectorAll<HTMLButtonElement>('#garage .g-list button, #garage .g-cars button').forEach((b) =>
+      b.addEventListener('click', () => act({ kind: b.dataset.kind as 'weapon' | 'equip' | 'car' | 'pick', id: b.dataset.id! })),
     );
     this.show('garage');
   }

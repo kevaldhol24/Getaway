@@ -13,6 +13,16 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-07: Missions and cars (v0.13.0)
+
+- Done: `src/sim/missions.ts` (9 kinds, tiers, seeded), Profile `missions` / `missionsDone` / `cars` / `carId`,
+  `CARS` with per-car speed/accel/turn/hp/mass and look (model and hit shape follow it), garage Missions and Cars
+  sections, mission results on the busted screen. Old saves get defaults.
+- Whole push today: kill gate passed → escalation (v0.11) → checkpoint kinds (v0.12) → missions + cars (v0.13).
+- Unfinished: balance of prices vs earnings (~$50-130 a run + missions $60-90) unchecked by a human; no sounds yet.
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.13.0)
+- Pick up here: Keval's playtest feedback.
+
 ## 2026-12-07: Checkpoint kinds (v0.12.0)
 
 - Done: `Checkpoint.kind` park / drift / smash / grab (`newCheckpoint`, `checkpoints` in step.ts), colours per kind,

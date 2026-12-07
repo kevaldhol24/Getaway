@@ -153,3 +153,24 @@ h2 { margin: 0; font-size: 26px; font-weight: 900; }
 /* Settings: progress resets (garage only). */
 .progress .row button.small { padding: 6px 12px; font-size: 13px; width: auto; margin: 0; }
 .progress .row button.danger { color: #ff8a80; border-color: #ff8a80; }
+
+/* Garage: missions, cars. */
+.g-sec { margin: 14px 0 6px; }
+.g-row.mission .mbar { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.12); margin-top: 5px; overflow: hidden; }
+.g-row.mission .mbar div { height: 100%; background: #3fe07a; }
+.g-row.mission .acts { flex-direction: column; align-items: flex-end; gap: 0; }
+.mprog { font-size: 12px; font-weight: 800; opacity: 0.8; }
+.mpay { font-size: 15px; font-weight: 900; color: #ffd84a; }
+.mdone { color: #3fe07a; font-weight: 800; }
+.g-cars { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.g-cars .car { flex: none; width: 150px; border: 1px solid var(--rim); border-radius: 12px; padding: 8px 10px; background: rgba(255, 255, 255, 0.04); display: flex; flex-direction: column; gap: 4px; }
+.g-cars .car.on { border-color: var(--accent); background: rgba(255, 138, 31, 0.1); }
+.g-cars .swatch { height: 10px; border-radius: 5px; }
+.g-cars .nm { font-weight: 900; font-size: 15px; }
+.g-cars .ab { font-size: 11px; opacity: 0.75; line-height: 1.2; min-height: 27px; }
+.g-cars .stat { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; }
+.g-cars .stat span { width: 54px; opacity: 0.8; }
+.g-cars .sbar { flex: 1; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.g-cars .sbar div { height: 100%; background: #7ad0ff; }
+.g-cars button { margin-top: 4px; border: 0; border-radius: 9px; padding: 7px 8px; font-weight: 800; font-size: 13px; min-height: 34px; }
+.g-cars .driving { margin-top: 4px; text-align: center; font-weight: 800; font-size: 13px; color: var(--accent); padding: 8px 0; }

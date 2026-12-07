@@ -1,5 +1,5 @@
 import { mulberry32 } from '../util/rng';
-import { CAR, GARAGE, type PoliceKind } from './Tuning';
+import { CAR, CARS, GARAGE, type CarId, type PoliceKind } from './Tuning';
 
 /**
  * A run's whole state as plain data. The sim (`step.ts`) changes it; views only read it. Plane coordinates: x to
@@ -38,13 +38,15 @@ export interface Checkpoint {
 
 /** What the garage puts on the car for a run. */
 export interface Loadout {
+  /** Which car (CARS in Tuning.ts). */
+  carId: CarId;
   /** Equipped weapons and their level (1..5). */
   weapons: Partial<Record<WeaponId, number>>;
   /** Car upgrade levels (0..5). */
   car: Record<CarUpgradeId, number>;
 }
 
-export const EMPTY_LOADOUT: Loadout = { weapons: {}, car: { health: 0, armour: 0, engine: 0, grip: 0, turbo: 0 } };
+export const EMPTY_LOADOUT: Loadout = { carId: 'getaway', weapons: {}, car: { health: 0, armour: 0, engine: 0, grip: 0, turbo: 0 } };
 
 export interface Car {
   x: number;
@@ -173,6 +175,8 @@ export interface Run {
   alerted: boolean;
   /** Kind of the last checkpoint done (so the next one is different). */
   lastKind: CheckpointKind | null;
+  /** Checkpoints done this run, by kind (for missions). */
+  kindsDone: Record<CheckpointKind, number>;
   obstacles: Map<string, Obstacle[]>;
   /** Goes up whenever chunks are added or dropped (the view rebuilds its obstacles then). */
   chunkVersion: number;
@@ -200,7 +204,7 @@ export interface Run {
 }
 
 export function newRun(seed: number, loadout: Loadout = EMPTY_LOADOUT, options: RunOptions = DEFAULT_OPTIONS): Run {
-  const maxHp = CAR.maxHp + loadout.car.health * GARAGE.car.health.per;
+  const maxHp = Math.round(CAR.maxHp * CARS[loadout.carId].hp) + loadout.car.health * GARAGE.car.health.per;
   const car: Car = {
     x: 0, z: 0, heading: -Math.PI / 2, vx: 0, vz: 0, hp: maxHp, maxHp, invuln: 0, slowed: 0, spin: 0,
     spinRate: 0,
@@ -232,6 +236,7 @@ export function newRun(seed: number, loadout: Loadout = EMPTY_LOADOUT, options: 
     ramTimer: 0,
     alerted: options.mode !== 'chase',
     lastKind: null,
+    kindsDone: { park: 0, drift: 0, smash: 0, grab: 0 },
     obstacles: new Map(),
     chunkVersion: 0,
     loot: [],

@@ -2,10 +2,10 @@ import './ui/style.css';
 import { Input } from './core/Input';
 import { loadProfile, saveProfile } from './core/Profile';
 import { loadSettings, saveSettings, type Settings } from './core/Settings';
-import { bankRun, buyCar, buyWeapon, loadoutOf, newProfile, refundAll, toggleEquip } from './sim/garage';
+import { bankRun, buyCar, buyWeapon, loadoutOf, newProfile, pickCar, refundAll, toggleEquip } from './sim/garage';
 import { newRun, scoreOf, type CarUpgradeId, type Run, type WeaponId } from './sim/state';
 import { step } from './sim/step';
-import { SCORE, STEP } from './sim/Tuning';
+import { SCORE, STEP, type CarId } from './sim/Tuning';
 import { Hud } from './ui/Hud';
 import { View } from './world/View';
 
@@ -40,6 +40,7 @@ function showGarage(): void {
   hud.garage(profile, hidden, settings.mode, (a) => {
     if (a.kind === 'weapon') buyWeapon(profile, a.id as WeaponId);
     else if (a.kind === 'equip') toggleEquip(profile, a.id as WeaponId);
+    else if (a.kind === 'pick') pickCar(profile, a.id as CarId);
     else buyCar(profile, a.id as CarUpgradeId);
     saveProfile(profile);
     showGarage();
@@ -50,7 +51,7 @@ function start(): void {
   const loadout = loadoutOf(profile);
   for (const id of hiddenWeapons()) delete loadout.weapons[id];
   run = newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0, loadout, { mode: settings.mode, obstacles: settings.obstacles, drift: settings.drift });
-  view.reset();
+  view.reset(loadout.carId);
   input.clearTouches();
   phase = 'playing';
   hud.show(null);
@@ -65,9 +66,9 @@ function start(): void {
 function endRun(): void {
   phase = 'busted';
   const score = scoreOf(run, SCORE.perSecond, SCORE.perTakedown, SCORE.perCash);
-  const { levels, unlocked } = bankRun(profile, run, score);
+  const { levels, unlocked, missions } = bankRun(profile, run, score);
   saveProfile(profile);
-  hud.busted(run, score, profile.best, levels, profile.level, unlocked.filter((id) => !hiddenWeapons().includes(id)));
+  hud.busted(run, score, profile.best, levels, profile.level, unlocked.filter((id) => !hiddenWeapons().includes(id)), missions);
 }
 
 /** Chase mode: what the next checkpoint wants. */

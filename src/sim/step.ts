@@ -4,7 +4,7 @@ import {
   type PoliceKind,
 } from './Tuning';
 import { blocked, nearObstacles, updateChunks } from './world';
-import { CRASH_PHYSICS as CP, ESCALATION, HELI, KIND_CHASE, POLICE_AI as AI } from './Tuning';
+import { CARS, CRASH_PHYSICS as CP, ESCALATION, HELI, KIND_CHASE, POLICE_AI as AI } from './Tuning';
 import { SHAPE, contact, contactCircle, fall, resolve, skid, type Body } from './collide';
 
 /** Advances a run by one fixed step. Does nothing after the bust. */
@@ -185,7 +185,8 @@ function moveCar(run: Run, dt: number): void {
   car.slowed = Math.max(0, car.slowed - dt);
   const tyres = 1 + L.grip * GARAGE.car.grip.per;
   const drift = run.options.drift;
-  const turn = CAR.turn * tyres * (drift ? DRIFT.turn : 1);
+  const model = CARS[run.loadout.carId];
+  const turn = CAR.turn * model.turn * tyres * (drift ? DRIFT.turn : 1);
   fall(car, dt);
   // Thrown into the air by a hit: it flies on (spinning) until it lands.
   if (car.y > 0) {
@@ -216,8 +217,8 @@ function moveCar(run: Run, dt: number): void {
     car.yaw += Math.max(-turn * rate, Math.min(turn * rate, want - car.yaw));
     car.heading += car.yaw * dt;
   } else car.heading += run.steer * turn * dt;
-  let top = CAR.speed * (1 + L.engine * GARAGE.car.engine.per) * (car.slowed > 0 ? DAMAGE.spikeSpeed : 1);
-  let accel = CAR.accel;
+  let top = CAR.speed * model.speed * (1 + L.engine * GARAGE.car.engine.per) * (car.slowed > 0 ? DAMAGE.spikeSpeed : 1);
+  let accel = CAR.accel * model.accel;
   if (run.boost && run.turbo > 0) {
     top *= TURBO.boost;
     accel *= TURBO.accel;
@@ -248,10 +249,10 @@ function carObstacles(run: Run): void {
   const car = run.car;
   if (car.y > 1.2) return; // flying over
   nearObstacles(run, car.x, car.z, CAR.radius + 4, (o) => {
-    const c = contactCircle(car, SHAPE.player, o.x, o.z, o.r);
+    const c = contactCircle(car, carShape(run), o.x, o.z, o.r);
     if (!c) return;
     // Normal from the rock to the car: the rock is body a, immovable.
-    const hit = resolve(still(o.x, o.z), { half: 0, r: o.r }, Infinity, car, SHAPE.player, CP.playerMass, c, CP.wallBounce);
+    const hit = resolve(still(o.x, o.z), { half: 0, r: o.r }, Infinity, car, carShape(run), CP.playerMass * CARS[run.loadout.carId].mass, c, CP.wallBounce);
     if (hit.closing > 4) {
       hurt(run, chaseMode(run) ? impact(hit.closing) : DAMAGE.obstacle, 'obstacle');
       run.events.push({ type: 'crash', x: c.px, z: c.pz });
@@ -431,6 +432,13 @@ function movePolice(run: Run, p: Police, dt: number): void {
   });
 }
 
+/** Your car's hit shape, from its model's size (CARS look). */
+const carShape = (run: Run) => {
+  const look = CARS[run.loadout.carId].look;
+  const L = look.length ?? 3.6, W = look.width ?? 1.95;
+  return { half: L / 2 - W / 2, r: W / 2 };
+};
+
 const policeMass = (run: Run, p: Police) => (CP.policeMass + CP.massPerStar * run.stars) * (chaseMode(run) ? KIND_CHASE[p.kind].mass : 1);
 
 /**
@@ -569,12 +577,12 @@ function carPoliceCollisions(run: Run): void {
   const car = run.car;
   for (const p of run.police) {
     if (p.wreck > 0 || Math.abs(p.y - car.y) > 1.2) continue;
-    const c = contact(car, SHAPE.player, p, SHAPE[p.kind]);
+    const c = contact(car, carShape(run), p, SHAPE[p.kind]);
     if (!c) continue;
     const parked = p.role === 'block';
     // Real hits: pushed apart, momentum swapped by mass (police get heavier with stars), spin from where it hit, and
     // a hard one throws the lighter car (you) into the air.
-    const hit = resolve(car, SHAPE.player, CP.playerMass, p, SHAPE[p.kind], parked ? Infinity : policeMass(run, p), c, parked ? CP.wallBounce : CP.bounce);
+    const hit = resolve(car, carShape(run), CP.playerMass * CARS[run.loadout.carId].mass, p, SHAPE[p.kind], parked ? Infinity : policeMass(run, p), c, parked ? CP.wallBounce : CP.bounce);
     const closing = hit.closing;
     if (closing <= 0) continue;
     if (closing > CP.bigHit) run.events.push({ type: 'crash', x: c.px, z: c.pz });
@@ -924,6 +932,7 @@ function checkpoints(run: Run, dt: number): void {
   updateStars(run);
   run.events.push({ type: 'checkpoint', x: c.x, z: c.z, cash });
   run.lastKind = c.kind;
+  run.kindsDone[c.kind]++;
   run.checkpoint = null;
 }
 
