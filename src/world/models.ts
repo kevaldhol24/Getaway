@@ -137,6 +137,16 @@ export function bagGeometry(): THREE.BufferGeometry {
   ]);
 }
 
+/** A wooden crate to smash (smash checkpoints). */
+export function crateGeometry(): THREE.BufferGeometry {
+  return merge([
+    box(1.3, 1.3, 1.3, 0, 0.65, 0, 0xb5813f),
+    box(1.34, 0.18, 1.34, 0, 0.2, 0, 0x8a5a26),
+    box(1.34, 0.18, 1.34, 0, 1.1, 0, 0x8a5a26),
+    box(0.18, 1.34, 1.34, 0, 0.65, 0, 0x8a5a26),
+  ]);
+}
+
 export function mineGeometry(): THREE.BufferGeometry {
   return merge([
     painted(new THREE.CylinderGeometry(0.55, 0.65, 0.28, 10).translate(0, 0.14, 0), 0x2b2d33),

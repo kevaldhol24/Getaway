@@ -29,6 +29,10 @@ Our Chase mode (all numbers in `CHASE` and `TURBO` in `src/sim/Tuning.ts`):
   sinking into each other); hits are rigid-body impulses by mass with bounce; an off-centre hit spins the car; a hard
   one throws it into the air (a head-on police ram: ~1.6 m up, spinning). Your car never stops on a hit: the engine keeps
   driving through the spin (speed dips to ~18 of 24 m/s and is back in ~1 s); police still skid out. Sparks and shake on big hits.
+- **Checkpoint kinds (v0.12.0, `CHASE.kinds`):** the first is always **park** (green: stay inside); then random,
+  never the same twice running: **drift zone** (pink, 22 m: fills only while you slide inside it), **smash** (orange:
+  ram the 4 crates inside), **grab** (gold: touch the cash bag before its timer runs out, x1.5 cash; miss it and it's
+  gone). The top line and a toast say what the next one wants.
 - **Escalation by stars (v0.11.0, `ESCALATION`, `KIND_CHASE`, `HELI`):** 1-2 stars patrol cars; 3 interceptors and
   spike strips; 4 armoured vans (x2.4 weight, x1.4 damage, slower) and roadblocks; 5 a helicopter that hovers ahead
   of you and marks red rings where you're heading, a bomb 1.7 s later (14 damage, a shove). Chase heat: 15 per

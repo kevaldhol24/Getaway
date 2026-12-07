@@ -21,7 +21,20 @@ export interface RunOptions {
 export const DEFAULT_OPTIONS: RunOptions = { mode: 'chase', obstacles: true, drift: true };
 
 /** A checkpoint (chase mode): stay inside its circle until `fill` reaches 1. */
-export interface Checkpoint { x: number; z: number; r: number; fill: number }
+/**
+ * A checkpoint (chase mode). `fill` 0..1; done at 1. Kinds: `park` (stay inside), `drift` (fills only while you drift
+ * inside), `smash` (ram the crates inside: `crates`), `grab` (touch the cash bag before `timeLeft` runs out).
+ */
+export type CheckpointKind = 'park' | 'drift' | 'smash' | 'grab';
+export interface Checkpoint {
+  kind: CheckpointKind;
+  x: number;
+  z: number;
+  r: number;
+  fill: number;
+  crates: { x: number; z: number; hit: boolean }[];
+  timeLeft: number;
+}
 
 /** What the garage puts on the car for a run. */
 export interface Loadout {
@@ -122,6 +135,10 @@ export type SimEvent =
   | { type: 'oil'; x: number; z: number }
   | { type: 'star'; stars: number; up: boolean }
   | { type: 'checkpoint'; x: number; z: number; cash: number }
+  /** A new checkpoint is out (its kind, for the toast); a grab bag got away. */
+  | { type: 'cpNew'; kind: CheckpointKind }
+  | { type: 'cpMissed' }
+  | { type: 'crate'; x: number; z: number }
   | { type: 'busted'; by: 'damage' | 'cornered' };
 
 export interface Run {
@@ -154,6 +171,8 @@ export interface Run {
   ramTimer: number;
   /** Chase mode: becomes true the first time you drive into a checkpoint or ram the police; until then no heat. */
   alerted: boolean;
+  /** Kind of the last checkpoint done (so the next one is different). */
+  lastKind: CheckpointKind | null;
   obstacles: Map<string, Obstacle[]>;
   /** Goes up whenever chunks are added or dropped (the view rebuilds its obstacles then). */
   chunkVersion: number;
@@ -212,6 +231,7 @@ export function newRun(seed: number, loadout: Loadout = EMPTY_LOADOUT, options: 
     calm: 0,
     ramTimer: 0,
     alerted: options.mode !== 'chase',
+    lastKind: null,
     obstacles: new Map(),
     chunkVersion: 0,
     loot: [],

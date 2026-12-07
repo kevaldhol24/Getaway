@@ -53,6 +53,14 @@ export const CHASE = {
   cash: 25,
   cashGrow: 5,
   checkpointHeat: 15,
+  /** Checkpoint kinds after the first (always `park`): weights, never the same kind twice running. */
+  kinds: { park: 3, drift: 2, smash: 2, grab: 2 },
+  /** Drift zone: bigger, fills in `driftFill` s of sliding at least `driftSlip` rad inside it. */
+  driftRadius: 22, driftFill: 2.2, driftSlip: 0.25,
+  /** Smash: `crates` crates inside a circle of `smashRadius`; ram each (closer than `crateHit` m). */
+  smashRadius: 14, crates: 4, crateHit: 2.2,
+  /** Grab: a cash bag to touch (`grabHit` m) within the time a straight drive takes x `grabTime` + `grabSpare` s. */
+  grabHit: 3.2, grabTime: 1.5, grabSpare: 4, grabBonus: 1.5,
   /** Heat for each star in chase mode (quicker than heist, so a good run reaches 4-5 stars and sees the van and the
    *  helicopter: ~3 stars at 50 s, 4 at 75 s, 5 at 105 s for a checkpoint every 30 s). */
   stars: [10, 30, 60, 95, 135],

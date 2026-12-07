@@ -4,13 +4,21 @@ import { CAR, HELI } from '../sim/Tuning';
 import type { Settings } from '../core/Settings';
 import {
   INTERCEPTOR_CAR, LIGHT, PATROL_CAR, PLAYER_CAR, blobTexture, grassTexture, mineGeometry, rockGeometry,
-  spikeGeometry, treasureGeometry, treeGeometry, heliGeometry, vanGeometry } from './models';
+  spikeGeometry, treasureGeometry, treeGeometry, heliGeometry, vanGeometry, crateGeometry, bagGeometry } from './models';
 
 const dummy = new THREE.Object3D();
 /** Metres per repeat of the grass texture. */
 const GROUND_TILE = 11;
 
 /** One instanced mesh: call `put` for each copy this frame, then `end`. */
+/** Checkpoint colours by kind: park green, drift pink, smash orange, grab gold. */
+const CP_COLOUR = {
+  park: new THREE.Color(0x3fe07a),
+  drift: new THREE.Color(0xff4fd8),
+  smash: new THREE.Color(0xff8a1f),
+  grab: new THREE.Color(0xffd84a),
+};
+
 class Pool {
   readonly mesh: THREE.InstancedMesh;
   private n = 0;
@@ -148,9 +156,11 @@ export class View {
     add('carShadow', new Pool(shadowGeo, shadowMat, 80));
     add('red', new Pool(LIGHT(), new THREE.MeshBasicMaterial({ color: 0xff2a2a }), 80));
     add('blue', new Pool(LIGHT(), new THREE.MeshBasicMaterial({ color: 0x2a7bff }), 80));
-    add('cpRing', new Pool(new THREE.RingGeometry(0.93, 1, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x3fe07a, transparent: true, opacity: 0.9, depthWrite: false }), 2));
-    add('cpFill', new Pool(new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x3fe07a, transparent: true, opacity: 0.28, depthWrite: false }), 2));
-    add('cpBeacon', new Pool(new THREE.CylinderGeometry(0.8, 0.8, 1, 12, 1, true).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: 0x7affa8, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }), 2));
+    add('cpRing', new Pool(new THREE.RingGeometry(0.93, 1, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, depthWrite: false }), 2));
+    add('cpFill', new Pool(new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.28, depthWrite: false }), 2));
+    add('cpBeacon', new Pool(new THREE.CylinderGeometry(0.8, 0.8, 1, 12, 1, true).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }), 2));
+    add('crate', new Pool(crateGeometry(), matte(), 8));
+    add('bag', new Pool(bagGeometry(), matte({ flatShading: true }), 2));
     add('treasure', new Pool(treasureGeometry(), matte({ flatShading: true }), 6));
     add('lootRing', new Pool(new THREE.RingGeometry(3.2, 3.8, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd84a, transparent: true, opacity: 0.8, depthWrite: false }), 6));
     add('beacon', new Pool(new THREE.CylinderGeometry(0.6, 0.6, 1, 10, 1, true).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: 0xffe27a, transparent: true, opacity: 0.25, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }), 6));
@@ -219,7 +229,10 @@ export class View {
         this.burst(e.x, e.z, 18, [0xff6a2a, 0xffc23a, 0x333333], 14);
         if (settings.shake) this.shake = Math.max(this.shake, 0.6);
       } else if (e.type === 'emp') this.rings.push({ x: e.x, z: e.z, r: e.r, t: 0, max: 0.45, color: 0x5fd0ff });
-      else if (e.type === 'checkpoint') {
+      else if (e.type === 'crate') {
+        this.burst(e.x, e.z, 14, [0xb5813f, 0x8a5a26, 0xffd84a], 9);
+        if (settings.shake) this.shake = Math.max(this.shake, 0.3);
+      } else if (e.type === 'checkpoint') {
         this.rings.push({ x: e.x, z: e.z, r: 12, t: 0, max: 0.5, color: 0x3fe07a });
         this.burst(e.x, e.z, 20, [0x3fe07a, 0xffffff, 0xffd84a], 10);
       } else if (e.type === 'rob') {
@@ -352,9 +365,18 @@ export class View {
       this.pointer.scale.setScalar(1.3 + Math.sin(this.time * 6) * 0.1);
     }
     if (c) {
-      P.cpRing.put(c.x, 0.07, c.z, 0, c.r);
-      P.cpFill.put(c.x, 0.05, c.z, 0, Math.max(0.05, c.fill) * c.r);
-      P.cpBeacon.put(c.x, 0, c.z, 0, 1, 16, 1);
+      const col = CP_COLOUR[c.kind];
+      if (c.kind === 'grab') {
+        // A cash bag on a short timer: it bobs and spins, the ring blinks faster as time runs out.
+        P.bag.put(c.x, Math.sin(this.time * 5) * 0.25 + 0.3, c.z, this.time * 2, 1.8);
+        const blink = c.timeLeft < 4 && Math.floor(this.time * 8) % 2 === 0;
+        if (!blink) P.cpRing.put(c.x, 0.07, c.z, 0, 4, 4, 4, col);
+      } else {
+        P.cpRing.put(c.x, 0.07, c.z, 0, c.r, c.r, c.r, col);
+        P.cpFill.put(c.x, 0.05, c.z, 0, Math.max(0.05, c.fill) * c.r, 1, Math.max(0.05, c.fill) * c.r, col);
+      }
+      P.cpBeacon.put(c.x, 0, c.z, 0, 1, 16, 1, col);
+      for (const k of c.crates) if (!k.hit) P.crate.put(k.x, 0, k.z, k.x);
     }
     for (const l of run.loot) {
       P.treasure.put(l.x, 0, l.z, -l.heading + this.time * 0.6);
@@ -382,7 +404,7 @@ export class View {
       this.heliShadow.position.set(h.x, 0.05, h.z);
       this.heliShadow.rotation.y = -h.heading;
     }
-    for (const k of ['van', 'dropRing', 'dropFill', 'patrol', 'interceptor', 'wreck', 'carShadow', 'red', 'blue', 'cpRing', 'cpFill', 'cpBeacon', 'treasure', 'lootRing', 'beacon', 'bullet', 'slick', 'mine', 'spike']) P[k].end();
+    for (const k of ['crate', 'bag', 'van', 'dropRing', 'dropFill', 'patrol', 'interceptor', 'wreck', 'carShadow', 'red', 'blue', 'cpRing', 'cpFill', 'cpBeacon', 'treasure', 'lootRing', 'beacon', 'bullet', 'slick', 'mine', 'spike']) P[k].end();
   }
 
   /** Leaves tyre marks at the rear wheels while the car slides sideways; they fade out over a few seconds. */

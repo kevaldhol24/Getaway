@@ -5,6 +5,7 @@ Keval and add a new row (don't delete the old one).
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 7 Dec 2026 | Four checkpoint kinds (park, drift zone, smash crates, timed cash grab); first always park; never the same twice running | Step 2 of the agreed plan: every checkpoint asks something different, so runs don't repeat |
 | 7 Dec 2026 | Kill gate passed (Chase mode); camera defaults: turns with car, 45°, far zoom. Next: police escalation by stars, checkpoint types, missions + unlockable cars | Keval: "it is fun", 90 fps, plays with that camera; asked how to make runs less samey and agreed to the three-step plan |
 | 7 Dec 2026 | Chase: no heat until the first checkpoint touched or police rammed; police wrecks pay (cash, combo, heat) only if you caused them (3 s blame); police avoid rocks with a clear-way search, grip and hard braking | Keval: police crashing into rocks by themselves gave him combos and heat he didn't earn (unfair), police should steer round obstacles and focus on ramming him, and the wanted level should start only once he goes for a checkpoint or rams police. Bot checkpoint runs got shorter (~0.8 min) as police now survive to chase |
 | 6 Dec 2026 | Settings (from the garage only) → Progress: Reset purchases (sell everything back at full price, level and XP kept) and Start over (wipe the profile); each needs a second tap within 3 s | Keval asked for a way to reset his purchases (playtesting the garage) |

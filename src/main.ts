@@ -70,6 +70,14 @@ function endRun(): void {
   hud.busted(run, score, profile.best, levels, profile.level, unlocked.filter((id) => !hiddenWeapons().includes(id)));
 }
 
+/** Chase mode: what the next checkpoint wants. */
+const CP_NEWS = {
+  park: 'Next: park in the green circle',
+  drift: 'Next: drift inside the pink zone',
+  smash: 'Next: smash the crates',
+  grab: 'Next: grab the cash bag, quick!',
+};
+
 /** Chase mode: what each new star brings (ESCALATION in Tuning.ts), told as it arrives. */
 const STAR_NEWS: Record<number, string> = {
   1: 'Wanted! Police are coming',
@@ -196,6 +204,8 @@ function reactTo(run: Run): void {
     if (e.type === 'hit') hud.hit();
     else if (e.type === 'rob') hud.toast(`Gold! +$${e.cash}`);
     else if (e.type === 'checkpoint') hud.toast(`Checkpoint! +$${e.cash}`);
+    else if (e.type === 'cpNew') hud.toast(CP_NEWS[e.kind]);
+    else if (e.type === 'cpMissed') hud.toast('Too slow! The cash got away', 'bad');
     else if (e.type === 'star' && e.up && run.options.mode === 'heist') hud.toast(`${'★'.repeat(e.stars)} Wanted`, 'bad');
     else if (e.type === 'star' && e.up) hud.toast(STAR_NEWS[e.stars] ?? 'More police!', 'bad');
     else if (e.type === 'heli') hud.toast('Helicopter! Dodge the red rings', 'bad');

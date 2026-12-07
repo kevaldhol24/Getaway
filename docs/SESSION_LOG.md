@@ -13,6 +13,13 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-07: Checkpoint kinds (v0.12.0)
+
+- Done: `Checkpoint.kind` park / drift / smash / grab (`newCheckpoint`, `checkpoints` in step.ts), colours per kind,
+  crates and cash bag models, top-line label (grab shows seconds), toasts queue so "Checkpoint!" and "Next: ..." both
+  show. run-sim bot aims at crates.
+- Next: missions + unlockable cars.
+
 ## 2026-12-07: Kill gate passed; police escalation by stars (v0.11.0)
 
 - Keval: fun, 90 fps → kill gate passed. Camera default now turns with car, 45°, far zoom.

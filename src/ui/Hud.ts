@@ -1,4 +1,4 @@
-import type { Run, WeaponId, CarUpgradeId } from '../sim/state';
+import type { Checkpoint, Run, WeaponId, CarUpgradeId } from '../sim/state';
 import { BUST, GARAGE, HEAT } from '../sim/Tuning';
 import type { RunOptions } from '../sim/state';
 import {
@@ -20,6 +20,7 @@ export class Hud {
   private hpFill = $('.bar.hp .fill');
   private cp = $('.cp');
   private cpFill = $('.cp .fill');
+  private cpLabel = $('.cp span');
   private turbo = $('#btn-turbo .fill');
   private speedo = $('.speedo');
   private speedNum = $('.speedo b');
@@ -40,6 +41,8 @@ export class Hud {
   private lastCombo = 0;
   private starCount = -1;
   private toastTimer = 0;
+  private toastAt = 0;
+  private toastQueue: [string, '' | 'bad' | 'cool'][] = [];
 
   update(run: Run): void {
     const car = run.car;
@@ -54,10 +57,11 @@ export class Hud {
     }
     const cooling = run.stars > 0 && run.calm > HEAT.calmAfter;
     const chase = run.options.mode === 'chase';
-    this.heat.textContent = chase ? `Checkpoints ${run.checkpoints}${run.checkpoint ? `  ·  next ${Math.round(Math.hypot(run.checkpoint.x - run.car.x, run.checkpoint.z - run.car.z))} m` : ''}` : run.stars === 0 ? 'Not wanted' : cooling ? 'Cooling down' : 'Wanted';
+    this.heat.textContent = chase ? `Checkpoints ${run.checkpoints}${run.checkpoint ? `  ·  ${cpLabel(run.checkpoint)}  ${Math.round(Math.hypot(run.checkpoint.x - run.car.x, run.checkpoint.z - run.car.z))} m` : ''}` : run.stars === 0 ? 'Not wanted' : cooling ? 'Cooling down' : 'Wanted';
     const c = run.checkpoint;
     const inside = !!c && Math.hypot(run.car.x - c.x, run.car.z - c.z) < c.r;
-    this.cp.classList.toggle('on', chase && !!c && (inside || c.fill > 0));
+    this.cp.classList.toggle('on', chase && !!c && c.kind !== 'grab' && (inside || c.fill > 0));
+    if (c) this.cpLabel.textContent = c.kind === 'drift' ? 'DRIFT!' : c.kind === 'smash' ? `SMASH ${c.crates.filter((k) => k.hit).length}/${c.crates.length}` : 'CHECKPOINT';
     this.cpFill.style.width = `${(c?.fill ?? 0) * 100}%`;
     this.turbo.style.width = `${run.turbo * 100}%`;
     // Arcade speedometer: game m/s shown ×5.2 as km/h (top ~125, turbo ~180).
@@ -79,11 +83,27 @@ export class Hud {
     this.lastCombo = run.combo;
   }
 
+  /** Shows a message; one already up stays at least `TOAST_MIN` ms and the new one follows it (two at most waiting). */
   toast(text: string, kind: '' | 'bad' | 'cool' = ''): void {
+    const now = performance.now();
+    if (now - this.toastAt < TOAST_MIN) {
+      if (this.toastQueue.length < 2) this.toastQueue.push([text, kind]);
+      if (this.toastQueue.length === 1) window.setTimeout(() => this.nextToast(), TOAST_MIN - (now - this.toastAt));
+      return;
+    }
+    this.toastAt = now;
     this.toastEl.textContent = text;
     this.toastEl.className = `toast on ${kind}`;
     clearTimeout(this.toastTimer);
     this.toastTimer = window.setTimeout(() => this.toastEl.classList.remove('on'), 1800);
+  }
+
+  private nextToast(): void {
+    const next = this.toastQueue.shift();
+    if (!next) return;
+    this.toastAt = 0;
+    this.toast(next[0], next[1]);
+    if (this.toastQueue.length) window.setTimeout(() => this.nextToast(), TOAST_MIN);
   }
 
   hit(): void {
@@ -179,4 +199,14 @@ export class Hud {
     );
     this.show('garage');
   }
+}
+
+/** The checkpoint's kind in the top line (a grab shows its seconds left). */
+const TOAST_MIN = 1100;
+
+function cpLabel(c: Checkpoint): string {
+  if (c.kind === 'drift') return 'DRIFT ZONE';
+  if (c.kind === 'smash') return `SMASH ${c.crates.filter((k) => k.hit).length}/${c.crates.length}`;
+  if (c.kind === 'grab') return `GRAB ${Math.ceil(c.timeLeft)} s`;
+  return 'PARK';
 }
