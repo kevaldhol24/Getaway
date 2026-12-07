@@ -103,7 +103,7 @@ export interface Slick { x: number; z: number; r: number; life: number; age: num
 export interface Mine { x: number; z: number; arm: number }
 export interface Spike { x: number; z: number; angle: number; half: number; used: boolean }
 
-export type HitSource = 'obstacle' | 'ram' | 'roadblock' | 'spikes' | 'mine';
+export type HitSource = 'obstacle' | 'ram' | 'roadblock' | 'spikes' | 'mine' | 'heli';
 
 
 export type SimEvent =
@@ -115,6 +115,8 @@ export type SimEvent =
   | { type: 'rob'; x: number; z: number; cash: number }
   | { type: 'shot'; x: number; z: number }
   | { type: 'blast'; x: number; z: number; r: number }
+  /** Chase, 5 stars: the helicopter has arrived. */
+  | { type: 'heli' }
   | { type: 'emp'; x: number; z: number; r: number }
   | { type: 'spikes'; x: number; z: number }
   | { type: 'oil'; x: number; z: number }
@@ -158,6 +160,9 @@ export interface Run {
   loot: LootSite[];
   lootTimer: number;
   bullets: Bullet[];
+  /** Chase, 5 stars: the helicopter (null when there's none), and its marked drops (`t` s to impact of `max`). */
+  heli: { x: number; z: number; heading: number; timer: number } | null;
+  drops: { x: number; z: number; r: number; t: number; max: number }[];
   slicks: Slick[];
   mines: Mine[];
   spikes: Spike[];
@@ -212,6 +217,8 @@ export function newRun(seed: number, loadout: Loadout = EMPTY_LOADOUT, options: 
     loot: [],
     lootTimer: 0,
     bullets: [],
+    heli: null,
+    drops: [],
     slicks: [],
     mines: [],
     spikes: [],

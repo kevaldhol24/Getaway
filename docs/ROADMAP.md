@@ -37,11 +37,13 @@ Box cars, no art, no sound. Answers: is steering while your build grows fun for 
 
 ## Kill gate (after Keval plays 5+ runs on his phone)
 
-- [ ] After a bust, he wants another run straight away
-- [ ] Level-up picks feel like real choices that change how the run plays
-- [ ] Steering feels good with one thumb on each side
-- [ ] Smooth on his phone with 15+ police on screen
-- [ ] Camera setting chosen; portrait vs landscape chosen
+**Passed 7 Dec 2026** (Chase mode): Keval: "Yeah it is fun", 90 fps on his phone.
+
+- [x] After a bust, he wants another run straight away
+- [x] Level-up picks feel like real choices (dropped: upgrades live in the garage only, see DECISIONS)
+- [x] Steering feels good (drift steering)
+- [x] Smooth on his phone (90 fps)
+- [x] Camera setting chosen: turns with the car, 45° tilt, far zoom (now the default); landscape
 
 All yes → Phase 2. Any no that a day of tuning can't fix → kill the game, record why in `DECISIONS.md`.
 

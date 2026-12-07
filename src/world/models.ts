@@ -57,6 +57,43 @@ export const PLAYER_CAR = () => carGeometry({ body: 0xff8a1f, cabin: 0xffa54d, s
 export const PATROL_CAR = () => carGeometry({ body: 0xf4f6fa, cabin: 0xf4f6fa, stripe: 0x1f5fd6 });
 export const INTERCEPTOR_CAR = () => carGeometry({ body: 0x1b2a4e, cabin: 0x24375f, stripe: 0xe8eef8, length: 3.9 });
 
+/** Armoured police van (chase, 4 stars): long, tall, dark, with a yellow band. Faces +x. */
+export function vanGeometry(): THREE.BufferGeometry {
+  const L = 4.7, W = 2.2;
+  const parts = [
+    box(L, 1.55, W, 0, 1.25, 0, 0x2b3038),
+    box(L * 1.01, 0.28, W * 1.01, 0, 1.05, 0, 0xffc21a),
+    // Windscreen and side windows at the front.
+    box(0.1, 0.5, W * 0.8, L / 2, 1.6, 0, 0x26313f),
+    box(L * 0.22, 0.4, W * 1.01, L * 0.33, 1.65, 0, 0x26313f),
+    box(0.3, 0.5, W * 1.04, L / 2 - 0.1, 0.55, 0, 0x1a1c20),
+    box(0.12, 0.2, 0.42, L / 2 + 0.05, 0.9, W * 0.3, 0xfff2b0),
+    box(0.12, 0.2, 0.42, L / 2 + 0.05, 0.9, -W * 0.3, 0xfff2b0),
+  ];
+  for (const sx of [0.32, -0.3])
+    for (const sz of [1, -1]) parts.push(painted(new THREE.CylinderGeometry(0.55, 0.55, 0.46, 10).rotateX(Math.PI / 2).translate(sx * L, 0.55, sz * (W / 2 - 0.05)), 0x1d1f24));
+  return merge(parts);
+}
+
+/** Police helicopter body (rotor drawn apart so it can spin). Faces +x. */
+export function heliGeometry(): THREE.BufferGeometry {
+  return merge([
+    painted(new THREE.SphereGeometry(1.4, 12, 8).scale(1.45, 0.95, 1).translate(0.3, 0, 0), 0x1b2a4e),
+    painted(new THREE.SphereGeometry(1.0, 10, 6).scale(1.1, 0.7, 0.9).translate(1.4, 0.15, 0), 0x9fd0ff),
+    box(3.6, 0.35, 0.35, -2.6, 0.25, 0, 0x1b2a4e),
+    box(0.5, 1.1, 0.12, -4.3, 0.7, 0, 0xe8eef8),
+    box(0.12, 0.2, 1.6, -4.3, 0.3, 0, 0xe8eef8),
+    box(3.0, 0.12, 0.12, 0.3, -1.3, 0.85, 0x2a2a2a),
+    box(3.0, 0.12, 0.12, 0.3, -1.3, -0.85, 0x2a2a2a),
+    box(0.12, 0.5, 0.12, 0.9, -1.05, 0.85, 0x2a2a2a),
+    box(0.12, 0.5, 0.12, 0.9, -1.05, -0.85, 0x2a2a2a),
+    box(0.12, 0.5, 0.12, -0.4, -1.05, 0.85, 0x2a2a2a),
+    box(0.12, 0.5, 0.12, -0.4, -1.05, -0.85, 0x2a2a2a),
+    box(0.3, 0.4, 0.3, 0.3, 1.2, 0, 0x2a2a2a),
+    box(1.6, 0.12, 0.3, 0.6, -0.55, 0, 0xe8eef8),
+  ]);
+}
+
 /** One half of a police light bar (instanced twice: red and blue, flashing in turn). */
 export const LIGHT = () => new THREE.BoxGeometry(0.34, 0.2, 0.55);
 

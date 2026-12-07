@@ -58,7 +58,7 @@ function rate(run: Run, steer: number): number {
 function play(seed: number) {
   const run = newRun(seed, loadout, options);
   // Evading only: never goes for a checkpoint, so start it wanted.
-  if (process.env.EVADE && run.options.mode === 'chase') { run.alerted = true; run.heat = 10; }
+  if (process.env.EVADE && run.options.mode === 'chase') { run.alerted = true; run.heat = Number(process.env.HEAT ?? 10); }
   let think = 0;
   const dmg: Record<string, number> = {};
   let selfWrecks = 0;

@@ -50,7 +50,7 @@ export class Hud {
     this.bustFill.style.width = `${Math.min(1, run.bust / BUST.time) * 100}%`;
     if (this.starCount !== run.stars) {
       this.starCount = run.stars;
-      this.stars.innerHTML = HEAT.stars.map((_, i) => `<span class="${i < run.stars ? '' : 'off'}">★</span>`).join('');
+      this.stars.innerHTML = [1, 2, 3, 4, 5].map((_, i) => `<span class="${i < run.stars ? '' : 'off'}">★</span>`).join('');
     }
     const cooling = run.stars > 0 && run.calm > HEAT.calmAfter;
     const chase = run.options.mode === 'chase';
@@ -83,7 +83,7 @@ export class Hud {
     this.toastEl.textContent = text;
     this.toastEl.className = `toast on ${kind}`;
     clearTimeout(this.toastTimer);
-    this.toastTimer = window.setTimeout(() => this.toastEl.classList.remove('on'), 1300);
+    this.toastTimer = window.setTimeout(() => this.toastEl.classList.remove('on'), 1800);
   }
 
   hit(): void {

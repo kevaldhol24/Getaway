@@ -4,7 +4,7 @@ import {
   type PoliceKind,
 } from './Tuning';
 import { blocked, nearObstacles, updateChunks } from './world';
-import { CRASH_PHYSICS as CP, POLICE_AI as AI } from './Tuning';
+import { CRASH_PHYSICS as CP, ESCALATION, HELI, KIND_CHASE, POLICE_AI as AI } from './Tuning';
 import { SHAPE, contact, contactCircle, fall, resolve, skid, type Body } from './collide';
 
 /** Advances a run by one fixed step. Does nothing after the bust. */
@@ -33,7 +33,11 @@ export function step(run: Run, dt = STEP): void {
     hazards(run, dt);
     robbery(run);
     cornered(run, dt);
-  } else checkpoints(run, dt);
+  } else {
+    checkpoints(run, dt);
+    hazards(run, dt);
+    helicopter(run, dt);
+  }
 
   if ((run.comboTimer -= dt) <= 0) run.combo = 0;
   const by = run.car.hp <= 0 ? 'damage' : run.bust >= BUST.time ? 'cornered' : null;
@@ -109,7 +113,7 @@ function addHeat(run: Run, n: number): void {
 
 function updateStars(run: Run): void {
   let stars = 0;
-  for (const t of HEAT.stars) if (run.heat >= t) stars++;
+  for (const t of chaseMode(run) ? CHASE.stars : HEAT.stars) if (run.heat >= t) stars++;
   if (stars === run.stars) return;
   const up = stars > run.stars;
   run.stars = stars;
@@ -290,10 +294,20 @@ function spawnPolice(run: Run, dt: number): void {
     const side = run.rng() < 0.8 ? Math.PI + (run.rng() * 2 - 1) * 1.9 : (run.rng() * 2 - 1) * 0.9;
     const at = spot(run, car.heading + side, SPAWN.near + run.rng() * (SPAWN.far - SPAWN.near), 2);
     if (!at) continue;
-    const kind: PoliceKind = run.rng() < w.interceptors ? 'interceptor' : 'patrol';
+    const kind = pickKind(run, w.interceptors);
     addPolice(run, kind, 'chase', at.x, at.z, Math.atan2(car.z - at.z, car.x - at.x), POLICE[kind].speed * 0.7);
     return;
   }
+}
+
+/** Which police car comes next. Chase mode unlocks kinds by stars (`ESCALATION`). */
+function pickKind(run: Run, interceptors: number): PoliceKind {
+  if (!chaseMode(run)) return run.rng() < interceptors ? 'interceptor' : 'patrol';
+  const E = ESCALATION;
+  const vans = run.police.filter((p) => p.kind === 'van' && p.wreck <= 0).length;
+  if (run.stars >= E.vansFrom && vans < E.maxVans && run.rng() < E.vanShare) return 'van';
+  if (run.stars >= E.interceptorsFrom && run.rng() < interceptors) return 'interceptor';
+  return 'patrol';
 }
 
 /** A few police cars always cruise the area, wanted or not. */
@@ -408,7 +422,7 @@ function movePolice(run: Run, p: Police, dt: number): void {
     if (p.wreck > 0) return;
     const c = contactCircle(p, SHAPE[p.kind], o.x, o.z, o.r);
     if (!c) return;
-    const hit = resolve(still(o.x, o.z), { half: 0, r: o.r }, Infinity, p, SHAPE[p.kind], policeMass(run), c, CP.wallBounce);
+    const hit = resolve(still(o.x, o.z), { half: 0, r: o.r }, Infinity, p, SHAPE[p.kind], policeMass(run, p), c, CP.wallBounce);
     if (hit.closing > CRASH.wreckSpeed || (wild && hit.closing > 4)) {
       takedown(run, p);
       p.vx *= 0.2;
@@ -417,7 +431,7 @@ function movePolice(run: Run, p: Police, dt: number): void {
   });
 }
 
-const policeMass = (run: Run) => CP.policeMass + CP.massPerStar * run.stars;
+const policeMass = (run: Run, p: Police) => (CP.policeMass + CP.massPerStar * run.stars) * (chaseMode(run) ? KIND_CHASE[p.kind].mass : 1);
 
 /**
  * Chase-mode police: they drive like you (drift physics) and each has a job by its id: ram straight in, cut to where
@@ -428,7 +442,7 @@ function chaseDrive(run: Run, p: Police, dist: number, dt: number): void {
   const w = wanted(run);
   const car = run.car;
   const job = p.id % 4;
-  const speed = CAR.speed * CHASE.policeSpeed * w.speed;
+  const speed = CAR.speed * CHASE.policeSpeed * w.speed * KIND_CHASE[p.kind].speed;
   // How far ahead to aim: where you'll be when they get there (rammers less), smarter with more stars.
   const ahead = Math.min(AI.interceptMax, dist / speed) * (job === 0 ? AI.ramLead : 0.75 + 0.3 * w.smart);
   let tx = car.x + car.vx * ahead;
@@ -522,7 +536,6 @@ function avoidPolice(run: Run, p: Police): number {
 
 function policeCollisions(run: Run): void {
   const list = run.police;
-  const m = policeMass(run);
   for (let i = 0; i < list.length; i++)
     for (let j = i + 1; j < list.length; j++) {
       const a = list[i];
@@ -536,7 +549,7 @@ function policeCollisions(run: Run): void {
       // A car you sent flying into another: that one's on you too.
       const blame = Math.max(a.blame, b.blame);
       a.blame = b.blame = blame;
-      const hit = resolve(a, SHAPE[a.kind], aStill ? Infinity : m, b, SHAPE[b.kind], bStill ? Infinity : m, c, CP.bounce);
+      const hit = resolve(a, SHAPE[a.kind], aStill ? Infinity : policeMass(run, a), b, SHAPE[b.kind], bStill ? Infinity : policeMass(run, b), c, CP.bounce);
       if (hit.closing <= 0) continue;
       // Into a parked roadblock car fast: the moving one is wrecked.
       if (aStill || bStill) {
@@ -561,7 +574,7 @@ function carPoliceCollisions(run: Run): void {
     const parked = p.role === 'block';
     // Real hits: pushed apart, momentum swapped by mass (police get heavier with stars), spin from where it hit, and
     // a hard one throws the lighter car (you) into the air.
-    const hit = resolve(car, SHAPE.player, CP.playerMass, p, SHAPE[p.kind], parked ? Infinity : policeMass(run), c, parked ? CP.wallBounce : CP.bounce);
+    const hit = resolve(car, SHAPE.player, CP.playerMass, p, SHAPE[p.kind], parked ? Infinity : policeMass(run, p), c, parked ? CP.wallBounce : CP.bounce);
     const closing = hit.closing;
     if (closing <= 0) continue;
     if (closing > CP.bigHit) run.events.push({ type: 'crash', x: c.px, z: c.pz });
@@ -578,7 +591,7 @@ function carPoliceCollisions(run: Run): void {
       addHeat(run, HEAT.ram);
     }
     if (chaseMode(run)) {
-      if (closing > CHASE.damageFrom) hurt(run, impact(closing), 'ram');
+      if (closing > CHASE.damageFrom) hurt(run, impact(closing) * KIND_CHASE[p.kind].damage, 'ram');
     } else if (p.role === 'chase' && closing > 2 && p.stun <= 0) {
       const base = p.kind === 'interceptor' ? DAMAGE.interceptorRam : DAMAGE.patrolRam;
       hurt(run, base * (1 + DAMAGE.ramPerStar * Math.max(0, run.stars - 1)), 'ram');
@@ -759,14 +772,17 @@ function hazards(run: Run, dt: number): void {
   const fx = fwdX(car.heading);
   const fz = fwdZ(car.heading);
   const hunted = run.calm < HEAT.calmAfter;
-  if (hunted && run.stars >= HAZARDS.spikeFrom && (run.spikeTimer -= dt) <= 0) {
+  const chase = chaseMode(run);
+  const spikeFrom = chase ? ESCALATION.spikesFrom : HAZARDS.spikeFrom;
+  const roadblockFrom = chase ? ESCALATION.roadblocksFrom : HAZARDS.roadblockFrom;
+  if (hunted && run.stars >= spikeFrom && (run.spikeTimer -= dt) <= 0) {
     run.spikeTimer = HAZARDS.spikeEvery * (0.8 + run.rng() * 0.4);
     const side = (run.rng() * 2 - 1) * 6;
     const x = car.x + fx * HAZARDS.spikeAhead - fz * side;
     const z = car.z + fz * HAZARDS.spikeAhead + fx * side;
     if (!blocked(run, x, z, 2)) run.spikes.push({ x, z, angle: car.heading + Math.PI / 2, half: HAZARDS.spikeLength / 2, used: false });
   }
-  if (hunted && run.stars >= HAZARDS.roadblockFrom && (run.roadblockTimer -= dt) <= 0) {
+  if (hunted && run.stars >= roadblockFrom && (run.roadblockTimer -= dt) <= 0) {
     run.roadblockTimer = HAZARDS.roadblockEvery * (0.8 + run.rng() * 0.4);
     const n = HAZARDS.roadblockCars;
     const gapAt = 1 + Math.floor(run.rng() * (n - 1));
@@ -800,6 +816,53 @@ function hazards(run: Run, dt: number): void {
     }
   }
   run.spikes = run.spikes.filter((s) => Math.hypot(s.x - car.x, s.z - car.z) < 80);
+}
+
+// ---------- helicopter (chase, 5 stars) ----------
+
+/**
+ * Hovers behind you and drops bombs where you're heading. Every drop is a ring on the ground first (`HELI.warn` s), so
+ * you can always swerve out: no unmarked hits.
+ */
+function helicopter(run: Run, dt: number): void {
+  const car = run.car;
+  if (run.stars >= ESCALATION.heliFrom && !run.heli) {
+    // Comes in from off screen behind you.
+    const back = car.heading + Math.PI;
+    run.heli = { x: car.x + Math.cos(back) * SPAWN.far, z: car.z + Math.sin(back) * SPAWN.far, heading: car.heading, timer: HELI.firstAfter };
+    run.events.push({ type: 'heli' });
+  }
+  const h = run.heli;
+  if (h) {
+    // Station: ahead of you and off to one side, so it's on screen without hiding the car or the police behind you.
+    const tx = car.x + fwdX(car.heading) * HELI.ahead - fwdZ(car.heading) * HELI.side;
+    const tz = car.z + fwdZ(car.heading) * HELI.ahead + fwdX(car.heading) * HELI.side;
+    const dx = tx - h.x, dz = tz - h.z;
+    const d = Math.hypot(dx, dz);
+    const step = Math.min(d, HELI.speed * dt);
+    if (d > 0.01) { h.x += (dx / d) * step; h.z += (dz / d) * step; }
+    h.heading += angleTo(h.heading, Math.atan2(car.z - h.z, car.x - h.x)) * Math.min(1, dt * 2);
+    if ((h.timer -= dt) <= 0) {
+      h.timer = HELI.every;
+      run.drops.push({ x: car.x + car.vx * HELI.lead * HELI.warn, z: car.z + car.vz * HELI.lead * HELI.warn, r: HELI.radius, t: HELI.warn, max: HELI.warn });
+    }
+  }
+  for (const b of run.drops) {
+    if ((b.t -= dt) > 0) continue;
+    run.events.push({ type: 'blast', x: b.x, z: b.z, r: b.r });
+    const d = Math.hypot(car.x - b.x, car.z - b.z);
+    if (d < b.r + CAR.radius) {
+      hurt(run, HELI.damage, 'heli');
+      const k = (b.r + CAR.radius - d) / (b.r + CAR.radius);
+      car.vx += ((car.x - b.x) / (d || 1)) * HELI.push * k;
+      car.vz += ((car.z - b.z) / (d || 1)) * HELI.push * k;
+      car.vy = Math.max(car.vy, 4 * k);
+    }
+    // Police caught in it spin out (their own bomb: no takedown for you).
+    for (const p of run.police)
+      if (p.wreck <= 0 && p.role !== 'block' && Math.hypot(p.x - b.x, p.z - b.z) < b.r) { p.spin = CRASH.spinout; p.spinRate = 5; }
+  }
+  run.drops = run.drops.filter((b) => b.t > 0);
 }
 
 // ---------- robbing loot ----------

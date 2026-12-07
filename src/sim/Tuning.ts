@@ -52,9 +52,12 @@ export const CHASE = {
   far: 170,
   cash: 25,
   cashGrow: 5,
-  checkpointHeat: 6,
+  checkpointHeat: 15,
+  /** Heat for each star in chase mode (quicker than heist, so a good run reaches 4-5 stars and sees the van and the
+   *  helicopter: ~3 stars at 50 s, 4 at 75 s, 5 at 105 s for a checkpoint every 30 s). */
+  stars: [10, 30, 60, 95, 135],
   startHeat: 10,
-  heatPerSecond: 0.6,
+  heatPerSecond: 0.8,
   /** Police top speed and turning, as shares of yours (with drift steering on): faster, but wider turns. */
   policeSpeed: 1.12,
   policeTurn: 0.8,
@@ -86,14 +89,35 @@ export const DAMAGE = {
   ownOilSpin: 0.9,
 };
 
-export type PoliceKind = 'patrol' | 'interceptor';
+export type PoliceKind = 'patrol' | 'interceptor' | 'van';
 
 export const POLICE: Record<PoliceKind, { speed: number; accel: number; turn: number; grip: number; hp: number; lead: number; avoid: number; radius: number }> = {
   /** Chases where you are; a little slower than you, so you can pull away on a straight. */
   patrol: { speed: 22, accel: 16, turn: 2.1, grip: 4, hp: 30, lead: 0.25, avoid: 0.55, radius: 1.1 },
   /** Faster; aims where you're going, to cut in front. */
   interceptor: { speed: 27, accel: 20, turn: 2.4, grip: 4.5, hp: 40, lead: 0.8, avoid: 0.7, radius: 1.1 },
+  /** Armoured van (chase, 4 stars): slower, very heavy, shoves you around and hurts more. */
+  van: { speed: 20, accel: 12, turn: 1.8, grip: 4, hp: 120, lead: 0.3, avoid: 0.5, radius: 1.3 },
 };
+
+/** Chase mode, per kind: speed (x the police chase speed), weight (x the police mass) and damage (x a hit's damage). */
+export const KIND_CHASE: Record<PoliceKind, { speed: number; mass: number; damage: number }> = {
+  patrol: { speed: 1, mass: 1, damage: 1 },
+  interceptor: { speed: 1.07, mass: 1, damage: 1 },
+  van: { speed: 0.9, mass: 2.4, damage: 1.4 },
+};
+
+/**
+ * Chase mode: what each wanted level adds, so a run goes calm → busy → chaos (Keval, 7 Dec 2026). 1-2 stars: patrol
+ * cars. 3: interceptors and spike strips. 4: armoured vans and roadblocks. 5: a helicopter.
+ */
+export const ESCALATION = { interceptorsFrom: 3, spikesFrom: 3, vansFrom: 4, roadblocksFrom: 4, heliFrom: 5, vanShare: 0.25, maxVans: 2 };
+
+/**
+ * The helicopter (5 stars): hovers near you and every `every` s marks a ring where you'll be in `warn` s, then drops a
+ * bomb there (`radius` m, `damage`). Never an unmarked hit.
+ */
+export const HELI = { height: 9, ahead: 12, side: 11, speed: 34, every: 4.2, firstAfter: 3, warn: 1.7, lead: 0.9, radius: 6, damage: 14, push: 10 };
 
 /** Police on patrol (not chasing): their speed share, how far away they notice you once you're wanted, and how many. */
 export const PATROL = { speedShare: 0.45, spotRange: 34, count: 3 };

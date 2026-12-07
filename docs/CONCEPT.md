@@ -29,6 +29,10 @@ Our Chase mode (all numbers in `CHASE` and `TURBO` in `src/sim/Tuning.ts`):
   sinking into each other); hits are rigid-body impulses by mass with bounce; an off-centre hit spins the car; a hard
   one throws it into the air (a head-on police ram: ~1.6 m up, spinning). Your car never stops on a hit: the engine keeps
   driving through the spin (speed dips to ~18 of 24 m/s and is back in ~1 s); police still skid out. Sparks and shake on big hits.
+- **Escalation by stars (v0.11.0, `ESCALATION`, `KIND_CHASE`, `HELI`):** 1-2 stars patrol cars; 3 interceptors and
+  spike strips; 4 armoured vans (x2.4 weight, x1.4 damage, slower) and roadblocks; 5 a helicopter that hovers ahead
+  of you and marks red rings where you're heading, a bomb 1.7 s later (14 damage, a shove). Chase heat: 15 per
+  checkpoint, 0.8/s, stars at 10/30/60/95/135 (≈3 stars at 50 s, 5 at 105 s). A toast names what each star brings.
 - **Quiet start (v0.10.0):** nobody is after you until you first drive into a checkpoint or ram a police car; then 1
   star and the heat rises as before.
 - **Only your takedowns count:** a wreck gives cash, combo, XP and heat only if you (or your weapons) touched that car

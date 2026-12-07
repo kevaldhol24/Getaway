@@ -13,6 +13,14 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-07: Kill gate passed; police escalation by stars (v0.11.0)
+
+- Keval: fun, 90 fps → kill gate passed. Camera default now turns with car, 45°, far zoom.
+- Done: chase escalation (interceptors + spikes at 3, vans + roadblocks at 4, helicopter with marked bombs at 5),
+  van and helicopter models, red drop rings, star toasts; chase-only star thresholds and more heat per checkpoint.
+- Bot: checkpoint runs ~0.8 min reaching 4 stars; 5-star evade ~0.4 min (rams dominate). Tune after Keval plays.
+- Next in this push: checkpoint types, then missions + unlockable cars.
+
 ## 2026-12-07: Police steer round rocks, fair takedowns, quiet start (v0.10.0)
 
 - Done: `clearWay` (police search 17 headings for a clear strip, grip/steer harder while dodging, brake hard near a

@@ -11,10 +11,11 @@ import { CRASH_PHYSICS as K } from './Tuning';
 export interface Shape { half: number; r: number }
 
 /** Half the straight part of each car, and the rounded ends' radius (cars are 3.6-3.9 m long, 1.95 m wide). */
-export const SHAPE: Record<'player' | 'patrol' | 'interceptor', Shape> = {
+export const SHAPE: Record<'player' | 'patrol' | 'interceptor' | 'van', Shape> = {
   player: { half: 0.85, r: 0.95 },
   patrol: { half: 0.85, r: 0.95 },
   interceptor: { half: 1.0, r: 0.95 },
+  van: { half: 1.25, r: 1.1 },
 };
 
 export interface Body {

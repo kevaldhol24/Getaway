@@ -1,11 +1,10 @@
 import * as THREE from 'three';
 import type { Run } from '../sim/state';
-import { CAR } from '../sim/Tuning';
+import { CAR, HELI } from '../sim/Tuning';
 import type { Settings } from '../core/Settings';
 import {
   INTERCEPTOR_CAR, LIGHT, PATROL_CAR, PLAYER_CAR, blobTexture, grassTexture, mineGeometry, rockGeometry,
-  spikeGeometry, treasureGeometry, treeGeometry,
-} from './models';
+  spikeGeometry, treasureGeometry, treeGeometry, heliGeometry, vanGeometry } from './models';
 
 const dummy = new THREE.Object3D();
 /** Metres per repeat of the grass texture. */
@@ -65,6 +64,10 @@ export class View {
   private shake = 0;
   private speedZoom = 0.6;
   private pointer: THREE.Mesh;
+  private heli: THREE.Group;
+  private rotor: THREE.Mesh;
+  private rotor2: THREE.Mesh;
+  private heliShadow: THREE.Mesh;
   private time = 0;
   private tmp = new THREE.Vector3();
 
@@ -114,6 +117,19 @@ export class View {
     );
     this.pointer.visible = false;
     this.scene.add(this.pointer);
+    // The helicopter (chase, 5 stars): body, a spinning rotor and its shadow.
+    this.heli = new THREE.Group();
+    this.heli.add(new THREE.Mesh(heliGeometry(), matte()));
+    this.rotor = new THREE.Mesh(new THREE.BoxGeometry(9, 0.08, 0.45), new THREE.MeshLambertMaterial({ color: 0x222222 }));
+    this.rotor.position.y = 1.45;
+    this.rotor2 = this.rotor.clone();
+    this.rotor2.rotation.y = Math.PI / 2;
+    this.heli.add(this.rotor, this.rotor2);
+    this.heli.visible = false;
+    this.heliShadow = new THREE.Mesh(shadowGeo, shadowMat);
+    this.heliShadow.scale.set(7, 1, 4);
+    this.heliShadow.visible = false;
+    this.scene.add(this.heli, this.heliShadow);
 
     const add = (name: string, pool: Pool) => {
       this.pools[name] = pool;
@@ -124,6 +140,10 @@ export class View {
     add('treeShadow', new Pool(shadowGeo, shadowMat, 500));
     add('patrol', new Pool(PATROL_CAR(), matte(), 40));
     add('interceptor', new Pool(INTERCEPTOR_CAR(), matte(), 40));
+    add('van', new Pool(vanGeometry(), matte(), 8));
+    // Helicopter bomb marks: a red ring and a fill that grows until it drops.
+    add('dropRing', new Pool(new THREE.RingGeometry(0.9, 1, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff3b2f, transparent: true, opacity: 0.9, depthWrite: false }), 8));
+    add('dropFill', new Pool(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff3b2f, transparent: true, opacity: 0.3, depthWrite: false }), 8));
     add('wreck', new Pool(PATROL_CAR(), matte({ color: 0x3a3a3a }), 40));
     add('carShadow', new Pool(shadowGeo, shadowMat, 80));
     add('red', new Pool(LIGHT(), new THREE.MeshBasicMaterial({ color: 0xff2a2a }), 80));
@@ -305,18 +325,21 @@ export class View {
         if (Math.random() < 0.3) this.particles.push({ x: p.x, y: 1.4, z: p.z, vx: 0, vy: 2.5, vz: 0, life: 0.8, max: 0.8, size: 0.5, color: new THREE.Color(0x555555), spin: 1 });
         continue;
       }
-      (p.kind === 'interceptor' ? P.interceptor : P.patrol).put(p.x, p.y, p.z, rot);
-      P.carShadow.put(p.x, 0.04, p.z, rot, 5, 1, 3.2);
+      P[p.kind].put(p.x, p.y, p.z, rot);
+      if (p.kind === 'van') P.carShadow.put(p.x, 0.04, p.z, rot, 6.4, 1, 3.6);
+      else P.carShadow.put(p.x, 0.04, p.z, rot, 5, 1, 3.2);
       // Light bar: two halves across the roof, swapping colour.
-      const lx = Math.cos(p.heading) * -0.6;
-      const lz = Math.sin(p.heading) * -0.6;
+      const back = p.kind === 'van' ? 1.2 : 0.6;
+      const lx = Math.cos(p.heading) * -back;
+      const lz = Math.sin(p.heading) * -back;
+      const roof = p.kind === 'van' ? 2.12 : 1.82;
       const sx = -Math.sin(p.heading) * 0.3;
       const sz = Math.cos(p.heading) * 0.3;
       // Light bars flash only on police that are after you (or in a roadblock).
       const stunned = p.stun > 0 && Math.floor(this.time * 12) % 2 === 0;
       if (!stunned && (p.role === 'chase' || p.role === 'block')) {
-        (flashOn ? P.red : P.blue).put(p.x + lx + sx, 1.82 + p.y, p.z + lz + sz, rot);
-        (flashOn ? P.blue : P.red).put(p.x + lx - sx, 1.82 + p.y, p.z + lz - sz, rot);
+        (flashOn ? P.red : P.blue).put(p.x + lx + sx, roof + p.y, p.z + lz + sz, rot);
+        (flashOn ? P.blue : P.red).put(p.x + lx - sx, roof + p.y, p.z + lz - sz, rot);
       }
     }
     const c = run.checkpoint;
@@ -344,7 +367,22 @@ export class View {
     for (const s of run.slicks) P.slick.put(s.x, 0.05, s.z, 0, s.r * Math.min(1, s.life * 2), 1, s.r * Math.min(1, s.life * 2));
     for (const m of run.mines) P.mine.put(m.x, 0, m.z, this.time);
     for (const s of run.spikes) P.spike.put(s.x, 0.02, s.z, -s.angle, s.half * 2, 1, 1);
-    for (const k of ['patrol', 'interceptor', 'wreck', 'carShadow', 'red', 'blue', 'cpRing', 'cpFill', 'cpBeacon', 'treasure', 'lootRing', 'beacon', 'bullet', 'slick', 'mine', 'spike']) P[k].end();
+    for (const b of run.drops) {
+      const k = 1 - b.t / b.max;
+      P.dropRing.put(b.x, 0.08, b.z, 0, b.r);
+      P.dropFill.put(b.x, 0.06, b.z, 0, Math.max(0.05, k) * b.r);
+    }
+    const h = run.heli;
+    this.heli.visible = this.heliShadow.visible = !!h;
+    if (h) {
+      this.heli.position.set(h.x, HELI.height + Math.sin(this.time * 2) * 0.3, h.z);
+      this.heli.rotation.set(0, -h.heading, 0.12);
+      this.rotor.rotation.y = this.time * 25;
+      this.rotor2.rotation.y = this.time * 25 + Math.PI / 2;
+      this.heliShadow.position.set(h.x, 0.05, h.z);
+      this.heliShadow.rotation.y = -h.heading;
+    }
+    for (const k of ['van', 'dropRing', 'dropFill', 'patrol', 'interceptor', 'wreck', 'carShadow', 'red', 'blue', 'cpRing', 'cpFill', 'cpBeacon', 'treasure', 'lootRing', 'beacon', 'bullet', 'slick', 'mine', 'spike']) P[k].end();
   }
 
   /** Leaves tyre marks at the rear wheels while the car slides sideways; they fade out over a few seconds. */

@@ -13,7 +13,7 @@ export interface Settings {
 }
 
 const KEY = 'getaway.settings';
-export const DEFAULTS: Settings = { tilt: 60, rotate: false, zoom: 'mid', shake: true, stats: false, mode: 'chase', drift: true, obstacles: true, gun: false };
+export const DEFAULTS: Settings = { tilt: 45, rotate: true, zoom: 'far', shake: true, stats: false, mode: 'chase', drift: true, obstacles: true, gun: false };
 
 export function loadSettings(): Settings {
   try {
