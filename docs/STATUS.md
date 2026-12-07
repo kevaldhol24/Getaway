@@ -7,7 +7,7 @@
 | Stage | Kill gate passed (7 Dec). Phase 2: v1 content for Chase mode. Waiting for Keval's playtest of v0.13.0 |
 | Live build | https://kevaldhol24.github.io/Getaway/ (add `?stats` for fps) |
 | Engine | Three.js + TypeScript + Vite |
-| Version | 0.13.1 |
+| Version | 0.13.2 |
 | Kill gate | Passed 7 Dec 2026 ("it is fun", 90 fps on his phone) |
 
 ## Chase mode now (the default)

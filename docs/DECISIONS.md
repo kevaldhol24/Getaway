@@ -5,6 +5,7 @@ Keval and add a new row (don't delete the old one).
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 7 Dec 2026 | `?dev` gives unlimited cash ($1,000,000 topped up in the garage) on a separate save (`getaway.profile.dev`) | Keval wants to try every car; a separate save keeps his real progress untouched |
 | 7 Dec 2026 | Slower chase stars (10/40/80/130/190, 10 heat a checkpoint, 0.4/s) and fewer police early (2 at 1 star, 3 at 2, up to 9 at 5) | Keval: 3 stars after 2 checkpoints was too fast, too many police at the first stars |
 | 7 Dec 2026 | Missions (3 at a time, cash, harder every 3) and 5 buyable cars with different handling; upgrades shared across cars | Step 3 of the agreed plan: reasons to play another run. Shared upgrades keep the garage simple |
 | 7 Dec 2026 | Four checkpoint kinds (park, drift zone, smash crates, timed cash grab); first always park; never the same twice running | Step 2 of the agreed plan: every checkpoint asks something different, so runs don't repeat |

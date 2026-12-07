@@ -14,7 +14,13 @@ const view = new View(gameEl);
 const hud = new Hud();
 const input = new Input(gameEl);
 const settings: Settings = loadSettings();
-const profile = loadProfile();
+/**
+ * `?dev` in the URL: unlimited cash to try every car and upgrade. It uses its own save, so the real one (and its cash)
+ * is untouched; open the game without `?dev` to get back to it.
+ */
+const DEV = new URLSearchParams(location.search).has('dev');
+const DEV_CASH = 1_000_000;
+const profile = loadProfile(DEV);
 const touchHint = document.getElementById('touch-hint')!;
 const pauseEl = document.getElementById('pause')!;
 
@@ -37,6 +43,7 @@ function showGarage(): void {
   // A hidden weapon frees its slot (it stays owned, so switching it back on restores it).
   const hidden = hiddenWeapons();
   profile.equipped = profile.equipped.filter((id) => !hidden.includes(id));
+  if (DEV) profile.cash = Math.max(profile.cash, DEV_CASH);
   hud.garage(profile, hidden, settings.mode, (a) => {
     if (a.kind === 'weapon') buyWeapon(profile, a.id as WeaponId);
     else if (a.kind === 'equip') toggleEquip(profile, a.id as WeaponId);

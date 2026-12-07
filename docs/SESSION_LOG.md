@@ -13,6 +13,11 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-07: Dev cash (v0.13.2)
+
+- Done: `?dev` → own save (`getaway.profile.dev`) topped up to $1,000,000 every time the garage shows.
+- Link for Keval: https://kevaldhol24.github.io/Getaway/?dev
+
 ## 2026-12-07: Slower stars, fewer early police (v0.13.1)
 
 - Keval: 3 stars after 2 checkpoints + 2 wrecks too fast; too many police at first. Retuned (see DECISIONS).
