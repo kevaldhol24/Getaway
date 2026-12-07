@@ -37,7 +37,8 @@ export const DRIFT_REWARD = { speed: 0, turbo: 0.25, fullAt: 0.3 };
  * Chase mode (Settings → Experiments → Game mode; modelled on how Super Retro Chase plays, not its look):
  * - checkpoints: a circle of `radius` m appears `near`-`far` m away; stay inside to fill its bar (`fillTime` s), the bar
  *   drains at `drain`/s when you leave; a full bar pays `cash` (+`cashGrow` for each one before) and adds heat;
- * - the heat rises by itself (`heatPerSecond`), so the chase only ever gets harder; police from the start;
+ * - nobody is after you until you first drive into a checkpoint or ram a police car (`startHeat` then); from there
+ *   the heat rises by itself (`heatPerSecond`), so the chase only ever gets harder;
  * - police drive with the same drifting physics as you: a bit faster on a straight, worse at turning, so a drift
  *   shakes them and they overshoot and crash;
  * - damage scales with how hard you hit (`damagePerSpeed` per m/s of impact above `damageFrom`), between `damageMin`
@@ -257,4 +258,14 @@ export const POLICE_AI = {
   interceptMax: 1.4, ramLead: 0.3, flankSide: 8, cutIn: 13,
   avoidRange: 16, avoidTime: 1.1, avoidGap: 3.6, avoidTurn: 1.5,
   brakeAngle: 1.6, brakeShare: 0.55, backoff: 0.7,
+  /** Obstacles: they look `lookBase` m + `lookTime` s of speed ahead and pick the nearest clear way, keeping `margin` m
+   *  off rocks and trees; a rock closer than `brakeTime` s of speed whichever way: they brake (`brake` m/s², not below `crawl`). */
+  lookBase: 5, lookTime: 0.8, margin: 0.8, brakeTime: 0.7, crawl: 5, brake: 22,
+  /** While dodging a rock: they grip (`dodgeGrip`; police drift at CHASE.policeGrip), steer `dodgeTurn` x harder and
+   *  ease to `dodgeShare` of their speed. */
+  dodgeTurn: 1.5,
+  dodgeGrip: 7, dodgeShare: 0.8,
+  /** A police wreck counts as yours (cash, combo, heat) only within `blameTime` s of you or your weapons touching it,
+   *  or of it touching a car you'd just hit; police that crash on their own give you nothing. */
+  blameTime: 3,
 };

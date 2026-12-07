@@ -119,11 +119,24 @@ function updateStars(run: Run): void {
   if (stars === 0) for (const p of run.police) if (p.role === 'chase') p.role = 'patrol';
 }
 
+/** Chase mode: the first checkpoint you drive into, or the first police car you ram, makes you wanted. */
+function alert(run: Run): void {
+  if (run.alerted) return;
+  run.alerted = true;
+  run.heat = Math.max(run.heat, CHASE.startHeat);
+  updateStars(run);
+}
+
 function takedown(run: Run, p: Police): void {
   if (p.wreck > 0) return;
   p.wreck = CRASH.wreckLife;
   p.spin = 0;
   p.stun = 0;
+  // Crashed on its own (into a rock, another police car): a wreck, but not yours to cash in.
+  if (p.blame <= 0) {
+    run.events.push({ type: 'wreck', x: p.x, z: p.z });
+    return;
+  }
   run.takedowns++;
   run.combo = run.comboTimer > 0 ? run.combo + 1 : 1;
   run.comboTimer = COMBO.window;
@@ -146,7 +159,7 @@ function gone(run: Run, p: Police): boolean {
 function addPolice(run: Run, kind: PoliceKind, role: Role, x: number, z: number, heading: number, speed: number, site = 0): Police {
   const p: Police = {
     id: run.nextId++, kind, role, x, z, heading, vx: Math.cos(heading) * speed, vz: Math.sin(heading) * speed,
-    hp: POLICE[kind].hp * wanted(run).hp, spin: 0, spinRate: 0, stun: 0, wreck: 0, site, wander: 0, y: 0, vy: 0, backoff: 0,
+    hp: POLICE[kind].hp * wanted(run).hp, spin: 0, spinRate: 0, stun: 0, wreck: 0, site, wander: 0, blame: 0, y: 0, vy: 0, backoff: 0,
   };
   run.police.push(p);
   return p;
@@ -247,7 +260,8 @@ function carObstacles(run: Run): void {
 function updateHeat(run: Run, dt: number): void {
   run.ramTimer = Math.max(0, run.ramTimer - dt);
   if (chaseMode(run)) {
-    // Chase mode: the pursuit only ever grows.
+    // Chase mode: quiet until you go for a checkpoint or ram the police, then the pursuit only ever grows.
+    if (!run.alerted) return;
     run.heat += CHASE.heatPerSecond * dt;
     run.calm = 0;
     updateStars(run);
@@ -356,6 +370,7 @@ function movePolice(run: Run, p: Police, dt: number): void {
   let wild = false;
   fall(p, dt);
   p.backoff = Math.max(0, p.backoff - dt);
+  p.blame = Math.max(0, p.blame - dt);
   if (p.y > 0 || p.spin > 0) {
     // Thrown or spun out by a hit: no control, the tyres scrub.
     skid(p, dt);
@@ -424,14 +439,64 @@ function chaseDrive(run: Run, p: Police, dist: number, dt: number): void {
     tx += (-car.vz / sp) * AI.flankSide * side;
     tz += (car.vx / sp) * AI.flankSide * side;
   }
-  const want = Math.atan2(tz - p.z, tx - p.x) + feeler(run, p) * (t.avoid + w.smart * 0.3) + avoidPolice(run, p);
+  const aim = Math.atan2(tz - p.z, tx - p.x) + avoidPolice(run, p);
+  const way = clearWay(run, p, aim, Math.hypot(p.vx, p.vz));
+  const want = way.heading;
   const turn = CAR.turn * (run.options.drift ? DRIFT.turn : 1) * CHASE.policeTurn * (1 + 0.04 * run.stars);
   const off = angleTo(p.heading, want);
-  p.heading += Math.max(-turn * dt, Math.min(turn * dt, off));
+  const steer = turn * (way.dodging ? AI.dodgeTurn : 1);
+  p.heading += Math.max(-steer * dt, Math.min(steer * dt, off));
   let top = speed * (dist > 45 ? 1.2 : 1);
   if (Math.abs(off) > AI.brakeAngle) top *= AI.brakeShare; // you're behind it: slow down and come round
   if (p.backoff > 0) top *= 0.6; // just hit you: ease off instead of pushing into you
-  slide(p, top, t.accel, CHASE.policeGrip, dt);
+  // A rock close ahead whichever way: brake so a hit is a bump, not a wreck.
+  if (way.room < speed * AI.brakeTime) top = Math.min(top, Math.max(AI.crawl, way.room / AI.brakeTime));
+  // Dodging a rock: they stop drifting and grip, like a driver who's seen it coming.
+  if (way.dodging) top *= AI.dodgeShare;
+  slide(p, top, t.accel, way.dodging ? AI.dodgeGrip : CHASE.policeGrip, dt);
+  // Brakes on hard when a rock is that close (slide alone only eases off).
+  if (way.room < speed * AI.brakeTime) slowDown(p, AI.brake, dt);
+}
+
+/**
+ * The heading nearest `aim` that's clear of rocks and trees for the next moment's drive (a strip the car's width plus
+ * a margin). With no clear way, the one with the most room, and `room` (m) says how far that is so they can brake.
+ */
+function clearWay(run: Run, p: Police, aim: number, speed: number): { heading: number; room: number; dodging: boolean } {
+  const look = AI.lookBase + speed * AI.lookTime;
+  const rocks: { x: number; z: number; r: number }[] = [];
+  nearObstacles(run, p.x, p.z, look + 3, (o) => rocks.push(o));
+  if (!rocks.length) return { heading: aim, room: Infinity, dodging: false };
+  const half = SHAPE[p.kind].r + AI.margin;
+  /** How far the car can go along heading h before a rock (Infinity: clear past `look`). */
+  const free = (h: number) => {
+    const fx = Math.cos(h), fz = Math.sin(h);
+    let first = Infinity;
+    for (const o of rocks) {
+      const ox = o.x - p.x, oz = o.z - p.z;
+      const ahead = ox * fx + oz * fz;
+      if (ahead < -o.r || ahead > look + o.r) continue;
+      const side = Math.abs(ox * -fz + oz * fx);
+      if (side < o.r + half) first = Math.min(first, Math.max(0, ahead - Math.sqrt((o.r + half) ** 2 - side * side)));
+    }
+    return first;
+  };
+  let best = aim, bestCost = Infinity, roomiest = aim, most = -1;
+  for (let i = 0; i <= 16; i++) {
+    const off = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.2;
+    const h = aim + off;
+    const room = free(h);
+    if (room > most) { most = room; roomiest = h; }
+    if (room !== Infinity) continue;
+    // Prefer small changes from the aim, and the side the car is already turning to (no dithering).
+    const cost = Math.abs(off) + 0.35 * Math.abs(angleTo(p.heading, h));
+    if (cost < bestCost) { best = h; bestCost = cost; }
+  }
+  const heading = bestCost === Infinity ? roomiest : best;
+  // Where it's actually going (it slides): heading for a rock there means brake and grip too.
+  const travel = speed > 1 ? Math.atan2(p.vz, p.vx) : p.heading;
+  const room = Math.min(free(heading), free(travel));
+  return { heading, room, dodging: heading !== aim || room !== Infinity };
 }
 
 /** Steering (rad) away from other police this car would pass too close to in the next moment. */
@@ -468,6 +533,9 @@ function policeCollisions(run: Run): void {
       const c = contact(a, SHAPE[a.kind], b, SHAPE[b.kind]);
       if (!c) continue;
       const outOfControl = a.spin > 0 || a.stun > 0 || b.spin > 0 || b.stun > 0;
+      // A car you sent flying into another: that one's on you too.
+      const blame = Math.max(a.blame, b.blame);
+      a.blame = b.blame = blame;
       const hit = resolve(a, SHAPE[a.kind], aStill ? Infinity : m, b, SHAPE[b.kind], bStill ? Infinity : m, c, CP.bounce);
       if (hit.closing <= 0) continue;
       // Into a parked roadblock car fast: the moving one is wrecked.
@@ -502,6 +570,8 @@ function carPoliceCollisions(run: Run): void {
       continue;
     }
     p.backoff = AI.backoff;
+    if (closing > 2) p.blame = AI.blameTime;
+    if (closing > 4) alert(run);
     // Ramming a police car is a crime (heat); only cars already after you hurt you.
     if (run.ramTimer <= 0 && closing > 4 && p.role !== 'guard') {
       run.ramTimer = HEAT.ramCooldown;
@@ -551,6 +621,7 @@ function nearestPolice(run: Run, range: number, skip?: Police): Police | null {
 function damagePolice(run: Run, p: Police, amount: number): void {
   if (p.wreck > 0) return;
   if (p.role === 'patrol') p.role = 'chase';
+  p.blame = AI.blameTime;
   p.hp -= amount;
   if (p.hp <= 0) takedown(run, p);
 }
@@ -673,6 +744,7 @@ function weapons(run: Run, dt: number): void {
       for (const p of run.police) {
         if (p.wreck > 0 || p.role !== 'chase' || Math.hypot(p.x - car.x, p.z - car.z) > r) continue;
         p.stun = E.stun + E.stunPerLevel * (empLevel - 1);
+        p.blame = AI.blameTime;
         damagePolice(run, p, E.damage);
       }
       run.events.push({ type: 'emp', x: car.x, z: car.z, r });
@@ -762,6 +834,7 @@ function checkpoints(run: Run, dt: number): void {
   }
   const c = run.checkpoint;
   const inside = Math.hypot(car.x - c.x, car.z - c.z) < c.r;
+  if (inside) alert(run);
   c.fill = inside ? c.fill + dt / CHASE.fillTime : Math.max(0, c.fill - CHASE.drain * dt);
   if (c.fill < 1) return;
   const cash = CHASE.cash + CHASE.cashGrow * run.checkpoints;

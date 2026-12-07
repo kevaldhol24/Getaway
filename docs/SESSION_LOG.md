@@ -13,6 +13,15 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-07: Police steer round rocks, fair takedowns, quiet start (v0.10.0)
+
+- Done: `clearWay` (police search 17 headings for a clear strip, grip/steer harder while dodging, brake hard near a
+  rock); `blame` on police (player hits, weapons, chain hits) gates takedown rewards, other wrecks are a `wreck` event;
+  chase runs start at 0 stars until `alert` (checkpoint entered or police rammed). run-sim prints self-wrecks.
+- Numbers: police crashing on their own ~90 → ~6 per 8 bot runs; bot checkpoint runs ~0.8 min, evading ~1.4 min.
+- Unfinished: difficulty may now be high (police survive); tune after Keval plays.
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.10.0)
+
 ## 2026-12-06: Reset purchases (v0.9.2)
 
 - Done: Settings opened from the garage has Progress → Reset purchases (`refundAll` in `sim/garage.ts`, full cash

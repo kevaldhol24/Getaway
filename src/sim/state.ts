@@ -1,5 +1,5 @@
 import { mulberry32 } from '../util/rng';
-import { CAR, CHASE, GARAGE, type PoliceKind } from './Tuning';
+import { CAR, GARAGE, type PoliceKind } from './Tuning';
 
 /**
  * A run's whole state as plain data. The sim (`step.ts`) changes it; views only read it. Plane coordinates: x to
@@ -78,6 +78,8 @@ export interface Police {
   /** Loot site it guards (role 'guard'), and its patrol turn (role 'patrol'). */
   site: number;
   wander: number;
+  /** Seconds left in which a wreck of this car counts as your takedown. */
+  blame: number;
   /** Height and vertical speed (thrown by a hit), and seconds left backing off after hitting you. */
   y: number;
   vy: number;
@@ -108,6 +110,8 @@ export type SimEvent =
   | { type: 'hit'; x: number; z: number; amount: number; source: HitSource }
   | { type: 'crash'; x: number; z: number }
   | { type: 'takedown'; x: number; z: number; combo: number; cash: number }
+  /** A police car wrecked on its own (no cash, combo or heat). */
+  | { type: 'wreck'; x: number; z: number }
   | { type: 'rob'; x: number; z: number; cash: number }
   | { type: 'shot'; x: number; z: number }
   | { type: 'blast'; x: number; z: number; r: number }
@@ -146,6 +150,8 @@ export interface Run {
   /** Seconds since a chaser was near (for cooling down). */
   calm: number;
   ramTimer: number;
+  /** Chase mode: becomes true the first time you drive into a checkpoint or ram the police; until then no heat. */
+  alerted: boolean;
   obstacles: Map<string, Obstacle[]>;
   /** Goes up whenever chunks are added or dropped (the view rebuilds its obstacles then). */
   chunkVersion: number;
@@ -196,10 +202,11 @@ export function newRun(seed: number, loadout: Loadout = EMPTY_LOADOUT, options: 
     police: [],
     nextId: 1,
     spawnTimer: 2,
-    heat: options.mode === 'chase' ? CHASE.startHeat : 0,
-    stars: options.mode === 'chase' ? 1 : 0,
+    heat: 0,
+    stars: 0,
     calm: 0,
     ramTimer: 0,
+    alerted: options.mode !== 'chase',
     obstacles: new Map(),
     chunkVersion: 0,
     loot: [],

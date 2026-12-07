@@ -29,6 +29,12 @@ Our Chase mode (all numbers in `CHASE` and `TURBO` in `src/sim/Tuning.ts`):
   sinking into each other); hits are rigid-body impulses by mass with bounce; an off-centre hit spins the car; a hard
   one throws it into the air (a head-on police ram: ~1.6 m up, spinning). Your car never stops on a hit: the engine keeps
   driving through the spin (speed dips to ~18 of 24 m/s and is back in ~1 s); police still skid out. Sparks and shake on big hits.
+- **Quiet start (v0.10.0):** nobody is after you until you first drive into a checkpoint or ram a police car; then 1
+  star and the heat rises as before.
+- **Only your takedowns count:** a wreck gives cash, combo, XP and heat only if you (or your weapons) touched that car
+  in the last 3 s, or it was hit by a car you'd just hit (`blame`). Police that crash on their own just wreck.
+- **Police see rocks (`clearWay`):** they look ~1 s ahead, take the nearest clear way, grip and steer harder while
+  dodging, and brake hard when a rock is close whichever way (self-crashes went from ~11 a run to ~1).
 - **Police brains (`POLICE_AI`):** each police car has a job by its id: ram, cut you off (aim where you'll be), or
   flank one side then turn in; they look ~1 s ahead and steer round each other, slow down to turn when you're behind
   them, and ease off for 0.7 s after hitting you instead of pushing into you.

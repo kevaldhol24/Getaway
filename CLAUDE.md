@@ -94,7 +94,8 @@ Proven pieces (Android CI, portal layer, save, telemetry, touch controls, econom
 - `npm run sim -- [runs] [skill]` (`tools/run-sim.ts`): bot runs in Node with the real sim; prints run length, stars,
   takedowns, cash, damage by source and how each run ended (damage or cornered). Use it whenever enemies, weapons or tuning change. `MAX_MIN=8` caps a run.
   `MODE=chase|heist`, `EVADE=1` (bot only runs from police). Baselines (6 Dec 2026): heist no gear ~1 min (the bot
-  robs non-stop); chase v0.6.0 ~0.7 min going for checkpoints, ~2.8 min when only evading (35 police wrecked).
+  robs non-stop); chase v0.10.0 ~0.8 min going for checkpoints, ~1.4 min when only evading (6 takedowns, ~1 police crash on its own;
+  `self-wrecks` in the output). EVADE starts the run wanted (it never goes for a checkpoint).
   `?dev` in the URL exposes `window.__run()` for headless checks (e.g. teleport the car next to a treasure).
 - `npx tsx tools/drift-test.ts` (`DRIFT=0` for the old steering): slide angle, speed kept and recovery time of the
   drift. Run it whenever DRIFT or CAR changes. Keval's targets (v0.8.2): a full loop in 3-4 s, a wide circle, keeps

@@ -187,7 +187,7 @@ export class View {
 
   private events(run: Run, settings: Settings): void {
     for (const e of run.events) {
-      if (e.type === 'takedown') {
+      if (e.type === 'takedown' || e.type === 'wreck') {
         this.burst(e.x, e.z, 14, [0xf4f6fa, 0x1f5fd6, 0x444444, 0xffb03a], 10);
         this.flash(e.x, e.z, 2.6);
         if (settings.shake) this.shake = Math.max(this.shake, 0.35);
