@@ -5,6 +5,7 @@ Keval and add a new row (don't delete the old one).
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 7 Dec 2026 | Slower chase stars (10/40/80/130/190, 10 heat a checkpoint, 0.4/s) and fewer police early (2 at 1 star, 3 at 2, up to 9 at 5) | Keval: 3 stars after 2 checkpoints was too fast, too many police at the first stars |
 | 7 Dec 2026 | Missions (3 at a time, cash, harder every 3) and 5 buyable cars with different handling; upgrades shared across cars | Step 3 of the agreed plan: reasons to play another run. Shared upgrades keep the garage simple |
 | 7 Dec 2026 | Four checkpoint kinds (park, drift zone, smash crates, timed cash grab); first always park; never the same twice running | Step 2 of the agreed plan: every checkpoint asks something different, so runs don't repeat |
 | 7 Dec 2026 | Kill gate passed (Chase mode); camera defaults: turns with car, 45°, far zoom. Next: police escalation by stars, checkpoint types, missions + unlockable cars | Keval: "it is fun", 90 fps, plays with that camera; asked how to make runs less samey and agreed to the three-step plan |

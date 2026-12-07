@@ -13,6 +13,11 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-07: Slower stars, fewer early police (v0.13.1)
+
+- Keval: 3 stars after 2 checkpoints + 2 wrecks too fast; too many police at first. Retuned (see DECISIONS).
+- Bot: checkpoint runs ~1.3 min (max 2 stars), evading ~2.2 min.
+
 ## 2026-12-07: Missions and cars (v0.13.0)
 
 - Done: `src/sim/missions.ts` (9 kinds, tiers, seeded), Profile `missions` / `missionsDone` / `cars` / `carId`,

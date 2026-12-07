@@ -52,7 +52,7 @@ export const CHASE = {
   far: 170,
   cash: 25,
   cashGrow: 5,
-  checkpointHeat: 15,
+  checkpointHeat: 10,
   /** Checkpoint kinds after the first (always `park`): weights, never the same kind twice running. */
   kinds: { park: 3, drift: 2, smash: 2, grab: 2 },
   /** Drift zone: bigger, fills in `driftFill` s of sliding at least `driftSlip` rad inside it. */
@@ -61,11 +61,14 @@ export const CHASE = {
   smashRadius: 14, crates: 4, crateHit: 2.2,
   /** Grab: a cash bag to touch (`grabHit` m) within the time a straight drive takes x `grabTime` + `grabSpare` s. */
   grabHit: 3.2, grabTime: 1.5, grabSpare: 4, grabBonus: 1.5,
-  /** Heat for each star in chase mode (quicker than heist, so a good run reaches 4-5 stars and sees the van and the
-   *  helicopter: ~3 stars at 50 s, 4 at 75 s, 5 at 105 s for a checkpoint every 30 s). */
-  stars: [10, 30, 60, 95, 135],
+  /** Heat for each star in chase mode. With a checkpoint every ~30 s: 2 stars at ~40 s, 3 at ~100 s (3-4
+   *  checkpoints), 4 at ~3 min, 5 at ~4 min (Keval, 7 Dec: 3 stars after 2 checkpoints was too fast). */
+  stars: [10, 40, 80, 130, 190],
+  /** Police chasing at once and seconds between new ones, by stars (0-5): few at first, a crowd at 5. */
+  maxPolice: [0, 2, 3, 5, 7, 9],
+  spawnEvery: [99, 5, 4, 3, 2.5, 2],
   startHeat: 10,
-  heatPerSecond: 0.8,
+  heatPerSecond: 0.4,
   /** Police top speed and turning, as shares of yours (with drift steering on): faster, but wider turns. */
   policeSpeed: 1.12,
   policeTurn: 0.8,

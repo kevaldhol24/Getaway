@@ -287,8 +287,9 @@ function spawnPolice(run: Run, dt: number): void {
   const w = wanted(run);
   if (run.stars === 0 || (!chaseMode(run) && run.calm > HEAT.calmAfter)) return;
   if ((run.spawnTimer -= dt) > 0) return;
-  run.spawnTimer = w.spawnEvery;
-  if (run.police.filter(chasing).length >= w.maxPolice) return;
+  const chase = chaseMode(run);
+  run.spawnTimer = chase ? CHASE.spawnEvery[run.stars] : w.spawnEvery;
+  if (run.police.filter(chasing).length >= (chase ? CHASE.maxPolice[run.stars] : w.maxPolice)) return;
   const car = run.car;
   for (let tries = 0; tries < 8; tries++) {
     // Mostly from behind and the sides, so they chase; now and then from ahead.

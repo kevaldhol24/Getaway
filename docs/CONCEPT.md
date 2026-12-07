@@ -40,8 +40,9 @@ Our Chase mode (all numbers in `CHASE` and `TURBO` in `src/sim/Tuning.ts`):
   gone). The top line and a toast say what the next one wants.
 - **Escalation by stars (v0.11.0, `ESCALATION`, `KIND_CHASE`, `HELI`):** 1-2 stars patrol cars; 3 interceptors and
   spike strips; 4 armoured vans (x2.4 weight, x1.4 damage, slower) and roadblocks; 5 a helicopter that hovers ahead
-  of you and marks red rings where you're heading, a bomb 1.7 s later (14 damage, a shove). Chase heat: 15 per
-  checkpoint, 0.8/s, stars at 10/30/60/95/135 (≈3 stars at 50 s, 5 at 105 s). A toast names what each star brings.
+  of you and marks red rings where you're heading, a bomb 1.7 s later (14 damage, a shove). Chase heat (v0.13.1): 10 per
+  checkpoint, 0.4/s, stars at 10/40/80/130/190 (≈3 stars after 3-4 checkpoints, 5 at ~4 min); police at once by stars
+  2/3/5/7/9 (`CHASE.maxPolice`). A toast names what each star brings.
 - **Quiet start (v0.10.0):** nobody is after you until you first drive into a checkpoint or ram a police car; then 1
   star and the heat rises as before.
 - **Only your takedowns count:** a wreck gives cash, combo, XP and heat only if you (or your weapons) touched that car
