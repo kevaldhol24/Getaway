@@ -34,8 +34,7 @@ function rate(run: Run, steer: number): number {
   let score = 0;
   const horizon = 0.6 + skill * 0.9;
   const cp = run.checkpoint;
-  const crate = cp?.kind === 'smash' ? cp.crates.filter((k) => !k.hit).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0] : undefined;
-  const loot = process.env.EVADE ? undefined : crate ?? cp ?? [...run.loot].sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0];
+  const loot = process.env.EVADE ? undefined : cp ?? [...run.loot].sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0];
   const d0 = loot ? Math.hypot(loot.x - x, loot.z - z) : 0;
   for (let t = 0; t < horizon; t += 0.15) {
     h += steer * CAR.turn * 0.15;

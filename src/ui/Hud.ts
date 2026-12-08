@@ -62,7 +62,7 @@ export class Hud {
     const c = run.checkpoint;
     const inside = !!c && Math.hypot(run.car.x - c.x, run.car.z - c.z) < c.r;
     this.cp.classList.toggle('on', chase && !!c && c.kind !== 'grab' && (inside || c.fill > 0));
-    if (c) this.cpLabel.textContent = c.kind === 'drift' ? 'DRIFT!' : c.kind === 'smash' ? `SMASH ${c.crates.filter((k) => k.hit).length}/${c.crates.length}` : 'CHECKPOINT';
+    if (c) this.cpLabel.textContent = c.kind === 'drift' ? 'DRIFT!' : c.kind === 'smash' ? 'SMASH!' : 'CHECKPOINT';
     this.cpFill.style.width = `${(c?.fill ?? 0) * 100}%`;
     this.turbo.style.width = `${run.turbo * 100}%`;
     // Arcade speedometer: game m/s shown ×5.2 as km/h (top ~125, turbo ~180).
@@ -223,7 +223,7 @@ const TOAST_MIN = 1100;
 
 function cpLabel(c: Checkpoint): string {
   if (c.kind === 'drift') return 'DRIFT ZONE';
-  if (c.kind === 'smash') return `SMASH ${c.crates.filter((k) => k.hit).length}/${c.crates.length}`;
+  if (c.kind === 'smash') return 'SMASH';
   if (c.kind === 'grab') return `GRAB ${Math.ceil(c.timeLeft)} s`;
   return 'PARK';
 }

@@ -57,8 +57,13 @@ export const CHASE = {
   kinds: { park: 3, drift: 2, smash: 2, grab: 2 },
   /** Drift zone: bigger, fills in `driftFill` s of sliding at least `driftSlip` rad inside it. */
   driftRadius: 22, driftFill: 2.2, driftSlip: 0.25,
-  /** Smash: `crates` crates inside a circle of `smashRadius`; ram each (closer than `crateHit` m). */
-  smashRadius: 14, crates: 4, crateHit: 2.2,
+  /**
+   * Smash (Keval, 8 Dec 2026): one big pile of `pileBox` m crates (`pileRadius` m round) in the middle of a `smashRadius` circle.
+   * Ram it: a hit closing at `pileFull` m/s or more collapses it in one go; slower hits knock part of it
+   * off (closing / `pileFull`, at least `pileMin`, so 2-3 weak hits do it). Hits under `pileFrom` m/s don't count,
+   * and one hit can't count twice within `pileCool` s. Until it collapses it's solid: you bounce off (no damage).
+   */
+  smashRadius: 14, pileBox: 2.1, pileRadius: 3.6, pileFull: 17, pileMin: 0.34, pileFrom: 3, pileCool: 0.4,
   /** Grab: a cash bag to touch (`grabHit` m) within the time a straight drive takes x `grabTime` + `grabSpare` s. */
   grabHit: 3.2, grabTime: 1.5, grabSpare: 4, grabBonus: 1.5,
   /** No rocks or trees within this many metres outside a checkpoint's circle (Keval, 8 Dec 2026: areas must be clear). */

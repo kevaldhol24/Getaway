@@ -22,7 +22,8 @@ export const DEFAULT_OPTIONS: RunOptions = { mode: 'chase', obstacles: true, dri
 
 /**
  * A checkpoint (chase mode). `fill` 0..1; done at 1. Kinds: `park` (stay inside), `drift` (fills only while you drift
- * inside), `smash` (ram the crates inside: `crates`), `grab` (touch the cash bag before `timeLeft` runs out).
+ * inside), `smash` (ram the crate pile in the middle until it collapses: `crates` are its boxes, for the view), `grab`
+ * (touch the cash bag before `timeLeft` runs out).
  */
 export type CheckpointKind = 'park' | 'drift' | 'smash' | 'grab';
 export interface Checkpoint {
@@ -31,7 +32,10 @@ export interface Checkpoint {
   z: number;
   r: number;
   fill: number;
-  crates: { x: number; z: number; hit: boolean }[];
+  /** Smash: the boxes of the pile (`y` = height of its bottom, `rot` = turn); `hit` = knocked off. */
+  crates: { x: number; z: number; y: number; rot: number; hit: boolean }[];
+  /** Smash: seconds before the pile can count another hit. */
+  cool: number;
   timeLeft: number;
 }
 

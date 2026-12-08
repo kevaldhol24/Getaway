@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Run } from '../sim/state';
-import { CAR, CARS, HELI, type CarId } from '../sim/Tuning';
+import { CAR, CARS, CHASE, HELI, type CarId } from '../sim/Tuning';
 import type { Settings } from '../core/Settings';
 import {
   INTERCEPTOR_CAR, LIGHT, PATROL_CAR, PLAYER_CAR, blobTexture, grassTexture, mineGeometry, rockGeometry,
@@ -9,6 +9,8 @@ import {
 const dummy = new THREE.Object3D();
 /** Metres per repeat of the grass texture. */
 const GROUND_TILE = 11;
+/** The crate model is 1.3 m; smash piles use bigger boxes (`CHASE.pileBox`). */
+const CRATE_SCALE = CHASE.pileBox / 1.3;
 
 /** One instanced mesh: call `put` for each copy this frame, then `end`. */
 /** Checkpoint colours by kind: park green, drift pink, smash orange, grab gold. */
@@ -160,7 +162,7 @@ export class View {
     add('cpRing', new Pool(new THREE.RingGeometry(0.93, 1, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, depthWrite: false }), 2));
     add('cpFill', new Pool(new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.28, depthWrite: false }), 2));
     add('cpBeacon', new Pool(new THREE.CylinderGeometry(0.8, 0.8, 1, 12, 1, true).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }), 2));
-    add('crate', new Pool(crateGeometry(), matte(), 8));
+    add('crate', new Pool(crateGeometry(), matte(), 16));
     add('bag', new Pool(bagGeometry(), matte({ flatShading: true }), 2));
     add('treasure', new Pool(treasureGeometry(), matte({ flatShading: true }), 6));
     add('lootRing', new Pool(new THREE.RingGeometry(3.2, 3.8, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd84a, transparent: true, opacity: 0.8, depthWrite: false }), 6));
@@ -385,7 +387,7 @@ export class View {
         P.cpFill.put(c.x, 0.05, c.z, 0, Math.max(0.05, c.fill) * c.r, 1, Math.max(0.05, c.fill) * c.r, col);
       }
       P.cpBeacon.put(c.x, 0, c.z, 0, 1, 16, 1, col);
-      for (const k of c.crates) if (!k.hit) P.crate.put(k.x, 0, k.z, k.x);
+      for (const k of c.crates) if (!k.hit) P.crate.put(k.x, k.y, k.z, -k.rot, CRATE_SCALE);
     }
     for (const l of run.loot) {
       P.treasure.put(l.x, 0, l.z, -l.heading + this.time * 0.6);

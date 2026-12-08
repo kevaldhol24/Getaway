@@ -13,6 +13,15 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-08: Crate-pile smash checkpoints (v0.14.0)
+
+- Done: smash is now one pile of 14 crates (3x3, 2x2, 1) in the middle of the circle (`pile`, `smashPile` in
+  checkpoints.ts; `CHASE.pile*`). Measured: 7 m/s 3 hits, 10-14 m/s 2 hits, 18+ m/s 1 hit; no damage to the car.
+  Boxes come off top-down as it takes damage; the bar shows how close it is. Bot rams the pile centre now.
+- Bot (20 runs): median 1.28 min (was 1.10), 2 checkpoints, cash 70.
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.14.0)
+- Pick up here: ROADMAP Phase 2, in-run power-ups.
+
 ## 2026-12-08: Clear checkpoint areas (v0.13.4)
 
 - Done: no rocks or trees inside a checkpoint or within 4 m of it. Cause: checkpoints are placed 100-170 m away, often

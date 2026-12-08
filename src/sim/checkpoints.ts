@@ -1,7 +1,9 @@
 /** Chase-mode checkpoints: the four kinds (park, drift, smash, grab), filling them, and placing the next one. */
-import { CAR, CHASE, XP } from './Tuning';
+import { CAR, CARS, CHASE, CRASH_PHYSICS as CP, XP } from './Tuning';
+import { contactCircle, resolve } from './collide';
+import { carShape } from './common';
 import { alert, updateStars } from './heat';
-import { angleTo } from './motion';
+import { angleTo, still } from './motion';
 import { clearCheckpoint } from './world';
 import type { Checkpoint, CheckpointKind, Run } from './state';
 
@@ -19,15 +21,8 @@ export function checkpoints(run: Run, dt: number): void {
     const slip = speed > 5 ? Math.abs(angleTo(car.heading, Math.atan2(car.vz, car.vx))) : 0;
     if (inside && slip > CHASE.driftSlip) c.fill += dt / CHASE.driftFill;
     else if (!inside) c.fill = Math.max(0, c.fill - CHASE.drain * dt);
-  } else if (c.kind === 'smash') {
-    for (const k of c.crates)
-      if (!k.hit && Math.hypot(car.x - k.x, car.z - k.z) < CHASE.crateHit) {
-        k.hit = true;
-        alert(run);
-        run.events.push({ type: 'crate', x: k.x, z: k.z });
-      }
-    c.fill = c.crates.filter((k) => k.hit).length / c.crates.length;
-  } else {
+  } else if (c.kind === 'smash') smashPile(run, c, dt);
+  else {
     if (d < CHASE.grabHit) c.fill = 1;
     else if ((c.timeLeft -= dt) <= 0) {
       // Got away: no cash, a new checkpoint somewhere else.
@@ -66,15 +61,57 @@ function newCheckpoint(run: Run): void {
   const dist = CHASE.near + run.rng() * (CHASE.far - CHASE.near);
   const a = car.heading + (run.rng() * 2 - 1) * 2;
   const at = { x: car.x + Math.cos(a) * dist, z: car.z + Math.sin(a) * dist };
-  const crates: Checkpoint['crates'] = [];
-  if (kind === 'smash')
-    for (let i = 0; i < CHASE.crates; i++) {
-      const ca = (i / CHASE.crates) * Math.PI * 2 + run.rng() * 0.8;
-      const rr = r * (0.25 + run.rng() * 0.5);
-      crates.push({ x: at.x + Math.cos(ca) * rr, z: at.z + Math.sin(ca) * rr, hit: false });
-    }
+  const crates = kind === 'smash' ? pile(at.x, at.z, run.rng() * Math.PI * 2) : [];
   const timeLeft = (dist / CAR.speed) * CHASE.grabTime + CHASE.grabSpare;
-  run.checkpoint = { kind, x: at.x, z: at.z, r, fill: 0, crates, timeLeft };
+  run.checkpoint = { kind, x: at.x, z: at.z, r, fill: 0, crates, timeLeft, cool: 0 };
   if (clearCheckpoint(run)) run.chunkVersion++;
   run.events.push({ type: 'cpNew', kind });
+}
+
+/** Centre-to-centre spacing of the pile's boxes: a 3 x 3 layer, a 2 x 2 layer on it, one box on top (14 boxes). */
+const GAP = CHASE.pileBox * 1.06;
+
+/** The boxes of a smash pile at (x, z), turned by `rot`, bottom layer first. */
+function pile(x: number, z: number, rot: number): Checkpoint['crates'] {
+  const out: Checkpoint['crates'] = [];
+  const cos = Math.cos(rot), sin = Math.sin(rot);
+  [3, 2, 1].forEach((n, layer) => {
+    for (let i = 0; i < n; i++)
+      for (let j = 0; j < n; j++) {
+        const u = (i - (n - 1) / 2) * GAP;
+        const v = (j - (n - 1) / 2) * GAP;
+        out.push({ x: x + u * cos - v * sin, z: z + u * sin + v * cos, y: layer * CHASE.pileBox, rot, hit: false });
+      }
+  });
+  return out;
+}
+
+/**
+ * Smash: ramming the pile. How hard you hit it (closing speed) sets how much comes off; a hard enough hit collapses it
+ * and you drive straight through. Otherwise the pile is solid and you bounce off, without damage.
+ */
+function smashPile(run: Run, c: Checkpoint, dt: number): void {
+  const car = run.car;
+  c.cool = Math.max(0, c.cool - dt);
+  if (car.y > 1.2) return; // flying over
+  const hit = contactCircle(car, carShape(run), c.x, c.z, CHASE.pileRadius);
+  if (!hit) return;
+  // The contact normal points from the pile to the car: closing speed is the car's speed against it.
+  const closing = -(car.vx * hit.nx + car.vz * hit.nz);
+  if (closing > CHASE.pileFrom && c.cool <= 0) {
+    c.cool = CHASE.pileCool;
+    alert(run);
+    c.fill = Math.min(1, c.fill + Math.max(CHASE.pileMin, closing / CHASE.pileFull));
+    // Knock boxes off from the top down, as many as the damage so far.
+    const down = c.fill >= 1 ? c.crates.length : Math.floor(c.fill * c.crates.length);
+    for (let i = c.crates.length - 1, n = c.crates.filter((k) => k.hit).length; i >= 0 && n < down; i--) {
+      const k = c.crates[i];
+      if (k.hit) continue;
+      k.hit = true;
+      n++;
+      run.events.push({ type: 'crate', x: k.x, z: k.z });
+    }
+    if (c.fill >= 1) return; // collapsed: drive on through
+  }
+  resolve(still(c.x, c.z), { half: 0, r: CHASE.pileRadius }, Infinity, car, carShape(run), CP.playerMass * CARS[run.loadout.carId].mass, hit, CP.wallBounce);
 }

@@ -5,7 +5,7 @@ import type { Hud } from './Hud';
 const CP_NEWS = {
   park: 'Next: park in the green circle',
   drift: 'Next: drift inside the pink zone',
-  smash: 'Next: smash the crates',
+  smash: 'Next: ram the crate pile, hard!',
   grab: 'Next: grab the cash bag, quick!',
 };
 

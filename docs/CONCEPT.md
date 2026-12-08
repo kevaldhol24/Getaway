@@ -42,13 +42,12 @@ music, and add our own ideas on top (checkpoint kinds, escalation, missions, car
 | --- | --- | --- |
 | Park | Green, 16 m | Stay inside until the bar fills (1.8 s); it drains slowly when you leave |
 | Drift zone | Pink, 22 m | The bar fills only while you slide inside it |
-| Smash | Orange | Ram the 4 crates inside the circle |
+| Smash | Orange | Ram the big crate pile in the middle: a hard hit (~90 km/h and up) collapses it at once, slower hits knock part of it off (2-3 weak hits). You bounce off it, without damage, until it falls |
 | Grab | Gold | Touch the cash bag before its timer runs out (x1.5 cash); miss it and it's gone |
 
 - A full checkpoint pays cash ($25, +$5 for each one before it this run), XP, and heat.
 - **Clear areas (8 Dec 2026, v0.13.4):** no rocks or trees inside a checkpoint's circle or within 4 m of its edge
   (`CHASE.clearMargin`).
-- **Open (8 Dec 2026):** Keval finds smash crates fiddly. Rework or simplify it (see ROADMAP).
 
 ### The police
 
@@ -196,5 +195,4 @@ Online multiplayer; roads, cities and traffic; premium currency, loot boxes, gac
 ## Open questions
 
 - Final name ("Getaway" is a working title); check store names before launch.
-- Smash checkpoints: simplify, rework or drop?
 - Economy: prices against earnings (a bot earns ~$30 a run plus missions).

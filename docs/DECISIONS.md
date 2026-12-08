@@ -5,6 +5,7 @@ Keval and add a new row (don't delete the old one).
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 8 Dec 2026 | Smash checkpoints: one big pile of 14 crates (2.1 m boxes) instead of 4 scattered crates. Damage = closing speed / 17 m/s, at least 0.34 a hit: one hit at ~90 km/h+ collapses it, 10-14 m/s takes 2, slower 3. Solid until it falls (you bounce off, no damage) | Keval: the 4 crates felt fiddly; he asked for a pile you collapse with one proper hit or 2-3 bad ones |
 | 8 Dec 2026 | Checkpoint areas are cleared: no rocks or trees in the circle or within 4 m of it (`CHASE.clearMargin`); the checkpoint is placed without hunting for an empty spot | Keval: areas must be clear. 66 of 83 checkpoints had rocks in them: they're placed 100-170 m away, often in chunks not made yet, so the empty-spot check saw nothing. Now 0 of 103 |
 | 8 Dec 2026 | The concept is Chase mode only; CONCEPT.md rewritten around it. Heist mode and the garage weapons stay in the code (Experiments) but out of the spec | Keval: "update concept doc around chase game only"; he may still use Heist or weapons later, so the code stays |
 | 8 Dec 2026 | Order of work: refactor, then concept and content (checkpoints, power-ups, XP-based police skill, longer runs), then garage screen, graphics, worlds, slow-mo bust; sound last | Keval: get the concept and content right before polish; sound is the last thing |
