@@ -1,4 +1,5 @@
 import './ui/style.css';
+import './ui/hud.css';
 import { Input } from './core/Input';
 import { loadProfile, saveProfile } from './core/Profile';
 import { loadSettings, type Settings } from './core/Settings';

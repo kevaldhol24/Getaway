@@ -65,7 +65,11 @@ sound last. Details in `CONCEPT.md` → Planned.
 - [x] (v0.17.0) Longer runs (target 3-6 min; bots and Keval last ~1-2): tune with the power-ups and the level-based police.
       Bot now ~3 min at level 1, ~1.9 at level 12; check against Keval's runs
 - [x] (v0.18.0) Economy: prices against earnings (`npm run economy`)
-- [ ] Garage screen: the car on a rotating turntable, pick and upgrade cars there
+- [ ] UI overhaul, mobile-first, landscape (Keval, 8 Dec 2026), three steps:
+  - [x] (v0.19.0) Step 1: game look (Lilita One font, chunky outlined buttons, SVG icons) and the in-run HUD
+  - [ ] Step 2: garage with the car on a rotating turntable, swipe between cars, stat bars, upgrade cards, missions
+  - [ ] Step 3: home, results (count-up, XP bar, level-up badge) and pause/settings screens
+- [ ] Garage screen: the car on a rotating turntable, pick and upgrade cars there (= UI step 2)
 - [ ] Graphics pass: lighting, shadows, car models (within the phone budget, measured with `?stats`)
 - [ ] Worlds: snow, desert and more (own ground, obstacles, feel)
 - [ ] Slow motion when busted

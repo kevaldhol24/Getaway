@@ -1,13 +1,13 @@
 # Status
 
-**Updated:** 8 Dec 2026 (refactor)
+**Updated:** 8 Dec 2026 (UI step 1)
 
 | Item | State |
 | --- | --- |
 | Stage | Kill gate passed (7 Dec). Phase 2: v1 content for Chase mode, step by step (ROADMAP). Refactor done |
 | Live build | https://kevaldhol24.github.io/Getaway/ (add `?stats` for fps) |
 | Engine | Three.js + TypeScript + Vite |
-| Version | 0.18.0 (economy: prices and XP curve) |
+| Version | 0.19.0 (UI step 1: game look and in-run HUD) |
 | Kill gate | Passed 7 Dec 2026 ("it is fun", 90 fps on his phone) |
 
 ## Chase mode now (the default)
@@ -43,7 +43,8 @@
 
 Keval's plan (8 Dec 2026), one at a time (ROADMAP Phase 2). Done: checkpoint areas clear (v0.13.4), crate-pile
 smash (v0.14.0), power-ups (v0.15.0), XP levels (v0.16.0), longer runs (v0.17.0),
-economy (v0.18.0). Next: the garage turntable, graphics, worlds, slow-mo bust; sound last.
+economy (v0.18.0), UI step 1: game look and HUD (v0.19.0, landscape locked). Next: UI step 2, the garage with the car
+on a turntable; then step 3 (home, results, pause); then graphics, worlds, slow-mo bust; sound last.
 
 ## Known gaps / risks
 

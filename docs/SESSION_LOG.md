@@ -13,6 +13,21 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-08: UI step 1, game look and HUD (v0.19.0)
+
+- Done: a game look for the whole UI: Lilita One font (bundled), outlined chunky text, raised buttons with a lip, SVG
+  icons (`src/ui/icons.ts`). New in-run HUD (`src/ui/hud.css`, markup in `index.html`): heart + thick segmented
+  health bar, cash and wrecks pills (cash bounces when it goes up), stars on a plate (bump on a new star), a goal
+  chip (checkpoint kind icon and colour, distance, number) replacing the text line, chunky checkpoint/busting bars,
+  timer pill and round pause button, a big round Turbo button whose ring is the meter (grey when empty, glows when
+  on), shield/boost timers left of Turbo, a gauge speedometer, outlined toasts and combo, chevron edge arrows that
+  keep clear of the top band and the Turbo button.
+- Checked with screenshots at 844x390, 740x360 (phone landscape) and 1280x720. Gameplay untouched (UI only).
+- Decided: landscape only; UI overhaul in 3 steps; the look above (DECISIONS).
+- Unfinished: garage, results and pause screens only got the new font and buttons; their layout is steps 2 and 3.
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.19.0)
+- Pick up here: UI step 2, garage with the car on a turntable (ROADMAP Phase 2).
+
 ## 2026-12-08: Economy (v0.18.0)
 
 - Done: `tools/bot.ts` (the bot, shared), `tools/economy-sim.ts` (`npm run economy`): careers with the real sim and

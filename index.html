@@ -13,24 +13,25 @@
 <div id="hud" class="hidden">
   <div class="top">
     <div class="left">
-      <div class="bar hp"><div class="fill"></div><span class="label">Health</span></div>
-      <div class="stats"><span class="cash">$0</span> · <span class="takedowns">0</span> wrecked</div>
+      <div class="hp-row"><i class="ico heart" data-icon="heart"></i><div class="bar hp"><div class="fill"></div><div class="ticks"></div></div></div>
+      <div class="pills"><span class="pill money"><i class="ico" data-icon="cash"></i><b class="cash">0</b></span><span class="pill wrecks"><i class="ico" data-icon="wreck"></i><b class="takedowns">0</b></span></div>
     </div>
     <div class="mid">
       <div class="stars"></div>
+      <div class="goal-chip"><i class="ico" data-icon="flag"></i><b class="goal-kind">PARK</b><span class="goal-dist"></span><span class="goal-count"></span></div>
       <div class="heat"></div>
+      <div class="cp"><div class="fill"></div><span>CHECKPOINT</span></div>
       <div class="bustbar"><div class="fill"></div><span>BUSTING</span></div>
-      <div class="time">0:00</div>
     </div>
     <div class="right">
-      <button class="icon" id="btn-pause" aria-label="Pause">II</button>
+      <span class="pill clock"><i class="ico" data-icon="clock"></i><b class="time">0:00</b></span>
+      <button class="icon round" id="btn-pause" aria-label="Pause"><i class="ico" data-icon="pause"></i></button>
     </div>
   </div>
   <div class="toast"></div>
   <div class="powers"></div>
-  <div class="cp"><div class="fill"></div><span>CHECKPOINT</span></div>
-  <div class="speedo"><b>0</b><span>km/h</span><div class="arc"><div class="fill"></div></div></div>
-  <button class="turbo" id="btn-turbo" aria-label="Turbo"><div class="fill"></div><span>TURBO</span></button>
+  <div class="speedo"><svg viewBox="0 0 100 100" class="gauge"><path class="track" d="M18 78 A40 40 0 1 1 82 78" /><path class="arc" d="M18 78 A40 40 0 1 1 82 78" pathLength="100" /></svg><b>0</b><span>km/h</span></div>
+  <button class="turbo" id="btn-turbo" aria-label="Turbo"><div class="ring"></div><div class="face"><i class="ico" data-icon="bolt"></i><span>TURBO</span></div></button>
   <div class="combo"></div>
   <div class="arrows"></div>
   <div class="flash"></div>

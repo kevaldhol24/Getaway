@@ -110,7 +110,7 @@ A toast names what each new star brings.
 
 ### Camera
 
-- Turns with the car, 45° tilt, far zoom, landscape (Keval's pick at the kill gate). Zoom eases in when slow and out
+- Turns with the car, 45° tilt, far zoom, landscape (Keval's pick at the kill gate; landscape only, locked 8 Dec 2026). Zoom eases in when slow and out
   at speed and with turbo. Tilt, rotation and zoom stay in Settings.
 
 ## Between runs: the garage

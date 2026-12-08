@@ -1,5 +1,6 @@
 import type { Checkpoint, Run, WeaponId, CarUpgradeId } from '../sim/state';
 import { missionText, type Mission } from '../sim/missions';
+import { ICONS, fillIcons, type IconName } from './icons';
 import { BUST, CAR_IDS, CARS, GARAGE, HEAT, POLICE_SKILL } from '../sim/Tuning';
 import { policeSkill, type PowerKind, type RunOptions } from '../sim/state';
 import {
@@ -28,10 +29,16 @@ export class Hud {
   private cp = $('.cp');
   private cpFill = $('.cp .fill');
   private cpLabel = $('.cp span');
-  private turbo = $('#btn-turbo .fill');
+  private turboBtn = $('#btn-turbo');
   private speedo = $('.speedo');
   private speedNum = $('.speedo b');
-  private speedFill = $('.speedo .arc .fill');
+  private speedArc = $('.speedo .arc') as unknown as SVGPathElement;
+  private goalChip = $('.goal-chip');
+  private goalIcon = $('.goal-chip .ico');
+  private goalKind = $('.goal-chip .goal-kind');
+  private goalDist = $('.goal-chip .goal-dist');
+  private goalCount = $('.goal-chip .goal-count');
+  private goalIconName = '';
   private bustBar = $('.bustbar');
   private bustFill = $('.bustbar .fill');
   private stars = $('.stars');
@@ -48,10 +55,16 @@ export class Hud {
   private powersText = '';
   private arrowEls: HTMLElement[] = [];
   private lastCombo = 0;
+  /** -1 until the first update, so the run's starting cash doesn't bounce. */
+  private lastCash = -1;
   private starCount = -1;
   private toastTimer = 0;
   private toastAt = 0;
   private toastQueue: [string, '' | 'bad' | 'cool'][] = [];
+
+  constructor() {
+    fillIcons();
+  }
 
   update(run: Run): void {
     const car = run.car;
@@ -62,27 +75,48 @@ export class Hud {
     this.bustFill.style.width = `${Math.min(1, run.bust / BUST.time) * 100}%`;
     if (this.starCount !== run.stars) {
       this.starCount = run.stars;
-      this.stars.innerHTML = [1, 2, 3, 4, 5].map((_, i) => `<span class="${i < run.stars ? '' : 'off'}">★</span>`).join('');
+      this.stars.innerHTML = [1, 2, 3, 4, 5].map((_, i) => `<i class="${i < run.stars ? 'on' : 'off'}">${ICONS.star}</i>`).join('');
+      replay(this.stars, 'bump');
     }
     const cooling = run.stars > 0 && run.calm > HEAT.calmAfter;
     const chase = run.options.mode === 'chase';
-    this.heat.textContent = chase ? `Checkpoints ${run.checkpoints}${run.checkpoint ? `  ·  ${cpLabel(run.checkpoint)}  ${Math.round(Math.hypot(run.checkpoint.x - run.car.x, run.checkpoint.z - run.car.z))} m` : ''}` : run.stars === 0 ? 'Not wanted' : cooling ? 'Cooling down' : 'Wanted';
+    // Chase: the goal chip (what the checkpoint wants, how far, how many done). Heist: the wanted state line.
+    this.heat.textContent = chase ? '' : run.stars === 0 ? 'Not wanted' : cooling ? 'Cooling down' : 'Wanted';
     const c = run.checkpoint;
+    this.goalChip.style.display = chase && c ? '' : 'none';
+    if (chase && c) {
+      const icon: IconName = c.kind === 'drift' ? 'drift' : c.kind === 'smash' ? 'smash' : c.kind === 'grab' ? 'grab' : 'flag';
+      if (icon !== this.goalIconName) {
+        this.goalIcon.innerHTML = ICONS[icon];
+        this.goalIconName = icon;
+        this.goalChip.dataset.kind = c.kind;
+      }
+      this.goalKind.textContent = cpLabel(c);
+      this.goalDist.textContent = `${Math.round(Math.hypot(c.x - run.car.x, c.z - run.car.z))} m`;
+      this.goalCount.textContent = `#${run.checkpoints + 1}`;
+    }
     const inside = !!c && Math.hypot(run.car.x - c.x, run.car.z - c.z) < c.r;
     this.cp.classList.toggle('on', chase && !!c && c.kind !== 'grab' && (inside || c.fill > 0));
     if (c) this.cpLabel.textContent = c.kind === 'drift' ? 'DRIFT!' : c.kind === 'smash' ? 'SMASH!' : 'CHECKPOINT';
     this.cpFill.style.width = `${(c?.fill ?? 0) * 100}%`;
-    this.turbo.style.width = `${run.turbo * 100}%`;
-    const powers = (run.shield > 0 ? `<span class="shield">SHIELD ${Math.ceil(run.shield)}</span>` : '') + (run.freeTurbo > 0 ? `<span class="boost">BOOST ${Math.ceil(run.freeTurbo)}</span>` : '');
+    const boosting = run.freeTurbo > 0 || (run.boost && run.turbo > 0);
+    this.turboBtn.style.setProperty('--t', String(run.freeTurbo > 0 ? 1 : run.turbo));
+    this.turboBtn.classList.toggle('on', boosting);
+    this.turboBtn.classList.toggle('empty', run.turbo < 0.05 && run.freeTurbo <= 0);
+    const powers = (run.shield > 0 ? `<span class="shield">${ICONS.shield}${Math.ceil(run.shield)}</span>` : '') + (run.freeTurbo > 0 ? `<span class="boost">${ICONS.bolt}${Math.ceil(run.freeTurbo)}</span>` : '');
     if (powers !== this.powersText) this.powers.innerHTML = this.powersText = powers;
     // Arcade speedometer: game m/s shown ×5.2 as km/h (top ~125, turbo ~180).
     const kmh = Math.round(Math.hypot(run.car.vx, run.car.vz) * SPEEDO_SCALE);
     this.speedNum.textContent = String(kmh);
-    this.speedFill.style.width = `${Math.min(100, (kmh / 190) * 100)}%`;
-    this.speedo.classList.toggle('boost', run.freeTurbo > 0 || (run.boost && run.turbo > 0));
+    this.speedArc.style.strokeDashoffset = String(100 - Math.min(100, (kmh / 190) * 100));
+    this.speedo.classList.toggle('boost', boosting);
     this.heat.classList.toggle('cool', cooling || run.stars === 0);
     this.clock.textContent = time(run.time);
-    this.cash.textContent = `$${run.cash}`;
+    if (run.cash !== this.lastCash) {
+      this.cash.textContent = String(run.cash);
+      if (run.cash > this.lastCash && this.lastCash >= 0) replay(this.cash.parentElement!, 'pop');
+      this.lastCash = run.cash;
+    }
     this.takedowns.textContent = String(run.takedowns);
     if (run.combo >= 2 && run.combo !== this.lastCombo) {
       this.combo.textContent = `x${run.combo} COMBO`;
@@ -127,6 +161,7 @@ export class Hud {
     while (this.arrowEls.length < list.length) {
       const el = document.createElement('div');
       el.className = 'arrow';
+      el.innerHTML = ICONS.arrow;
       this.arrows.appendChild(el);
       this.arrowEls.push(el);
     }
@@ -138,7 +173,7 @@ export class Hud {
       // Not 'cp': that class is the checkpoint bar's (hidden until you're inside a checkpoint).
       el.classList.toggle('goal', a.kind === 'cp');
       for (const k of ['repair', 'boost', 'shield', 'star']) el.classList.toggle(`pu-${k}`, a.kind === k);
-      el.style.transform = `translate(${a.x}px, ${a.y}px) rotate(${a.angle + Math.PI / 2}rad)`;
+      el.style.transform = `translate(${a.x}px, ${a.y}px) translate(-50%, -50%) rotate(${a.angle + Math.PI / 2}rad)`;
     });
   }
 
@@ -233,8 +268,17 @@ export class Hud {
   }
 }
 
-/** The checkpoint's kind in the top line (a grab shows its seconds left). */
+/** A toast stays at least this long (ms) before the next one replaces it. */
 const TOAST_MIN = 1100;
+
+/** Replays a one-shot CSS animation class on an element (taking it off, forcing a reflow, putting it back). */
+function replay(el: Element, cls: string): void {
+  el.classList.toggle(cls, false);
+  void (el as HTMLElement).offsetWidth;
+  el.classList.toggle(cls, true);
+}
+
+/** The checkpoint's kind in the goal chip (a grab shows its seconds left). */
 
 function cpLabel(c: Checkpoint): string {
   if (c.kind === 'drift') return 'DRIFT ZONE';

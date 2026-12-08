@@ -1,0 +1,141 @@
+/* In-run HUD (UI step 1, v0.19.0). Landscape phone first: everything sits on the edges, away from the car in the
+   middle, and nothing takes touches except Pause and Turbo (steering is the left and right halves of the screen). */
+
+#hud { position: fixed; inset: 0; pointer-events: none; padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); font-family: var(--display); }
+#hud.hidden { display: none; }
+#hud .top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 10px; }
+#hud .left { display: flex; flex-direction: column; gap: 7px; align-items: flex-start; }
+#hud .mid { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+#hud .right { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+
+/* Outlined game text: a dark rim all round plus a drop below. */
+#hud, .toast, .combo { --rim-text: -2px -2px 0 var(--outline), 2px -2px 0 var(--outline), -2px 2px 0 var(--outline), 2px 2px 0 var(--outline), 0 4px 0 var(--outline); }
+
+.ico { display: inline-grid; place-items: center; width: 20px; height: 20px; flex: none; }
+.ico svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* A dark rounded plate behind HUD numbers. */
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px 3px 5px; border-radius: 20px; background: var(--plate); border: 2px solid rgba(255, 255, 255, 0.14); font-size: 20px; line-height: 1; color: #fff; text-shadow: 0 2px 0 var(--outline); }
+.pill b { font-weight: 400; font-variant-numeric: tabular-nums; }
+.pill .ico { width: 24px; height: 24px; }
+.pill.money .ico { color: var(--cash); }
+.pill.money b { color: var(--cash); }
+.pill.wrecks .ico { color: #ff8a3d; }
+.pill.clock { padding-left: 8px; }
+.pill.clock .ico { width: 20px; height: 20px; color: #cfe3f2; }
+.pill.pop { animation: pop-in 0.3s ease-out; }
+@keyframes pop-in { 40% { transform: scale(1.18); } }
+
+/* Health: a heart badge riding on a thick segmented bar. */
+.hp-row { display: flex; align-items: center; }
+.ico.heart { position: relative; z-index: 1; width: 38px; height: 38px; margin-right: -12px; color: #ff4a5a; filter: drop-shadow(0 0 0 var(--outline)) drop-shadow(2px 0 0 var(--outline)) drop-shadow(-2px 0 0 var(--outline)) drop-shadow(0 2px 0 var(--outline)) drop-shadow(0 -2px 0 var(--outline)); }
+.bar { position: relative; height: 22px; width: min(230px, 30vw); background: rgba(11, 20, 28, 0.8); border: 3px solid var(--outline); border-radius: 12px; overflow: hidden; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35); }
+.bar .fill { position: absolute; inset: 0; width: 100%; background: linear-gradient(180deg, #9cf5b5 0 22%, #3fd07a 22% 70%, #24a85a 70%); transition: width 0.15s; }
+.bar .ticks { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), rgba(11, 20, 28, 0.55) calc(10% - 2px) 10%); }
+.bar.hp { padding-left: 0; }
+.bar.low .fill { background: linear-gradient(180deg, #ffb0a6 0 22%, #ff4a3d 22% 70%, #c42a20 70%); }
+.hp-row:has(.bar.low) .heart { animation: beat 0.5s infinite alternate; }
+@keyframes beat { to { transform: scale(1.2); } }
+
+/* Wanted stars on a plate; a new star bumps them. */
+.stars { display: flex; gap: 2px; padding: 4px 10px; border-radius: 18px; background: var(--plate); border: 2px solid rgba(255, 255, 255, 0.14); }
+.stars i { width: 28px; height: 28px; display: block; }
+.stars i svg { width: 100%; height: 100%; display: block; }
+.stars i.on { color: var(--gold); filter: drop-shadow(0 0 5px rgba(255, 210, 58, 0.7)); }
+.stars i.off { color: rgba(255, 255, 255, 0.14); }
+.stars.bump { animation: pop-in 0.35s ease-out; }
+
+/* Chase goal: what the checkpoint wants, how far, which number. Colour by kind. */
+.goal-chip { display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px 4px 6px; border-radius: 16px; background: var(--plate); border: 2px solid currentColor; color: #3fe07a; font-size: 17px; line-height: 1; }
+.goal-chip[data-kind='drift'] { color: var(--sky); }
+.goal-chip[data-kind='smash'] { color: #ff9a3d; }
+.goal-chip[data-kind='grab'] { color: var(--gold); }
+.goal-chip .ico { width: 22px; height: 22px; }
+.goal-chip b { font-weight: 400; letter-spacing: 0.5px; text-shadow: 0 2px 0 var(--outline); }
+.goal-chip .goal-dist { color: #fff; text-shadow: 0 2px 0 var(--outline); font-variant-numeric: tabular-nums; }
+.goal-chip .goal-count { color: rgba(255, 255, 255, 0.55); font-size: 14px; }
+
+/* Heist only: the wanted state line. */
+.heat { font-size: 15px; letter-spacing: 1px; text-transform: uppercase; color: var(--gold); text-shadow: var(--rim-text); }
+.heat:empty { display: none; }
+.heat.cool { color: #7ad0ff; }
+
+/* Fill bars under the goal: checkpoint progress (green) and being busted (red, throbbing). */
+.cp, .bustbar { position: relative; width: 200px; height: 20px; border-radius: 11px; background: rgba(11, 20, 28, 0.8); border: 3px solid var(--outline); overflow: hidden; display: none; }
+.cp.on, .bustbar.on { display: block; }
+.bustbar.on { animation: throb 0.4s infinite alternate; }
+.cp .fill { height: 100%; width: 0; background: linear-gradient(180deg, #9cf5b5 0 25%, #3fe07a 25%); }
+.bustbar .fill { height: 100%; width: 0; background: linear-gradient(180deg, #ffb0a6 0 25%, #ff4a3d 25%); }
+.cp span, .bustbar span { position: absolute; inset: 0; font-size: 13px; line-height: 14px; letter-spacing: 2px; text-align: center; color: #fff; text-shadow: 0 1px 0 var(--outline), 0 0 3px var(--outline); }
+@keyframes throb { to { transform: scale(1.07); } }
+
+/* Pause: a round outlined button. */
+.icon.round { pointer-events: auto; width: 46px; height: 46px; border-radius: 50%; border: 3px solid var(--outline); background: linear-gradient(180deg, #3a5266, #273a4a); color: #fff; display: grid; place-items: center; padding: 0; box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.2), 0 3px 0 #142230; }
+.icon.round .ico { width: 22px; height: 22px; }
+.icon.round:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.2), 0 1px 0 #142230; }
+
+/* Turbo: a big round thumb button; the ring around it is the turbo meter (--t, 0 to 1). */
+.turbo { --t: 1; pointer-events: auto; position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: 88px; height: 88px; padding: 0; border: 0; border-radius: 50%; background: none; touch-action: none; transition: transform 0.08s; }
+.turbo .ring { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--sky) calc(var(--t) * 360deg), rgba(11, 20, 28, 0.75) 0); box-shadow: 0 0 0 3px var(--outline), 0 4px 0 3px rgba(0, 0, 0, 0.35); }
+.turbo .face { position: absolute; inset: 9px; border-radius: 50%; border: 3px solid var(--outline); background: radial-gradient(circle at 50% 30%, #7fd8ff, #2a9be0 60%, #1872b0); display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; }
+.turbo .face .ico { width: 30px; height: 30px; filter: drop-shadow(0 2px 0 var(--outline)); }
+.turbo .face span { font-size: 12px; letter-spacing: 1.5px; text-shadow: 0 2px 0 var(--outline); margin-top: -1px; }
+.turbo:active, .turbo.on { transform: translateX(-50%) scale(0.94); }
+.turbo.on .ring { box-shadow: 0 0 0 3px var(--outline), 0 0 22px 6px rgba(92, 200, 255, 0.75); }
+.turbo.empty .face { background: radial-gradient(circle at 50% 30%, #6f7f8c, #46545f 60%, #333f48); }
+
+/* Power-ups running (shield, boost seconds), stacked just left of the turbo button (above it is where the edge
+   arrows go). */
+.powers { position: fixed; right: calc(50% + 54px); bottom: calc(max(12px, env(safe-area-inset-bottom)) + 8px); display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.powers span { display: inline-flex; align-items: center; gap: 4px; font-size: 18px; padding: 3px 10px 3px 6px; border-radius: 14px; background: var(--plate); border: 2px solid currentColor; text-shadow: 0 2px 0 var(--outline); }
+.powers span svg { width: 20px; height: 20px; }
+.powers .shield { color: #7af0ff; }
+.powers .boost { color: #3fa8ff; }
+
+/* Speedometer: a gauge arc with the number in it, bottom right. */
+.speedo { position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom)); width: 104px; height: 96px; text-align: center; }
+.speedo .gauge { position: absolute; inset: 0; width: 100%; height: 100%; }
+.speedo .gauge path { fill: none; stroke-width: 10; stroke-linecap: round; }
+.speedo .track { stroke: rgba(11, 20, 28, 0.7); stroke-width: 14; }
+.speedo .arc { stroke: #fff; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke 0.2s; }
+.speedo.boost .arc { stroke: var(--sky); }
+.speedo b { position: absolute; left: 0; right: 0; top: 30px; font-weight: 400; font-size: 32px; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; text-shadow: var(--rim-text); }
+.speedo.boost b { color: var(--sky); }
+.speedo span { position: absolute; left: 0; right: 0; top: 64px; font-size: 13px; color: #cfe3f2; text-shadow: 0 2px 0 var(--outline); }
+
+/* Big outlined pop-up text: toasts (news) and the takedown combo. */
+.toast { position: fixed; left: 50%; top: 32%; transform: translateX(-50%); font-family: var(--display); font-size: 32px; letter-spacing: 0.5px; color: var(--gold); text-shadow: var(--rim-text); opacity: 0; transition: opacity 0.4s; white-space: nowrap; }
+.toast.on { opacity: 1; transition: none; animation: toast-in 0.3s ease-out; }
+@keyframes toast-in { from { transform: translateX(-50%) scale(1.3); } to { transform: translateX(-50%) scale(1); } }
+.toast.bad { color: #ff6a5a; }
+.toast.cool { color: #7ad0ff; }
+.combo { position: fixed; left: 50%; top: 22%; transform: translate(-50%, -50%) rotate(-4deg); font-family: var(--display); font-size: 40px; color: var(--gold); text-shadow: var(--rim-text); opacity: 0; transition: opacity 0.2s; }
+.combo.on { opacity: 1; animation: pop 0.25s; }
+@keyframes pop { from { transform: translate(-50%, -50%) rotate(-4deg) scale(1.6); } }
+
+/* Hit flash round the edges. */
+.flash { position: fixed; inset: 0; background: radial-gradient(ellipse at center, transparent 50%, rgba(255, 40, 30, 0.55)); opacity: 0; transition: opacity 0.35s; }
+.flash.on { opacity: 1; transition: none; }
+
+/* Edge arrows: outlined chevrons, coloured by what they point at (the HUD sets position and rotation). */
+.arrows { position: fixed; inset: 0; }
+.arrow { position: absolute; left: 0; top: 0; width: 28px; height: 25px; color: #ff4a3d; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5)); }
+.arrow svg { width: 100%; height: 100%; display: block; }
+.arrow.goal { width: 46px; height: 40px; color: #3fe07a; animation: nudge 0.6s infinite alternate; }
+@keyframes nudge { to { filter: drop-shadow(0 0 8px rgba(63, 224, 122, 0.9)); } }
+.arrow.loot { width: 36px; height: 32px; color: var(--gold); }
+.arrow.pu-repair { color: #3fe07a; }
+.arrow.pu-boost { color: #3fa8ff; }
+.arrow.pu-shield { color: #7af0ff; }
+.arrow.pu-star { color: var(--gold); }
+
+.perf { position: fixed; left: 8px; bottom: 34px; margin: 0; font: 11px monospace; background: rgba(0, 0, 0, 0.5); padding: 4px 6px; border-radius: 4px; display: none; }
+.perf.on { display: block; }
+
+/* Small landscape phones (under ~400 px tall): shrink the big pieces a little. */
+@media (max-height: 400px) {
+  .bar { height: 19px; }
+  .stars i { width: 24px; height: 24px; }
+  .turbo { width: 80px; height: 80px; }
+  .speedo { transform: scale(0.9); transform-origin: bottom right; }
+}
