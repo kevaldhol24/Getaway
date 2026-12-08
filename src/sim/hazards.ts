@@ -1,4 +1,5 @@
 /** Spike strips and roadblocks put down ahead of you at higher stars. */
+import { dry } from './lakes';
 import { CAR, DAMAGE, ESCALATION, HAZARDS, HEAT } from './Tuning';
 import { chaseMode } from './common';
 import { hurt } from './damage';
@@ -36,7 +37,7 @@ export function hazards(run: Run, dt: number): void {
       const x = cx + Math.cos(across) * off;
       const z = cz + Math.sin(across) * off;
       off += spacing;
-      if (!blocked(run, x, z, 1.4)) addPolice(run, 'patrol', 'block', x, z, across, 0);
+      if (!blocked(run, x, z, 1.4) && dry(run, x, z, 1.4)) addPolice(run, 'patrol', 'block', x, z, across, 0);
     }
   }
   for (const s of run.spikes) {

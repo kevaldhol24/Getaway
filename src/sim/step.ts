@@ -16,7 +16,7 @@ import { weapons } from './weapons';
 import { updateChunks } from './world';
 import { movePolice } from './police/drive';
 import { powerups } from './powerups';
-import { terrainBefore, terrainStep } from './terrain';
+import { lakes } from './lakes';
 import { gone, keepPatrols, spawnPolice } from './police/spawn';
 
 /** Advances a run by one fixed step. Does nothing after the bust. */
@@ -28,9 +28,7 @@ export function step(run: Run, dt = STEP): void {
   if (updateChunks(run)) run.chunkVersion++;
 
   const heist = run.options.mode === 'heist';
-  const ground = terrainBefore(run);
   moveCar(run, dt);
-  terrainStep(run, ground, dt);
   updateHeat(run, dt);
   spawnPolice(run, dt);
   if (heist) {
@@ -40,6 +38,7 @@ export function step(run: Run, dt = STEP): void {
   for (const p of run.police) movePolice(run, p, dt);
   policeCollisions(run);
   carPoliceCollisions(run);
+  lakes(run, dt);
   run.police = run.police.filter((p) => !(p.wreck < 0) && !gone(run, p));
 
   weapons(run, dt);
@@ -55,7 +54,7 @@ export function step(run: Run, dt = STEP): void {
   }
 
   if ((run.comboTimer -= dt) <= 0) run.combo = 0;
-  const by = run.car.hp <= 0 ? 'damage' : run.bust >= BUST.time ? 'cornered' : null;
+  const by = run.sink >= 1 ? 'drowned' : run.car.hp <= 0 ? 'damage' : run.bust >= BUST.time ? 'cornered' : null;
   if (by) {
     run.car.hp = Math.max(0, run.car.hp);
     run.mode = 'busted';

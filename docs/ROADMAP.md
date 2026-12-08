@@ -76,7 +76,8 @@ sound last. Details in `CONCEPT.md` → Planned.
   - [x] (v0.24.0) Kenney Nature Kit trees and boulders, ground plants and dirt patches, warmer light
   - [ ] Effects (dust, skid marks), measured on the phone
 - [ ] Worlds: snow, desert and more (own ground, obstacles, feel)
-- [x] (v0.26.0) Experiment: hills with jumps and lakes that slow you (Settings → Experiments), waiting for Keval's verdict
+- [x] (v0.26.0) Experiment: hills with jumps and lakes. Hills dropped (v0.27.0)
+- [x] (v0.27.0) Lakes that drown you (and police); nothing spawns in water. Waiting for Keval's verdict
 - [x] (v0.25.0) Slow motion when busted (grey, zoom in, WRECKED/BUSTED, then the score card)
 - [x] (v0.25.0) HUD clear in the middle, two turbo buttons, siren edge glow for police
 - [ ] Menus polish: title, settings (sound, shake, quality), pause, results

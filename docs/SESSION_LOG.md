@@ -13,6 +13,21 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-08: Lakes that drown you; hills removed (v0.27.0)
+
+- Done (Keval after trying v0.26.0): the hills are gone (flat land again); the lakes stay and now drown you. Drive in
+  and the car slows, sinks for 0.9 s and the run ends with DROWNED (blue) in the cinematic and on the score card.
+  Police that drive into a lake drown at once (it counts as your takedown only if you hit them just before, like any
+  wreck). Nothing is ever placed in water or within 3 m of it: checkpoints (whole area, 20 tries), power-ups,
+  police spawns, roadblocks, rocks, trees, plants and ground patches. `src/sim/lakes.ts` (one line in step.ts),
+  `LAKES` in Tuning.ts, `src/world/lakeMesh.ts` (grass grid dipping into lake beds, sandy shore, water surface).
+  Settings → Experiments → Lakes (on by default; the sim default is off, fingerprint unchanged). About 11% of the
+  map is water, none within ~25 m of the start.
+- Checked: 30 bot runs: 30 checkpoints and 94 power-ups, none in water. Screenshot of a drowning.
+- Unfinished: police don't steer round lakes (they drive in and drown, which may be too easy a takedown trick).
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.27.0)
+- Pick up here: Keval's verdict on lakes; if police drown too often, teach them to steer round water.
+
 ## 2026-12-08: Experiment, hills and lakes (v0.26.0)
 
 - Done: Keval's experiment, behind Settings → Experiments → Hills and lakes (on by default so he can try it; the

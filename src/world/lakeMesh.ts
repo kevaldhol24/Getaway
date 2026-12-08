@@ -1,22 +1,20 @@
 import * as THREE from 'three';
-import { TERRAIN } from '../sim/Tuning';
-import { terrainHeight } from '../sim/terrain';
+import { LAKES } from '../sim/Tuning';
+import { lakeBed } from '../sim/lakes';
 
-/** The hills-and-lakes ground: a grid round the camera, rebuilt when the camera moves a cell. Sizes in m. */
+/**
+ * The ground when lakes are on: a grid round the camera (flat grass, dipping into lake beds with sandy shores) and a
+ * water surface. Rebuilt when the camera moves a cell. Sizes in m.
+ */
 const SIZE = 300;
 const CELL = 3;
 const N = SIZE / CELL;
-/** Grass tint, sand near the water, dark lake bed (multiplied with the grass texture). */
-const LOW = new THREE.Color(0xa8c8a0);
-const HIGH = new THREE.Color(0xffffff);
-/** Extra light and shade on slopes facing towards / away from the sun (per m of rise over one cell). */
-const SLOPE_SHADE = 0.22;
-const SAND = new THREE.Color(0xf0d9a0);
-const BED = new THREE.Color(0x9a8a6a);
-/** Sand from the waterline up to this far above it (m). */
-const SHORE = 1.1;
+/** Tints multiplied with the grass texture: grass as it is, sand at the shore, a dark bed under the water. */
+const GRASS = new THREE.Color(0xffffff);
+const SAND = new THREE.Color(0xf6dc9a);
+const BED = new THREE.Color(0x8f9a6a);
 
-export class TerrainMesh {
+export class LakeMesh {
   readonly group = new THREE.Group();
   private geo: THREE.BufferGeometry;
   private water: THREE.Mesh;
@@ -31,13 +29,13 @@ export class TerrainMesh {
     grid.frustumCulled = false;
     this.water = new THREE.Mesh(
       new THREE.PlaneGeometry(SIZE, SIZE).rotateX(-Math.PI / 2),
-      new THREE.MeshLambertMaterial({ color: 0x3fb4e0, transparent: true, opacity: 0.82 }),
+      new THREE.MeshLambertMaterial({ color: 0x3fb4e0, transparent: true, opacity: 0.85 }),
     );
-    this.water.position.y = TERRAIN.water;
+    this.water.position.y = LAKES.water;
     this.group.add(grid, this.water);
   }
 
-  /** Centres the grid on (x, z), rebuilding heights when it has moved a cell or the run's seed changed. */
+  /** Centres the grid on (x, z), rebuilding it when it has moved a cell or the run's seed changed. */
   update(seed: number, x: number, z: number): void {
     const cx = Math.round(x / CELL);
     const cz = Math.round(z / CELL);
@@ -57,16 +55,13 @@ export class TerrainMesh {
       for (let k = 0; k <= N; k++, i++) {
         const wx = ox + k * CELL;
         const wz = oz + j * CELL;
-        const h = terrainHeight(seed, wx, wz);
-        // Sun from -x, +z (as the scene's light): slopes facing it lighter, the far side darker.
-        const facing = (terrainHeight(seed, wx - 1, wz) - h) * 1 + (terrainHeight(seed, wx, wz - 1) - h) * 0.7;
+        const h = lakeBed(seed, wx, wz);
         pos.setXYZ(i, wx, h, wz);
         uv.setXY(i, wx / this.tile, -wz / this.tile);
-        const above = h - TERRAIN.water;
-        if (above < 0) c.copy(BED);
-        else if (above < SHORE) c.copy(SAND).lerp(LOW, above / SHORE);
-        else c.copy(LOW).lerp(HIGH, Math.min(1, Math.max(0, (h + 3) / 6)));
-        c.multiplyScalar(Math.min(1.15, Math.max(0.7, 1 + facing * SLOPE_SHADE)));
+        // Sand from where the bed starts dipping to just under the water line, then the dark bed.
+        if (h < LAKES.water * 1.6) c.copy(BED);
+        else if (h < 0) c.copy(SAND);
+        else c.copy(GRASS);
         col.setXYZ(i, c.r, c.g, c.b);
       }
     pos.needsUpdate = uv.needsUpdate = col.needsUpdate = true;

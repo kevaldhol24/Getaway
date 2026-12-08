@@ -11,16 +11,19 @@ export type WeaponId = 'gun' | 'oil' | 'mines' | 'emp';
 export type CarUpgradeId = 'health' | 'armour' | 'engine' | 'grip' | 'turbo';
 
 /** Experiment switches for a run (Settings → Experiments). */
+/** How a run ended: wrecked by damage, boxed in by police, or drowned in a lake. */
+export type BustCause = 'damage' | 'cornered' | 'drowned';
+
 export interface RunOptions {
   /** 'chase': checkpoints and an endless pursuit (the Super Retro Chase style core). 'heist': guarded gold and heat. */
   mode: 'chase' | 'heist';
   obstacles: boolean;
   drift: boolean;
-  /** Hills and lakes (experiment): uneven ground you can jump off, lakes that slow you. */
-  terrain: boolean;
+  /** Lakes (experiment): water on the map; driving in drowns you. */
+  lakes: boolean;
 }
 
-export const DEFAULT_OPTIONS: RunOptions = { mode: 'chase', obstacles: true, drift: true, terrain: false };
+export const DEFAULT_OPTIONS: RunOptions = { mode: 'chase', obstacles: true, drift: true, lakes: false };
 
 /**
  * A checkpoint (chase mode). `fill` 0..1; done at 1. Kinds: `park` (stay inside), `drift` (fills only while you drift
@@ -138,6 +141,7 @@ export type SimEvent =
   | { type: 'takedown'; x: number; z: number; combo: number; cash: number }
   /** A police car wrecked on its own (no cash, combo or heat). */
   | { type: 'wreck'; x: number; z: number }
+  | { type: 'splash'; x: number; z: number }
   | { type: 'rob'; x: number; z: number; cash: number }
   | { type: 'shot'; x: number; z: number }
   | { type: 'blast'; x: number; z: number; r: number }
@@ -152,7 +156,7 @@ export type SimEvent =
   | { type: 'cpNew'; kind: CheckpointKind }
   | { type: 'cpMissed' }
   | { type: 'crate'; x: number; z: number }
-  | { type: 'busted'; by: 'damage' | 'cornered' }
+  | { type: 'busted'; by: BustCause }
   /** A power-up taken; a hit the shield stopped. */
   | { type: 'power'; kind: PowerKind; x: number; z: number }
   | { type: 'blocked'; x: number; z: number };
@@ -163,14 +167,14 @@ export interface Run {
   time: number;
   mode: 'playing' | 'busted';
   /** How the run ended. */
-  bustedBy: 'damage' | 'cornered' | null;
+  bustedBy: BustCause | null;
+  /** Lakes: how far your car has sunk (0 dry, 1 drowned). */
+  sink: number;
   /** Bust meter: seconds spent cornered (busted at `BUST.time`). */
   bust: number;
   loadout: Loadout;
   options: RunOptions;
   /** Police skill 0..1 from the player's level (POLICE_SKILL). */
-  /** Hills: how fast the car was climbing last step (m/s), while on the ground (for take-offs at crests). */
-  climb: number;
   skill: number;
   car: Car;
   /** Steering this step: -1 left (anticlockwise), 0 straight, 1 right. */
@@ -241,11 +245,11 @@ export function newRun(seed: number, loadout: Loadout = EMPTY_LOADOUT, options: 
     time: 0,
     mode: 'playing',
     bustedBy: null,
+    sink: 0,
     bust: 0,
     loadout,
     options,
     skill: policeSkill(loadout.level ?? 1),
-    climb: 0,
     car,
     steer: 0,
     boost: false,

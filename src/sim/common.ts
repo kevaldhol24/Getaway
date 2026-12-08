@@ -2,6 +2,7 @@
 import { CARS, CHASE, CRASH_PHYSICS as CP, KIND_CHASE, WANTED } from './Tuning';
 import type { Police, Run } from './state';
 import { blocked } from './world';
+import { dry } from './lakes';
 
 export const wanted = (run: Run) => WANTED[run.stars];
 
@@ -25,7 +26,7 @@ export const policeMass = (run: Run, p: Police) => (CP.policeMass + CP.massPerSt
 export function spot(run: Run, a: number, d: number, r: number): { x: number; z: number } | null {
   const x = run.car.x + Math.cos(a) * d;
   const z = run.car.z + Math.sin(a) * d;
-  return blocked(run, x, z, r) ? null : { x, z };
+  return blocked(run, x, z, r) || !dry(run, x, z, r) ? null : { x, z };
 }
 
 /** A police skill value (POLICE_SKILL) for this run: from its level-1 number to its full-skill number. */

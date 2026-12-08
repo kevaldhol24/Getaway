@@ -7,7 +7,7 @@
 | Stage | Kill gate passed (7 Dec). Phase 2: v1 content for Chase mode, step by step (ROADMAP). Refactor done |
 | Live build | https://kevaldhol24.github.io/Getaway/ (add `?stats` for fps) |
 | Engine | Three.js + TypeScript + Vite |
-| Version | 0.26.0 (experiment: hills and lakes) |
+| Version | 0.27.0 (lakes that drown you) |
 | Kill gate | Passed 7 Dec 2026 ("it is fun", 90 fps on his phone) |
 
 ## Chase mode now (the default)
@@ -37,7 +37,7 @@
 ## Experiments (Settings → Experiments, from the next run)
 
 - Game mode: Chase (default) or Heist.
-- Drift steering: on (default). Rocks and trees: on (default). Hills and lakes: on (default, v0.26.0 trial). Roof gun: off (default, hidden in the garage).
+- Drift steering: on (default). Rocks and trees: on (default). Lakes: on (default, trial; drive in and you drown). Roof gun: off (default, hidden in the garage).
 
 ## Next steps
 

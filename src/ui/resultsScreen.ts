@@ -29,7 +29,7 @@ export interface Results {
  */
 export function fillResults(run: Run, r: Results): void {
   const chase = run.options.mode === 'chase';
-  $('#busted .r-title').textContent = run.bustedBy === 'cornered' ? 'Boxed in!' : chase ? 'Wrecked' : 'Busted';
+  $('#busted .r-title').textContent = run.bustedBy === 'cornered' ? 'Boxed in!' : run.bustedBy === 'drowned' ? 'Drowned' : chase ? 'Wrecked' : 'Busted';
 
   const tile = (label: string, value: string) => `<div class="r-tile"><b>${value}</b><span>${label}</span></div>`;
   const stars = Array.from({ length: 5 }, (_, i) => `<i class="${i < run.maxStars ? 'on' : ''}">${ICONS.star}</i>`).join('');

@@ -388,22 +388,22 @@ export const MISSIONS = {
 };
 
 /**
- * Hills and lakes (Experiment, Keval 8 Dec 2026). Heights in m. Rolling hills from smooth noise; crests throw a fast
- * car into the air. Lakes are deep dips in the ground filled to `water`; cars float on top but slow down a lot.
+ * Lakes (Experiment, Keval 8 Dec 2026): flat land with lakes where a large-scale noise is high. Driving in drowns
+ * you; police that go in drown too. Nothing (checkpoints, power-ups, police, rocks) is ever placed in water.
  */
-export const TERRAIN = {
-  /** Big hills: height either way and size (m across a bump). */
-  hill: 3, hillSize: 34,
-  /** Small bumps on top. */
-  bump: 0.7, bumpSize: 13,
-  /** Lakes: how common (noise above this is lake), how big the noise blobs are, how deep the dip. */
-  lakeAbove: 0.7, lakeSize: 80, lakeDepth: 8,
-  /** Water surface height: below the lowest hill valley (-3.7), so only lake dips hold water. */
-  water: -4.2,
-  /** Flat ground round the start: fully flat within `flatStart`, full hills from `flatStart` + `flatFade`. */
-  flatStart: 18, flatFade: 30,
-  /** Top speed in water (fraction of normal) and how fast speed above it bleeds off (per s). */
-  waterSpeed: 0.4, waterDrag: 2.5,
-  /** Checkpoints: tries to find a spot out of the water. */
-  dryTries: 8,
+export const LAKES = {
+  /** How common (noise above this is lake), how big the noise blobs are (m), how deep the bed looks at the middle. */
+  above: 0.74, size: 80, depth: 3,
+  /** The noise level at the shoreline (lake from `above` to `above + rise`, deepest beyond). */
+  rise: 0.16,
+  /** Water surface below the land (m): a lake is where the bed is below it. */
+  water: -0.4,
+  /** No lakes round the start: none within `flatStart`, fading in by `flatStart` + `flatFade` (m). */
+  flatStart: 24, flatFade: 30,
+  /** Seconds from driving in to drowned (the car slows and sinks meanwhile), and how fast speed bleeds off (per s). */
+  drownTime: 0.9, drag: 3,
+  /** Places (checkpoints, power-ups, spawns) keep this far (m) from the water, beyond their own radius. */
+  shoreMargin: 3,
+  /** Checkpoints: tries to find a dry spot. */
+  dryTries: 20,
 };

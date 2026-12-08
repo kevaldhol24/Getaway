@@ -1,4 +1,4 @@
-import { inWater } from '../sim/terrain';
+import { inWater } from '../sim/lakes';
 import * as THREE from 'three';
 import type { Obstacle, Run } from '../sim/state';
 import { WORLD } from '../sim/Tuning';
@@ -79,7 +79,9 @@ export function patches(run: Run, out: (c: number, x: number, z: number, rot: nu
   for (const key of run.obstacles.keys()) {
     const [cx, cz] = key.split(',').map(Number);
     const rng = mulberry32(cellSeed(run.seed ^ 0x51ed27, cx, cz));
-    for (let n = 0; n < PATCHES_PER_CHUNK; n++)
-      out(Math.floor(rng() * PATCH_COLOURS.length), (cx + rng()) * WORLD.chunk, (cz + rng()) * WORLD.chunk, rng() * Math.PI * 2, 8 + rng() * 14);
+    for (let n = 0; n < PATCHES_PER_CHUNK; n++) {
+      const c = Math.floor(rng() * PATCH_COLOURS.length), x = (cx + rng()) * WORLD.chunk, z = (cz + rng()) * WORLD.chunk, rot = rng() * Math.PI * 2, size = 8 + rng() * 14;
+      if (!inWater(run, x, z)) out(c, x, z, rot, size);
+    }
   }
 }

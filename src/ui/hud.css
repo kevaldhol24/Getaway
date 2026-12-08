@@ -143,6 +143,7 @@ body.wrecked #game canvas { filter: grayscale(0.9) brightness(0.75) contrast(1.1
 #wrecked { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 9vh; pointer-events: none; font-family: var(--display); font-style: italic; background: radial-gradient(ellipse at center, transparent 35%, rgba(0, 0, 0, 0.55)); }
 #wrecked.hidden { display: none; }
 #wrecked .w-text { font-weight: 400; font-size: min(17vw, 120px); line-height: 1; letter-spacing: 4px; text-transform: uppercase; color: #ff2b4a; transform: rotate(-4deg) skewX(-10deg); text-shadow: 0 0 3px #000, 0 4px 0 #000, 0 0 24px rgba(255, 43, 74, 0.8); animation: slam 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) 0.35s both; }
+#wrecked[data-by='drowned'] .w-text { color: #5fd0ff; text-shadow: 0 0 3px #000, 0 4px 0 #000, 0 0 24px rgba(95, 208, 255, 0.8); }
 #wrecked[data-by='cornered'] .w-text { color: #3fa8ff; text-shadow: 0 0 3px #000, 0 4px 0 #000, 0 0 24px rgba(63, 168, 255, 0.8); }
 #wrecked .w-sub { margin-top: 14px; font-size: 18px; letter-spacing: 3px; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; opacity: 0; animation: fade-in 0.4s ease-out 1s forwards; }
 @keyframes slam { from { opacity: 0; transform: rotate(-4deg) skewX(-10deg) scale(3); } to { opacity: 1; transform: rotate(-4deg) skewX(-10deg) scale(1); } }

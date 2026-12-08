@@ -56,7 +56,7 @@ Use the `session-end` skill for this. A session that doesn't update the docs lea
   drive through and that work at once are fine (8 Dec 2026).
 - **Experiments are switches, not deletions.** Keval tries ideas he may revert: build them behind a Settings →
   Experiments switch (`src/core/Settings.ts`, passed into the run as `RunOptions`) so reverting is one tap or one
-  default change. Current: game mode (chase), drift steering (on), rocks and trees (on), hills and lakes (on, trial), roof gun (off).
+  default change. Current: game mode (chase), drift steering (on), rocks and trees (on), lakes (on, trial; they drown you), roof gun (off).
 - **Clone the feel, never the look:** match other games' mechanics only, never their name, art, levels or music.
 - Your own mines and oil hurt you too.
 - Camera default: turns with the car, 45° tilt, far zoom, landscape (Keval's pick at the kill gate).
@@ -65,7 +65,8 @@ Use the `session-end` skill for this. A session that doesn't update the docs lea
   people shown or hurt. Keeps an Everyone rating and portal-friendly.
 - **No ads during a run, ever.** Rewarded revive / double cash; interstitials only between runs, never before the
   session's first run.
-- **No instant deaths:** every shot is marked on the ground first; nothing kills from full health in one hit.
+- **No instant deaths:** every shot is marked on the ground first; nothing kills from full health in one hit
+  (lakes are the one exception, Keval's call: driving into water drowns you).
 - Police never spawn on screen; police off screen light the screen edge red/blue, pickups get edge arrows. Keep the
   top and bottom middle of the screen free of HUD (that's where you look).
 

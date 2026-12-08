@@ -1,4 +1,4 @@
-import type { Checkpoint, Run } from '../sim/state';
+import type { BustCause, Checkpoint, Run } from '../sim/state';
 import { ICONS, fillIcons, type IconName } from './icons';
 import { BUST, HEAT } from '../sim/Tuning';
 import type { PowerKind } from '../sim/state';
@@ -207,14 +207,14 @@ export class Hud {
   }
 
   /** The busted cinematic: grey world, big word (null ends it). */
-  wrecked(by: 'damage' | 'cornered' | null, sub = ''): void {
+  wrecked(by: BustCause | null, sub = ''): void {
     const el = $('#wrecked');
     document.body.classList.toggle('wrecked', by !== null);
     el.classList.toggle('hidden', by === null);
     $('#hud').classList.toggle('hidden', by !== null);
     if (by === null) return;
     el.dataset.by = by;
-    $('#wrecked .w-text').textContent = by === 'cornered' ? 'Busted' : 'Wrecked';
+    $('#wrecked .w-text').textContent = by === 'cornered' ? 'Busted' : by === 'drowned' ? 'Drowned' : 'Wrecked';
     $('#wrecked .w-sub').textContent = sub;
     // Restart the slam animation each time.
     el.classList.add('hidden');

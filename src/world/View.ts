@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import type { Run } from '../sim/state';
 import { CAR, CARS, CHASE, HELI, type CarId } from '../sim/Tuning';
-import { groundAt } from '../sim/terrain';
-import { TerrainMesh } from './terrainMesh';
+import { LakeMesh } from './lakeMesh';
+
+/** How deep (m) your car sinks while drowning. */
+const SINK_DEPTH = 1.8;
 import type { Settings } from '../core/Settings';
 import { PATCH_COLOURS, PLANTS, STONES, TREES, natureGeometry, obstacleModel, patchGeometry, patches, plants } from './nature';
 import { DEBRIS_MODELS, lightBar, playerCarGeometry, policeGeometry, propGeometry, type DebrisModel, type PoliceModel } from './vehicles';
@@ -12,10 +14,6 @@ import {
   POWER_COLOUR, repairGeometry, boostGeometry, shieldGeometry, starGeometry } from './models';
 
 const dummy = new THREE.Object3D();
-/** Ground height under (x, z) for everything drawn (hills and lakes; 0 on flat ground). Set each frame from the run. */
-let groundY: (x: number, z: number) => number = () => 0;
-/** Flat marks drawn on the ground: on hills they'd sink into slopes, so they're drawn over the ground there. */
-const FLAT_MARKS = ['dropRing', 'dropFill', 'cpRing', 'cpFill', 'puRing', 'lootRing', 'skid'];
 /** Metres per repeat of the grass texture. */
 const GROUND_TILE = 11;
 /** The crate model is 1.3 m; smash piles use bigger boxes (`CHASE.pileBox`). */
@@ -50,7 +48,7 @@ class Pool {
   }
   put(x: number, y: number, z: number, rotY = 0, sx = 1, sy = sx, sz = sx, color?: THREE.Color): void {
     if (this.n >= this.max) return;
-    dummy.position.set(x, y + groundY(x, z), z);
+    dummy.position.set(x, y, z);
     dummy.rotation.set(0, rotY, 0);
     dummy.scale.set(sx, sy, sz);
     dummy.updateMatrix();
@@ -61,7 +59,7 @@ class Pool {
   /** Like put, but tumbling (debris): any rotation, one scale. */
   putTumble(x: number, y: number, z: number, rx: number, ry: number, rz: number, s: number): void {
     if (this.n >= this.max) return;
-    dummy.position.set(x, y + groundY(x, z), z);
+    dummy.position.set(x, y, z);
     dummy.rotation.set(rx, ry, rz);
     dummy.scale.setScalar(s);
     dummy.updateMatrix();
@@ -89,11 +87,9 @@ export class View {
   readonly camera = new THREE.PerspectiveCamera(45, 1, 1, 400);
   private ground: THREE.Mesh;
   private groundTex: THREE.Texture;
-  private terrain: TerrainMesh;
-  /** Hills and lakes on in the run being drawn (the flat ground and decals switch with it). */
-  private hills = false;
-  /** The car's nose-up angle on hills (kept, easing level, while it flies off a crest). */
-  private carPitch = 0;
+  /** The ground with lakes (shown instead of the flat ground when lakes are on). */
+  private lakeGround: LakeMesh;
+  private lakesOn = false;
   private playerMesh: THREE.Mesh;
   private playerShadow: THREE.Mesh;
   private pools: Record<string, Pool> = {};
@@ -147,9 +143,9 @@ export class View {
     this.groundTex.repeat.set(400 / GROUND_TILE, 400 / GROUND_TILE);
     this.ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: this.groundTex }));
     this.scene.add(this.ground);
-    this.terrain = new TerrainMesh(grassTexture(), GROUND_TILE);
-    this.terrain.group.visible = false;
-    this.scene.add(this.terrain.group);
+    this.lakeGround = new LakeMesh(grassTexture(), GROUND_TILE);
+    this.lakeGround.group.visible = false;
+    this.scene.add(this.lakeGround.group);
 
     const blob = blobTexture();
     const shadowMat = new THREE.MeshBasicMaterial({ map: blob, transparent: true, depthWrite: false });
@@ -308,15 +304,10 @@ export class View {
   /** Reacts to the sim's events (bursts, rings, shake), then draws the run. */
   render(run: Run, settings: Settings, dt: number): void {
     this.time += dt;
-    const hills = !!run.options.terrain;
-    groundY = hills ? (x, z) => groundAt(run, x, z) : () => 0;
-    if (hills !== this.hills) {
-      this.hills = hills;
-      this.ground.visible = !hills;
-      this.terrain.group.visible = hills;
-      for (const k of FLAT_MARKS) (this.pools[k].mesh.material as THREE.Material).depthTest = !hills;
-      (this.pointer.material as THREE.Material).depthTest = !hills;
-      this.chunkVersion = -1;
+    if (!!run.options.lakes !== this.lakesOn) {
+      this.lakesOn = !!run.options.lakes;
+      this.ground.visible = !this.lakesOn;
+      this.lakeGround.group.visible = this.lakesOn;
     }
     this.events(run, settings);
     this.updateCamera(run, settings, dt);
@@ -353,7 +344,10 @@ export class View {
         this.flash(e.x, e.z, 4);
         if (settings.shake) this.shake = Math.max(this.shake, 0.4);
       } else if (e.type === 'oil') this.burst(e.x, e.z, 10, [0x15161c, 0x3a3f55], 6);
-      else if (e.type === 'busted') this.burst(run.car.x, run.car.z, 24, [0x1d1f24, 0xff8a1f, 0x444444], 14);
+      else if (e.type === 'splash') {
+        this.burst(e.x, e.z, 22, [0x9fe3ff, 0xffffff, 0x3fb4e0], 9);
+        this.rings.push({ x: e.x, z: e.z, r: 6, t: 0, max: 0.6, color: 0xbfefff });
+      } else if (e.type === 'busted' && e.by !== 'drowned') this.burst(run.car.x, run.car.z, 24, [0x1d1f24, 0xff8a1f, 0x444444], 14);
       else if (e.type === 'crash') {
         // Sparks and bits where two cars (or a car and a rock) slam together.
         this.burst(e.x, e.z, 12, [0xffd34d, 0xff8a1f, 0xdddddd], 9);
@@ -423,7 +417,7 @@ export class View {
     const lead = 0.55;
     // The busted cinematic drops the look-ahead (the car stands in the middle), zooms in and circles a little.
     const cine = this.cinematic * this.cinematic * (3 - 2 * this.cinematic);
-    const want = this.tmp.set(car.x + car.vx * lead * (1 - cine), groundY(car.x, car.z), car.z + car.vz * lead * (1 - cine));
+    const want = this.tmp.set(car.x + car.vx * lead * (1 - cine), 0, car.z + car.vz * lead * (1 - cine));
     if (this.camTarget.lengthSq() === 0) this.camTarget.copy(want);
     this.camTarget.lerp(want, Math.min(1, dt * 4));
     const portrait = this.camera.aspect < 1;
@@ -443,7 +437,7 @@ export class View {
     } else this.camYaw = car.heading + Math.PI;
     const flat = s.tilt >= 89 ? 0.01 : Math.cos(tilt) * dist;
     const cam = this.camera;
-    cam.position.set(this.camTarget.x + Math.cos(yaw) * flat, this.camTarget.y + Math.sin(tilt) * dist, this.camTarget.z + Math.sin(yaw) * flat);
+    cam.position.set(this.camTarget.x + Math.cos(yaw) * flat, Math.sin(tilt) * dist, this.camTarget.z + Math.sin(yaw) * flat);
     if (s.tilt >= 89) cam.up.set(-Math.cos(yaw), 0, -Math.sin(yaw));
     else cam.up.set(0, 1, 0);
     if (this.shake > 0) {
@@ -454,7 +448,7 @@ export class View {
     cam.lookAt(this.camTarget);
     // Ground follows the camera; the texture is offset so the grass stays put in the world.
     this.ground.position.set(this.camTarget.x, 0, this.camTarget.z);
-    if (this.hills) this.terrain.update(run.seed, this.camTarget.x, this.camTarget.z);
+    if (this.lakesOn) this.lakeGround.update(run.seed, this.camTarget.x, this.camTarget.z);
     this.groundTex.offset.set(this.camTarget.x / GROUND_TILE, -this.camTarget.z / GROUND_TILE);
   }
 
@@ -468,12 +462,12 @@ export class View {
           if (o.kind === 'rock') (kit ? P[STONES[obstacleModel(o)]] : P.rock).put(o.x, 0, o.z, o.rot, o.s);
           else {
             (kit ? P[TREES[obstacleModel(o)]] : P.tree).put(o.x, 0, o.z, o.rot, o.s);
-            if (!this.hills) P.treeShadow.put(o.x + 0.6, 0.03, o.z + 0.3, 0, 4 * o.s, 1, 4 * o.s);
+            P.treeShadow.put(o.x + 0.6, 0.03, o.z + 0.3, 0, 4 * o.s, 1, 4 * o.s);
           }
         }
       if (kit) {
         plants(run, (i, x, z, rot, sz) => P[PLANTS[i]].put(x, 0, z, rot, sz));
-        if (!this.hills) patches(run, (c, x, z, rot, sz) => P.patch.put(x, 0.015, z, rot, sz, 1, sz, this.patchColours[c]));
+        patches(run, (c, x, z, rot, sz) => P.patch.put(x, 0.015, z, rot, sz, 1, sz, this.patchColours[c]));
       }
       for (const k of ['rock', 'tree', 'treeShadow', 'patch', ...TREES, ...STONES, ...PLANTS]) P[k].end();
     }
@@ -481,23 +475,18 @@ export class View {
     const car = run.car;
     const blink = car.invuln > 0 && Math.floor(this.time * 20) % 2 === 0;
     this.playerMesh.visible = !blink;
-    const g = groundY(car.x, car.z);
-    this.playerMesh.position.set(car.x, car.y + g, car.z);
-    this.playerMesh.rotation.order = 'YZX';
+    // Drowning: the car sinks under the water.
+    this.playerMesh.position.set(car.x, car.y - run.sink * SINK_DEPTH, car.z);
     this.playerMesh.rotation.y = -car.heading;
-    // Lean into turns a little; tumble a bit in the air after a big hit (not after a jump off a hill: it flies level,
-    // nose following the slope it left). On hills the car tilts with the ground.
-    const thrown = car.y > 0 && car.spinRate !== 0;
-    this.playerMesh.rotation.x = thrown ? Math.sin(this.time * 9) * 0.25 : run.steer * 0.06 + (this.hills ? -this.slope(car.x, car.z, car.heading + Math.PI / 2) : 0);
-    if (this.hills && car.y <= 0) this.carPitch = this.slope(car.x, car.z, car.heading);
-    else if (car.y > 0) this.carPitch *= 0.97;
-    this.playerMesh.rotation.z = this.hills ? this.carPitch : 0;
-    this.playerShadow.position.set(car.x, g + (this.hills ? 0.2 : 0.04), car.z);
+    // Lean into turns a little; tumble a bit in the air after a big hit.
+    this.playerMesh.rotation.x = car.y > 0 ? Math.sin(this.time * 9) * 0.25 : run.steer * 0.06;
+    this.playerShadow.position.set(car.x, 0.04, car.z);
+    this.playerShadow.visible = run.sink < 0.2;
     // Shield: blinks in its last 1.5 s so you know it's running out.
     this.bubble.visible = run.shield > 0 && (run.shield > 1.5 || Math.floor(this.time * 8) % 2 === 0);
     if (this.bubble.visible) {
       const look = CARS[this.carId].look;
-      this.bubble.position.set(car.x, car.y + g + 0.8, car.z);
+      this.bubble.position.set(car.x, car.y + 0.8, car.z);
       this.bubble.scale.set(((look.length ?? 3.6) / 2) * 1.25, 1.6, ((look.length ?? 3.6) / 2) * 1.25);
     }
     this.playerShadow.rotation.y = -car.heading;
@@ -535,7 +524,7 @@ export class View {
     this.pointer.visible = !!c && d > c.r && run.mode === 'playing';
     if (c) {
       const a = Math.atan2(c.z - car.z, c.x - car.x);
-      this.pointer.position.set(car.x + Math.cos(a) * 4.2, 0.12 + groundY(car.x + Math.cos(a) * 4.2, car.z + Math.sin(a) * 4.2), car.z + Math.sin(a) * 4.2);
+      this.pointer.position.set(car.x + Math.cos(a) * 4.2, 0.12, car.z + Math.sin(a) * 4.2);
       this.pointer.rotation.y = -a;
       this.pointer.scale.setScalar(1.3 + Math.sin(this.time * 6) * 0.1);
     }
@@ -579,11 +568,11 @@ export class View {
     const h = run.heli;
     this.heli.visible = this.heliShadow.visible = !!h;
     if (h) {
-      this.heli.position.set(h.x, groundY(h.x, h.z) + HELI.height + Math.sin(this.time * 2) * 0.3, h.z);
+      this.heli.position.set(h.x, HELI.height + Math.sin(this.time * 2) * 0.3, h.z);
       this.heli.rotation.set(0, -h.heading, 0.12);
       this.rotor.rotation.y = this.time * 25;
       this.rotor2.rotation.y = this.time * 25 + Math.PI / 2;
-      this.heliShadow.position.set(h.x, groundY(h.x, h.z) + 0.05, h.z);
+      this.heliShadow.position.set(h.x, 0.05, h.z);
       this.heliShadow.rotation.y = -h.heading;
     }
     for (const k of ['repair', 'boost', 'shield', 'star', 'puRing', 'puBeam', 'crate', 'bag', 'van', 'dropRing', 'dropFill', 'patrol', 'interceptor', 'wreck', 'carShadow', 'red', 'blue', 'cpRing', 'cpFill', 'cpBeacon', 'treasure', 'lootRing', 'beacon', 'bullet', 'slick', 'mine', 'spike', 'cone']) P[k].end();
@@ -667,17 +656,11 @@ export class View {
 
   /** Screen position (CSS px) of a world point, and whether it's on screen. */
   project(x: number, z: number, w: number, h: number): { x: number; y: number; on: boolean; behind: boolean } {
-    const v = this.tmp.set(x, 0.8 + groundY(x, z), z).project(this.camera);
+    const v = this.tmp.set(x, 0.8, z).project(this.camera);
     const behind = v.z > 1;
     const sx = ((v.x + 1) / 2) * w;
     const sy = ((1 - v.y) / 2) * h;
     return { x: sx, y: sy, behind, on: !behind && sx > 0 && sx < w && sy > 0 && sy < h };
-  }
-
-  /** Ground slope (rad, up is positive) under (x, z) in direction `dir`. */
-  private slope(x: number, z: number, dir: number): number {
-    const dx = Math.cos(dir) * 1.5, dz = Math.sin(dir) * 1.5;
-    return Math.atan((groundY(x + dx, z + dz) - groundY(x - dx, z - dz)) / 3);
   }
 
   /** Draw calls and triangles of the last frame (for ?stats). */
