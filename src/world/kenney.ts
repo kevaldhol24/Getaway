@@ -13,9 +13,26 @@ export const KENNEY_MODELS = [
   'sedan', 'sedan-sports', 'hatchback-sports', 'race-future', 'suv-luxury', 'police', 'van',
   'box', 'cone', 'debris-door', 'debris-bumper', 'debris-tire', 'debris-plate-a', 'debris-spoiler-a',
 ] as const;
-export type KenneyModel = (typeof KENNEY_MODELS)[number];
+/** Nature Kit (public/models/nature-kit): trees and stones for the obstacles, small plants for ground detail. */
+export const NATURE_MODELS = [
+  'tree_default', 'tree_oak', 'tree_fat', 'tree_detailed', 'tree_simple', 'tree_pineRoundA',
+  'stone_largeB', 'stone_largeC', 'stone_largeD', 'stone_largeF',
+  'grass', 'grass_large', 'grass_leafs', 'plant_bush', 'plant_bushSmall', 'flower_redA', 'flower_yellowA',
+  'flower_purpleA', 'mushroom_redGroup', 'stone_smallA',
+] as const;
+export type NatureModel = (typeof NATURE_MODELS)[number];
+export type KenneyModel = (typeof KENNEY_MODELS)[number] | NatureModel;
 
 const DIR = './models/car-kit/';
+const NATURE_DIR = './models/nature-kit/';
+/**
+ * The Nature Kit's own colours are teal and orange; ours are greener and earthier to sit on the game's grass
+ * (by material name; anything not listed keeps the kit's colour).
+ */
+const NATURE_PAINT: Record<string, number> = {
+  leafsGreen: 0x4cae3e, leafsDark: 0x2f8f4a, grass: 0x52a83a, woodBark: 0x7a5232, woodBarkDark: 0x5e3f28,
+  stone: 0xaaa59d, stoneDark: 0x8b867f, dirt: 0x9b7653, dirtDark: 0x7d5c3f,
+};
 const raw = new Map<KenneyModel, THREE.BufferGeometry>();
 
 /** Loads every model once at start-up. Never throws: on failure the game keeps its code-made models. */
@@ -23,10 +40,10 @@ export async function loadKenney(): Promise<boolean> {
   try {
     const loader = new GLTFLoader();
     const palette = await loadPalette(`${DIR}Textures/colormap.png`);
-    await Promise.all(KENNEY_MODELS.map(async (name) => {
-      const gltf = await loader.loadAsync(`${DIR}${name}.glb`);
-      raw.set(name, bake(gltf.scene, palette));
-    }));
+    await Promise.all([
+      ...KENNEY_MODELS.map(async (name) => raw.set(name, bake((await loader.loadAsync(`${DIR}${name}.glb`)).scene, palette, true))),
+      ...NATURE_MODELS.map(async (name) => raw.set(name, bake((await loader.loadAsync(`${NATURE_DIR}${name}.glb`)).scene, palette, false))),
+    ]);
     return true;
   } catch (e) {
     console.warn('Kenney models not loaded, using the built-in ones', e);
@@ -59,13 +76,16 @@ export function kenney(name: KenneyModel, length: number, paint: Paint = {}): TH
 }
 
 /** A model at the kit's own proportions times `k` (the cars are ~1.4x: 2.55 kit units to 3.6 m). Null if not loaded. */
-export function kenneyScaled(name: KenneyModel, k: number): THREE.BufferGeometry | null {
+export function kenneyScaled(name: KenneyModel, k: number, ky = k): THREE.BufferGeometry | null {
   const src = raw.get(name);
-  return src ? src.clone().scale(k, k, k) : null;
+  return src ? src.clone().scale(k, ky, k) : null;
 }
 
-/** Merges a glTF scene into one geometry: node transforms baked, turned to face +x, vertex colours from the palette. */
-function bake(scene: THREE.Object3D, palette: ImageData): THREE.BufferGeometry {
+/**
+ * Merges a glTF scene into one geometry: node transforms baked, vertex colours from the palette texture (Car Kit) or
+ * the material colour (Nature Kit, repainted by NATURE_PAINT). Vehicles (`vehicle`) are turned from +z to face +x.
+ */
+function bake(scene: THREE.Object3D, palette: ImageData, vehicle: boolean): THREE.BufferGeometry {
   scene.updateMatrixWorld(true);
   const parts: THREE.BufferGeometry[] = [];
   scene.traverse((o) => {
@@ -77,7 +97,14 @@ function bake(scene: THREE.Object3D, palette: ImageData): THREE.BufferGeometry {
     const n = g.getAttribute('position').count;
     const colors = new Float32Array(n * 3);
     const c = new THREE.Color();
-    for (let i = 0; i < n; i++) {
+    const mat = mesh.material as THREE.MeshStandardMaterial;
+    if (!mat.map || !uv) {
+      // One colour for the whole part: the material's (repainted for the Nature Kit).
+      const own = NATURE_PAINT[mat.name];
+      if (own !== undefined) c.setHex(own);
+      else c.copy(mat.color);
+      for (let i = 0; i < n; i++) colors.set([c.r, c.g, c.b], i * 3);
+    } else for (let i = 0; i < n; i++) {
       // The palette is flat swatches: the colour at the vertex's UV is the face's colour.
       const px = Math.min(palette.width - 1, Math.max(0, Math.floor(uv.getX(i) * palette.width)));
       const py = Math.min(palette.height - 1, Math.max(0, Math.floor(uv.getY(i) * palette.height)));
@@ -91,8 +118,9 @@ function bake(scene: THREE.Object3D, palette: ImageData): THREE.BufferGeometry {
     out.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     parts.push(out);
   });
-  // Kenney vehicles face +z; ours face +x. Sit the wheels on the ground.
-  const merged = mergeGeometries(parts)!.rotateY(Math.PI / 2);
+  // Kenney vehicles face +z; ours face +x. Sit everything on the ground.
+  const merged = mergeGeometries(parts)!;
+  if (vehicle) merged.rotateY(Math.PI / 2);
   merged.computeBoundingBox();
   merged.translate(0, -merged.boundingBox!.min.y, 0);
   return merged;

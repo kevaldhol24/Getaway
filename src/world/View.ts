@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Run } from '../sim/state';
 import { CAR, CARS, CHASE, HELI, type CarId } from '../sim/Tuning';
 import type { Settings } from '../core/Settings';
+import { PATCH_COLOURS, PLANTS, STONES, TREES, natureGeometry, obstacleModel, patchGeometry, patches, plants } from './nature';
 import { DEBRIS_MODELS, lightBar, playerCarGeometry, policeGeometry, propGeometry, type DebrisModel, type PoliceModel } from './vehicles';
 import {
   INTERCEPTOR_CAR, LIGHT, PATROL_CAR, PLAYER_CAR, blobTexture, grassTexture, mineGeometry, rockGeometry,
@@ -84,6 +85,7 @@ export class View {
   private pools: Record<string, Pool> = {};
   private particles: Particle[] = [];
   private debris: Debris[] = [];
+  private patchColours = PATCH_COLOURS.map((c) => new THREE.Color(c));
   private skids: { x: number; z: number; rot: number; t: number }[] = [];
   private skidTimer = 0;
   private rings: Ring[] = [];
@@ -119,8 +121,8 @@ export class View {
 
     this.scene.background = new THREE.Color(0x9fd8f0);
     this.scene.fog = new THREE.Fog(0x9fd8f0, 110, 200);
-    this.scene.add(new THREE.HemisphereLight(0xeaf6ff, 0x5b7a3a, 1.6));
-    const sun = new THREE.DirectionalLight(0xfff1d8, 2.2);
+    this.scene.add(new THREE.HemisphereLight(0xf2f8ff, 0x6a7f3c, 1.55));
+    const sun = new THREE.DirectionalLight(0xffe6c4, 2.35);
     sun.position.set(-0.5, 1, 0.35);
     this.scene.add(sun);
 
@@ -182,6 +184,10 @@ export class View {
     add('rock', new Pool(rockGeometry(), matte({ flatShading: true }), 400));
     add('tree', new Pool(treeGeometry(), matte({ flatShading: true }), 500));
     add('treeShadow', new Pool(shadowGeo, shadowMat, 500));
+    // Nature Kit trees, stones and plants (filled in when the kit is on, see reset).
+    for (const k of [...TREES, ...STONES]) add(k, new Pool(new THREE.BufferGeometry(), matte(), 500));
+    for (const k of PLANTS) add(k, new Pool(new THREE.BufferGeometry(), matte(), 400));
+    add('patch', new Pool(patchGeometry(), new THREE.MeshLambertMaterial({ depthWrite: false }), 120));
     add('patrol', new Pool(PATROL_CAR(), matte(), 40));
     add('interceptor', new Pool(INTERCEPTOR_CAR(), matte(), 40));
     add('van', new Pool(vanGeometry(), matte(), 8));
@@ -246,6 +252,10 @@ export class View {
       }
       this.pools.wreck.mesh.geometry.dispose();
       this.pools.wreck.mesh.geometry = policeGeometry('patrol', kit);
+      for (const k of [...TREES, ...STONES, ...PLANTS]) {
+        this.pools[k].mesh.geometry.dispose();
+        this.pools[k].mesh.geometry = (kit && natureGeometry(k)) || new THREE.BufferGeometry();
+      }
       for (const k of [...DEBRIS_MODELS, 'cone'] as const) {
         this.pools[k].mesh.geometry.dispose();
         this.pools[k].mesh.geometry = (kit && propGeometry(k)) || new THREE.BufferGeometry();
@@ -419,17 +429,20 @@ export class View {
     const P = this.pools;
     if (run.chunkVersion !== this.chunkVersion) {
       this.chunkVersion = run.chunkVersion;
+      const kit = this.kit;
       for (const list of run.obstacles.values())
         for (const o of list) {
-          if (o.kind === 'rock') P.rock.put(o.x, 0, o.z, o.rot, o.s);
+          if (o.kind === 'rock') (kit ? P[STONES[obstacleModel(o)]] : P.rock).put(o.x, 0, o.z, o.rot, o.s);
           else {
-            P.tree.put(o.x, 0, o.z, o.rot, o.s);
+            (kit ? P[TREES[obstacleModel(o)]] : P.tree).put(o.x, 0, o.z, o.rot, o.s);
             P.treeShadow.put(o.x + 0.6, 0.03, o.z + 0.3, 0, 4 * o.s, 1, 4 * o.s);
           }
         }
-      P.rock.end();
-      P.tree.end();
-      P.treeShadow.end();
+      if (kit) {
+        plants(run, (i, x, z, rot, sz) => P[PLANTS[i]].put(x, 0, z, rot, sz));
+        patches(run, (c, x, z, rot, sz) => P.patch.put(x, 0.015, z, rot, sz, 1, sz, this.patchColours[c]));
+      }
+      for (const k of ['rock', 'tree', 'treeShadow', 'patch', ...TREES, ...STONES, ...PLANTS]) P[k].end();
     }
 
     const car = run.car;

@@ -7,4 +7,7 @@ Car models: Car Kit by Kenney (www.kenney.nl). Creative Commons CC0 1.0. Licence
   Used: sedan, sedan-sports, hatchback-sports, race-future, suv-luxury, police, van, box, cone, debris pieces.
   Repainted in code for this game.
 
+Nature models: Nature Kit by Kenney (www.kenney.nl). Creative Commons CC0 1.0. Licence:
+  public/models/nature-kit/License.txt. Used: trees, boulders, grass, bushes, flowers, mushrooms. Repainted in code.
+
 Everything else (world, icons, effects, the old toy cars) is made in code for this game.

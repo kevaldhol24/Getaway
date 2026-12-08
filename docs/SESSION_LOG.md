@@ -13,6 +13,19 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-08: Kenney Nature Kit world (v0.24.0)
+
+- Done: the world now uses Kenney Nature Kit (CC0, fetched by the workflow): 5 kinds of tree and 4 boulders in place
+  of the code-made rocks and trees (picked by a position hash, sized to the same hit shapes), and about 34 ground
+  plants a chunk (grass tufts, bushes, flowers, mushrooms, pebbles) plus 4 flat ground patches (lighter grass, bare
+  dirt). All view-only (`src/world/nature.ts`, own seed), so the sim fingerprint is unchanged. Kit colours repainted
+  by material name to fit our green (`NATURE_PAINT` in kenney.ts). Warmer sun. Only with Car models: New.
+- Checked: screenshots of a 4-star chase with a roadblock.
+- Unfinished: not measured on Keval's phone (~200 extra small instanced meshes on screen; check `?stats`). No
+  shadows under the new trees beyond the old blob.
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.24.0)
+- Pick up here: Keval's verdict and frame rate; then worlds (snow, desert: the kit has pines, cacti, palms).
+
 ## 2026-12-08: Takedown debris and roadblock cones (v0.23.0)
 
 - Done: a takedown or wreck throws 6 Kit parts (door, bumper, tyre, plate, spoiler) that tumble, bounce and lie for

@@ -73,7 +73,8 @@ sound last. Details in `CONCEPT.md` → Planned.
 - [ ] Graphics pass: lighting, shadows, car models (within the phone budget, measured with `?stats`)
   - [x] (v0.22.0) Kenney Car Kit cars, police, vans and crates (repainted), switch in Experiments
   - [x] (v0.23.0) Crash debris from the kit when police pop (6 parts, tumble, bounce, lie 4 s); cones on roadblocks
-  - [ ] Lighting, ground variety, effects
+  - [x] (v0.24.0) Kenney Nature Kit trees and boulders, ground plants and dirt patches, warmer light
+  - [ ] Effects (dust, skid marks), measured on the phone
 - [ ] Worlds: snow, desert and more (own ground, obstacles, feel)
 - [ ] Slow motion when busted
 - [ ] Menus polish: title, settings (sound, shake, quality), pause, results
