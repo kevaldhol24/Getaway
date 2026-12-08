@@ -16,9 +16,11 @@ export interface RunOptions {
   mode: 'chase' | 'heist';
   obstacles: boolean;
   drift: boolean;
+  /** Hills and lakes (experiment): uneven ground you can jump off, lakes that slow you. */
+  terrain: boolean;
 }
 
-export const DEFAULT_OPTIONS: RunOptions = { mode: 'chase', obstacles: true, drift: true };
+export const DEFAULT_OPTIONS: RunOptions = { mode: 'chase', obstacles: true, drift: true, terrain: false };
 
 /**
  * A checkpoint (chase mode). `fill` 0..1; done at 1. Kinds: `park` (stay inside), `drift` (fills only while you drift
@@ -167,6 +169,8 @@ export interface Run {
   loadout: Loadout;
   options: RunOptions;
   /** Police skill 0..1 from the player's level (POLICE_SKILL). */
+  /** Hills: how fast the car was climbing last step (m/s), while on the ground (for take-offs at crests). */
+  climb: number;
   skill: number;
   car: Car;
   /** Steering this step: -1 left (anticlockwise), 0 straight, 1 right. */
@@ -241,6 +245,7 @@ export function newRun(seed: number, loadout: Loadout = EMPTY_LOADOUT, options: 
     loadout,
     options,
     skill: policeSkill(loadout.level ?? 1),
+    climb: 0,
     car,
     steer: 0,
     boost: false,

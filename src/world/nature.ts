@@ -1,3 +1,4 @@
+import { inWater } from '../sim/terrain';
 import * as THREE from 'three';
 import type { Obstacle, Run } from '../sim/state';
 import { WORLD } from '../sim/Tuning';
@@ -51,7 +52,8 @@ export function plants(run: Run, out: (i: number, x: number, z: number, rot: num
       let pick = rng() * total;
       let i = 0;
       while ((pick -= PLANT_WEIGHTS[i]) > 0) i++;
-      out(i, (cx + rng()) * WORLD.chunk, (cz + rng()) * WORLD.chunk, rng() * Math.PI * 2, 0.75 + rng() * 0.6);
+      const x = (cx + rng()) * WORLD.chunk, z = (cz + rng()) * WORLD.chunk, rot = rng() * Math.PI * 2, size = 0.75 + rng() * 0.6;
+      if (!inWater(run, x, z)) out(i, x, z, rot, size);
     }
   }
 }

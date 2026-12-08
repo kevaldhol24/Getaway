@@ -16,6 +16,7 @@ import { weapons } from './weapons';
 import { updateChunks } from './world';
 import { movePolice } from './police/drive';
 import { powerups } from './powerups';
+import { terrainBefore, terrainStep } from './terrain';
 import { gone, keepPatrols, spawnPolice } from './police/spawn';
 
 /** Advances a run by one fixed step. Does nothing after the bust. */
@@ -27,7 +28,9 @@ export function step(run: Run, dt = STEP): void {
   if (updateChunks(run)) run.chunkVersion++;
 
   const heist = run.options.mode === 'heist';
+  const ground = terrainBefore(run);
   moveCar(run, dt);
+  terrainStep(run, ground, dt);
   updateHeat(run, dt);
   spawnPolice(run, dt);
   if (heist) {

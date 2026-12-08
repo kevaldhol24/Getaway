@@ -13,6 +13,23 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-08: Experiment, hills and lakes (v0.26.0)
+
+- Done: Keval's experiment, behind Settings → Experiments → Hills and lakes (on by default so he can try it; the
+  sim default `RunOptions.terrain` is off, so the fingerprint is unchanged). `src/sim/terrain.ts`: ground height
+  from seeded smooth noise (hills ±3 m about 34 m across, small bumps, flat round the start), lakes where a
+  large-scale noise dips the ground below the water line. The car follows slopes and takes off where a crest drops
+  away faster than gravity (about 2 jumps a minute at top speed, 9 with turbo, up to ~6 m high); in the air it
+  flies over rocks. Lakes (about 11% of the land): cars float on top but slow to 40% speed; no rocks, trees, plants
+  or checkpoints in them. View: `src/world/terrainMesh.ts` (a 300 m grid round the camera, rebuilt each 3 m,
+  sun-side shading, sandy shores, a water plane); everything drawn sits on the ground; the car tilts with slopes;
+  flat marks (rings, skids) draw over the ground; no tree shadows or ground patches with hills.
+- Tuning: `TERRAIN` in Tuning.ts.
+- Unfinished: police don't tilt on slopes (they clip a little) and never jump; bot balance not run with hills;
+  not measured on the phone (the grid rebuild is ~10k height samples every 3 m driven).
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.26.0)
+- Pick up here: Keval's verdict: keep (then police tilt, balance), tune, or switch off.
+
 ## 2026-12-08: Clear HUD, siren glows, two turbos, busted cinematic (v0.25.0)
 
 - Done (Keval's playtest notes): the top and bottom middle of the screen are now clear. Health, stars and cash sit

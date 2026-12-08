@@ -386,3 +386,24 @@ export const MISSIONS = {
   combo: { goals: [2, 3, 4, 5], reward: 80, perRun: true },
   cash: { goals: [100, 200, 350, 500], reward: 80, perRun: true },
 };
+
+/**
+ * Hills and lakes (Experiment, Keval 8 Dec 2026). Heights in m. Rolling hills from smooth noise; crests throw a fast
+ * car into the air. Lakes are deep dips in the ground filled to `water`; cars float on top but slow down a lot.
+ */
+export const TERRAIN = {
+  /** Big hills: height either way and size (m across a bump). */
+  hill: 3, hillSize: 34,
+  /** Small bumps on top. */
+  bump: 0.7, bumpSize: 13,
+  /** Lakes: how common (noise above this is lake), how big the noise blobs are, how deep the dip. */
+  lakeAbove: 0.7, lakeSize: 80, lakeDepth: 8,
+  /** Water surface height: below the lowest hill valley (-3.7), so only lake dips hold water. */
+  water: -4.2,
+  /** Flat ground round the start: fully flat within `flatStart`, full hills from `flatStart` + `flatFade`. */
+  flatStart: 18, flatFade: 30,
+  /** Top speed in water (fraction of normal) and how fast speed above it bleeds off (per s). */
+  waterSpeed: 0.4, waterDrag: 2.5,
+  /** Checkpoints: tries to find a spot out of the water. */
+  dryTries: 8,
+};

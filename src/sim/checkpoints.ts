@@ -1,5 +1,6 @@
 /** Chase-mode checkpoints: the four kinds (park, drift, smash, grab), filling them, and placing the next one. */
-import { CAR, CARS, CHASE, CRASH_PHYSICS as CP, XP } from './Tuning';
+import { CAR, CARS, CHASE, CRASH_PHYSICS as CP, TERRAIN, XP } from './Tuning';
+import { inWater } from './terrain';
 import { contactCircle, resolve } from './collide';
 import { carShape } from './common';
 import { alert, updateStars } from './heat';
@@ -58,9 +59,15 @@ function newCheckpoint(run: Run): void {
   // Anywhere ahead-ish: the rocks and trees in the area are cleared below (and kept out of chunks made later; see
   // `world.ts`), so there's no need to hunt for an empty spot. That hunt used to miss: checkpoints sit 100-170 m away,
   // often in chunks not made yet, so the spot looked empty and rocks appeared inside it when the chunk was made.
-  const dist = CHASE.near + run.rng() * (CHASE.far - CHASE.near);
-  const a = car.heading + (run.rng() * 2 - 1) * 2;
-  const at = { x: car.x + Math.cos(a) * dist, z: car.z + Math.sin(a) * dist };
+  let dist = 0;
+  let at = { x: 0, z: 0 };
+  // Hills and lakes: a few tries for a spot out of the water (off, the first try always stands).
+  for (let tries = 0; tries < TERRAIN.dryTries; tries++) {
+    dist = CHASE.near + run.rng() * (CHASE.far - CHASE.near);
+    const a = car.heading + (run.rng() * 2 - 1) * 2;
+    at = { x: car.x + Math.cos(a) * dist, z: car.z + Math.sin(a) * dist };
+    if (!inWater(run, at.x, at.z)) break;
+  }
   const crates = kind === 'smash' ? pile(at.x, at.z, run.rng() * Math.PI * 2) : [];
   const timeLeft = (dist / CAR.speed) * CHASE.grabTime + CHASE.grabSpare;
   run.checkpoint = { kind, x: at.x, z: at.z, r, fill: 0, crates, timeLeft, cool: 0 };
