@@ -21,6 +21,9 @@ const DEBRIS = { pieces: 6, speed: 9, life: 4, max: 60, scale: 1.3 };
  * that side, `spread` m towards each end of the car.
  */
 const CONE = { out: 2.1, spread: 1.1 };
+/** Busted cinematic: how much closer the camera ends (0.55 = 55% nearer) and how far it circles (radians). */
+const CINE_ZOOM = 0.55;
+const CINE_TURN = 0.5;
 
 /** One instanced mesh: call `put` for each copy this frame, then `end`. */
 /** Checkpoint colours by kind: park green, drift pink, smash orange, grab gold. */
@@ -98,6 +101,8 @@ export class View {
   private shake = 0;
   private speedZoom = 0.6;
   private pointer: THREE.Mesh;
+  /** Busted cinematic, 0 to 1 (set by main): the camera closes in on the car and circles it slowly. */
+  cinematic = 0;
   private heli: THREE.Group;
   private carId: CarId = 'getaway';
   /** Kenney Car Kit models on (Settings → Experiments → Car models). */
@@ -243,6 +248,7 @@ export class View {
    * vehicles between the Kenney models and the code-made ones.
    */
   reset(carId: CarId = 'getaway', kit = this.kit): void {
+    this.cinematic = 0;
     if (kit !== this.kit) {
       this.kit = kit;
       this.carId = '' as CarId;
@@ -391,7 +397,9 @@ export class View {
   private updateCamera(run: Run, s: Settings, dt: number): void {
     const car = run.car;
     const lead = 0.55;
-    const want = this.tmp.set(car.x + car.vx * lead, 0, car.z + car.vz * lead);
+    // The busted cinematic drops the look-ahead (the car stands in the middle), zooms in and circles a little.
+    const cine = this.cinematic * this.cinematic * (3 - 2 * this.cinematic);
+    const want = this.tmp.set(car.x + car.vx * lead * (1 - cine), 0, car.z + car.vz * lead * (1 - cine));
     if (this.camTarget.lengthSq() === 0) this.camTarget.copy(want);
     this.camTarget.lerp(want, Math.min(1, dt * 4));
     const portrait = this.camera.aspect < 1;
@@ -400,14 +408,14 @@ export class View {
     // Wide range (Keval, v0.8.2): close when slow so low speed still feels quick, well out at top speed and turbo.
     const wantZoom = 0.6 + 0.5 * Math.min(1.4, speed / CAR.speed);
     this.speedZoom += (wantZoom - this.speedZoom) * Math.min(1, dt * (wantZoom < this.speedZoom ? 3 : 1.2));
-    const dist = { near: 32, mid: 42, far: 54 }[s.zoom] * (portrait ? 1.35 : 1) * this.speedZoom;
+    const dist = { near: 32, mid: 42, far: 54 }[s.zoom] * (portrait ? 1.35 : 1) * this.speedZoom * (1 - CINE_ZOOM * cine);
     const tilt = THREE.MathUtils.degToRad(s.tilt);
     // The camera sits "behind": south when north-up, behind the car when it turns with it.
     let yaw = Math.PI / 2;
     if (s.rotate) {
       const target = car.heading + Math.PI;
       this.camYaw += Math.atan2(Math.sin(target - this.camYaw), Math.cos(target - this.camYaw)) * Math.min(1, dt * 3);
-      yaw = this.camYaw;
+      yaw = this.camYaw + CINE_TURN * cine;
     } else this.camYaw = car.heading + Math.PI;
     const flat = s.tilt >= 89 ? 0.01 : Math.cos(tilt) * dist;
     const cam = this.camera;
@@ -492,7 +500,7 @@ export class View {
     }
     const c = run.checkpoint;
     const d = c ? Math.hypot(c.x - car.x, c.z - car.z) : 0;
-    this.pointer.visible = !!c && d > c.r;
+    this.pointer.visible = !!c && d > c.r && run.mode === 'playing';
     if (c) {
       const a = Math.atan2(c.z - car.z, c.x - car.x);
       this.pointer.position.set(car.x + Math.cos(a) * 4.2, 0.12, car.z + Math.sin(a) * 4.2);

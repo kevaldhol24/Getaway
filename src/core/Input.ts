@@ -33,17 +33,18 @@ export class Input {
     addEventListener('pointercancel', up);
   }
 
-  private turboButton = false;
+  /** Turbo buttons held now (there's one in each bottom corner). */
+  private turboHeld = new Set<HTMLElement>();
 
   /** Hooks an on-screen button that holds turbo while pressed. */
   bindTurbo(el: HTMLElement): void {
     const on = (e: PointerEvent) => {
       e.preventDefault();
-      this.turboButton = true;
+      this.turboHeld.add(el);
       el.classList.add('on');
     };
     const off = () => {
-      this.turboButton = false;
+      this.turboHeld.delete(el);
       el.classList.remove('on');
     };
     el.addEventListener('pointerdown', on);
@@ -54,7 +55,7 @@ export class Input {
 
   /** Turbo held: X or Space, or the on-screen button. */
   boost(): boolean {
-    return this.turboButton || this.keys.has('KeyX') || this.keys.has('Space');
+    return this.turboHeld.size > 0 || this.keys.has('KeyX') || this.keys.has('Space');
   }
 
   /** -1 left (anticlockwise), 0 straight, 1 right. */

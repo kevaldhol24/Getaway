@@ -13,6 +13,9 @@ const time = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t) % 60).
 /** What an edge arrow points at: a chaser, loot, the checkpoint, or a power-up (by kind). */
 export type ArrowKind = 'police' | 'loot' | 'cp' | PowerKind;
 
+/** A siren glow on the screen edge for a chaser out of view: where, which colour now, how strong (0-1). */
+export type Glow = { x: number; y: number; red: boolean; strength: number };
+
 export type ScreenId = 'garage' | 'busted' | 'pause';
 
 /** The HUD and the screens (garage, heist crate, busted, pause): plain DOM over the canvas. */
@@ -22,14 +25,16 @@ export class Hud {
   private cp = $('.cp');
   private cpFill = $('.cp .fill');
   private cpLabel = $('.cp span');
-  private turboBtn = $('#btn-turbo');
+  private turboBtns = [...document.querySelectorAll<HTMLElement>('.turbo')];
   private speedo = $('.speedo');
   private speedNum = $('.speedo b');
   private speedArc = $('.speedo .arc') as unknown as SVGPathElement;
   private goalChip = $('.goal-chip');
   private goalIcon = $('.goal-chip .ico');
   private goalKind = $('.goal-chip .goal-kind');
-  private goalDist = $('.goal-chip .goal-dist');
+  private goalDist = $('.goal-dist');
+  private glowBox = $('.glows');
+  private glowEls: HTMLElement[] = [];
   private goalCount = $('.goal-chip .goal-count');
   private goalIconName = '';
   private bustBar = $('.bustbar');
@@ -85,7 +90,6 @@ export class Hud {
         this.goalChip.dataset.kind = c.kind;
       }
       this.goalKind.textContent = cpLabel(c);
-      this.goalDist.textContent = `${Math.round(Math.hypot(c.x - run.car.x, c.z - run.car.z))} m`;
       this.goalCount.textContent = `#${run.checkpoints + 1}`;
     }
     const inside = !!c && Math.hypot(run.car.x - c.x, run.car.z - c.z) < c.r;
@@ -93,9 +97,11 @@ export class Hud {
     if (c) this.cpLabel.textContent = c.kind === 'drift' ? 'DRIFT!' : c.kind === 'smash' ? 'SMASH!' : 'CHECKPOINT';
     this.cpFill.style.width = `${(c?.fill ?? 0) * 100}%`;
     const boosting = run.freeTurbo > 0 || (run.boost && run.turbo > 0);
-    this.turboBtn.style.setProperty('--t', String(run.freeTurbo > 0 ? 1 : run.turbo));
-    this.turboBtn.classList.toggle('on', boosting);
-    this.turboBtn.classList.toggle('empty', run.turbo < 0.05 && run.freeTurbo <= 0);
+    for (const b of this.turboBtns) {
+      b.style.setProperty('--t', String(run.freeTurbo > 0 ? 1 : run.turbo));
+      b.classList.toggle('on', boosting);
+      b.classList.toggle('empty', run.turbo < 0.05 && run.freeTurbo <= 0);
+    }
     const powers = (run.shield > 0 ? `<span class="shield">${ICONS.shield}${Math.ceil(run.shield)}</span>` : '') + (run.freeTurbo > 0 ? `<span class="boost">${ICONS.bolt}${Math.ceil(run.freeTurbo)}</span>` : '');
     if (powers !== this.powersText) this.powers.innerHTML = this.powersText = powers;
     // Arcade speedometer: game m/s shown ×5.2 as km/h (top ~125, turbo ~180).
@@ -170,14 +176,55 @@ export class Hud {
     });
   }
 
+  /** Siren glows on the screen edges for chasers out of view. */
+  setGlows(list: Glow[]): void {
+    while (this.glowEls.length < list.length) {
+      const el = document.createElement('div');
+      el.className = 'glow';
+      this.glowBox.appendChild(el);
+      this.glowEls.push(el);
+    }
+    this.glowEls.forEach((el, i) => {
+      const g = list[i];
+      el.style.opacity = g ? String(g.strength) : '0';
+      if (!g) return;
+      el.className = `glow ${g.red ? 'red' : 'blue'}`;
+      el.style.transform = `translate(${g.x}px, ${g.y}px)`;
+    });
+  }
+
+  /** The checkpoint distance by the arrow on the ground (null hides it). */
+  setGoalDist(x: number, y: number, text: string | null): void {
+    this.goalDist.classList.toggle('on', text !== null);
+    if (text === null) return;
+    if (this.goalDist.textContent !== text) this.goalDist.textContent = text;
+    this.goalDist.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+  }
+
   setPerf(text: string | null): void {
     this.perf.classList.toggle('on', text !== null);
     if (text !== null) this.perf.textContent = text;
   }
 
+  /** The busted cinematic: grey world, big word (null ends it). */
+  wrecked(by: 'damage' | 'cornered' | null, sub = ''): void {
+    const el = $('#wrecked');
+    document.body.classList.toggle('wrecked', by !== null);
+    el.classList.toggle('hidden', by === null);
+    $('#hud').classList.toggle('hidden', by !== null);
+    if (by === null) return;
+    el.dataset.by = by;
+    $('#wrecked .w-text').textContent = by === 'cornered' ? 'Busted' : 'Wrecked';
+    $('#wrecked .w-sub').textContent = sub;
+    // Restart the slam animation each time.
+    el.classList.add('hidden');
+    void el.offsetWidth;
+    el.classList.remove('hidden');
+  }
+
   show(id: ScreenId | null): void {
     for (const s of ['garage', 'busted', 'pause']) $(`#${s}`).classList.toggle('hidden', s !== id);
-    $('#hud').classList.toggle('hidden', id === 'garage' || (id === 'pause' && $('#pause').dataset.from === 'garage'));
+    $('#hud').classList.toggle('hidden', id === 'garage' || id === 'busted' || (id === 'pause' && $('#pause').dataset.from === 'garage'));
   }
 
 

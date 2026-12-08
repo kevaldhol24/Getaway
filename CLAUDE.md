@@ -66,7 +66,8 @@ Use the `session-end` skill for this. A session that doesn't update the docs lea
 - **No ads during a run, ever.** Rewarded revive / double cash; interstitials only between runs, never before the
   session's first run.
 - **No instant deaths:** every shot is marked on the ground first; nothing kills from full health in one hit.
-- Police never spawn on screen; off-screen threats and pickups get edge arrows.
+- Police never spawn on screen; police off screen light the screen edge red/blue, pickups get edge arrows. Keep the
+  top and bottom middle of the screen free of HUD (that's where you look).
 
 ## Code rules
 

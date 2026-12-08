@@ -38,7 +38,10 @@ const touchHint = document.getElementById('touch-hint')!;
 const pauseEl = document.getElementById('pause')!;
 
 let run: Run = newRun(1);
-let phase: 'garage' | 'playing' | 'paused' | 'busted' = 'garage';
+let phase: 'garage' | 'playing' | 'paused' | 'wrecked' | 'busted' = 'garage';
+/** Busted cinematic: seconds it lasts, when a tap may skip it, and how slow the world moves meanwhile. */
+const WRECK = { time: 2.8, skipAfter: 0.9, slowmo: 0.3 };
+let wreckT = 0;
 let acc = 0;
 let last = performance.now();
 let firstRun = true;
@@ -58,6 +61,7 @@ const hiddenWeapons = (): WeaponId[] => (settings.mode === 'chase' ? ['gun', 'oi
 /** Opens (or refreshes, `fresh` false, after a purchase) the garage. */
 function showGarage(fresh = true): void {
   phase = 'garage';
+  document.body.classList.remove('wrecked');
   // A hidden weapon frees its slot (it stays owned, so switching it back on restores it).
   const hidden = hiddenWeapons();
   profile.equipped = profile.equipped.filter((id) => !hidden.includes(id));
@@ -75,6 +79,7 @@ function showGarage(fresh = true): void {
 
 function start(): void {
   void goFullscreen();
+  document.body.classList.remove('wrecked');
   // Drive takes the car on the turntable when you own it.
   if (phase === 'garage' && profile.cars.includes(garage.viewedCar()) && profile.carId !== garage.viewedCar()) {
     profile.carId = garage.viewedCar();
@@ -95,8 +100,10 @@ function start(): void {
   }
 }
 
+/** Busted: the run is banked at once (so closing the tab loses nothing), then the cinematic plays. */
 function endRun(): void {
-  phase = 'busted';
+  phase = 'wrecked';
+  wreckT = 0;
   const score = scoreOf(run, SCORE.perSecond, SCORE.perTakedown, SCORE.perCash);
   const { levels, unlocked, missions } = bankRun(profile, run, score);
   saveProfile(profile);
@@ -104,8 +111,20 @@ function endRun(): void {
     score, best: profile.best, levels, level: profile.level, xp: profile.xp, xpNext: xpToNext(profile.level),
     unlocked: unlocked.filter((id) => !hiddenWeapons().includes(id)), missions,
   });
+  const takedowns = `${run.takedowns} takedown${run.takedowns === 1 ? '' : 's'}`;
+  hud.wrecked(run.bustedBy ?? 'damage', `${Math.floor(run.time / 60)}:${String(Math.floor(run.time) % 60).padStart(2, '0')}  ·  ${takedowns}`);
+}
+
+/** After the cinematic (or a tap), the score card. */
+function showResults(): void {
+  if (phase !== 'wrecked') return;
+  phase = 'busted';
+  hud.wrecked(null);
+  // The score card sits over the grey, close-up world.
+  document.body.classList.add('wrecked');
   hud.show('busted');
 }
+addEventListener('pointerdown', () => phase === 'wrecked' && wreckT > WRECK.skipAfter && showResults());
 
 // ---------- pause and settings ----------
 
@@ -125,6 +144,7 @@ function pause(on: boolean): void {
 input.onKey = (code) => {
   if ((code === 'Space' || code === 'Enter') && phase === 'garage') start();
   else if ((code === 'Space' || code === 'Enter') && phase === 'busted') showGarage();
+  else if ((code === 'Space' || code === 'Enter') && phase === 'wrecked' && wreckT > WRECK.skipAfter) showResults();
   else if (code === 'KeyP') pause(phase === 'playing');
   else if (phase === 'garage') garage.key(code);
 };
@@ -132,13 +152,14 @@ document.getElementById('btn-drive')!.addEventListener('click', start);
 document.getElementById('btn-again')!.addEventListener('click', start);
 document.getElementById('btn-garage')!.addEventListener('click', () => showGarage());
 document.getElementById('btn-pause')!.addEventListener('click', () => pause(true));
-input.bindTurbo(document.getElementById('btn-turbo')!);
+for (const id of ['btn-turbo-l', 'btn-turbo-r']) input.bindTurbo(document.getElementById(id)!);
 document.getElementById('btn-settings')!.addEventListener('click', () => menu.open('garage'));
 document.getElementById('btn-resume')!.addEventListener('click', () => (pauseEl.dataset.from === 'garage' ? showGarage(false) : pause(false)));
 document.getElementById('btn-quit')!.addEventListener('click', () => {
   run.car.hp = 0;
   run.mode = 'busted';
   endRun();
+  showResults();
 });
 document.addEventListener('visibilitychange', () => document.hidden && pause(true));
 autoFullscreen();
@@ -169,13 +190,19 @@ function frame(now: number): void {
     if (run.mode === 'busted') endRun();
   }
 
+  if (phase === 'wrecked') {
+    wreckT += dt;
+    view.cinematic = Math.min(1, wreckT / WRECK.time);
+    if (wreckT >= WRECK.time) showResults();
+  }
+
   // The garage shows the car on its turntable instead of the world.
   if (phase === 'garage') showroom.render(view.renderer, dt);
-  else view.render(run, settings, phase === 'playing' || phase === 'busted' ? dt : 0);
+  else view.render(run, settings, phase === 'playing' || phase === 'busted' ? dt : phase === 'wrecked' ? dt * WRECK.slowmo : 0);
   run.events.length = 0;
   if (phase !== 'garage') {
     hud.update(run);
-    edgeArrows(run, view, hud);
+    edgeArrows(run, view, hud, last / 1000);
   } else hud.setArrows([]);
   const held = input.held();
   touchHint.querySelector('.left')!.classList.toggle('on', phase === 'playing' && held.left);

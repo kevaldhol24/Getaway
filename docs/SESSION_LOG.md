@@ -13,6 +13,22 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-08: Clear HUD, siren glows, two turbos, busted cinematic (v0.25.0)
+
+- Done (Keval's playtest notes): the top and bottom middle of the screen are now clear. Health, stars and cash sit
+  top left; the clock, pause, goal chip and checkpoint/busting bars sit top right. There's a turbo button in each
+  bottom corner (boost with one thumb, steer with the other), with the speedometer above the right one and power-ups
+  above the left one. Police off screen no longer get arrows: the screen edge glows red and blue on their side, and
+  brighter when they're close. The checkpoint's edge arrow is gone; its distance floats by the arrow on the ground
+  beside the car. Toasts moved to the lower middle. When busted: the run is banked at once, the world turns grey,
+  slows to 30% and the camera closes in and circles for 2.8 s (a tap skips after 0.9 s) under a big slanted
+  WRECKED (red) or BUSTED (blue, when cornered); then the score card shows over the grey close-up.
+- Checked: screenshots of a 4-star chase, the cinematic and the score card.
+- Unfinished: CSS grayscale on the canvas during the cinematic is untested for frame rate on a phone (it lasts only
+  until the next run).
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.25.0)
+- Pick up here: Keval's verdict on the layout; then worlds.
+
 ## 2026-12-08: Kenney Nature Kit world (v0.24.0)
 
 - Done: the world now uses Kenney Nature Kit (CC0, fetched by the workflow): 5 kinds of tree and 4 boulders in place
