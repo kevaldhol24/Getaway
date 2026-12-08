@@ -16,7 +16,7 @@ jobs:
         run: |
           set -e
           mkdir -p assets-src
-          for pack in car-kit racing-kit; do
+          for pack in nature-kit; do
             page=$(curl -sL "https://kenney.nl/assets/$pack")
             echo "$page" | grep -oiE '[^"'"'"' ]*\.zip[^"'"'"' ]*' | sort -u | head -5
             url=$(echo "$page" | grep -oiE '[^"'"'"' ]*\.zip' | head -1)
@@ -32,7 +32,7 @@ jobs:
             unzip -q -o "/tmp/$pack.zip" -d "assets-src/$pack"
           done
           # Keep only what the game can use: GLB models, textures and the licence.
-          find assets-src -type f ! \( -iname '*.glb' -o -iname '*.png' -o -iname 'License*' \) -delete
+          find assets-src -type f ! \( -iname '*.glb' -o -iname '*.gltf' -o -iname '*.bin' -o -iname '*.png' -o -iname 'License*' \) -delete
           find assets-src -type d -empty -delete
           du -sh assets-src/*
       - name: Commit
@@ -40,5 +40,5 @@ jobs:
           git config user.name kevaldhol24
           git config user.email 79499164+kevaldhol24@users.noreply.github.com
           git add assets-src
-          git commit -m "Kenney car and racing kits (CC0), fetched by workflow"
+          git commit -m "Kenney packs (CC0), fetched by workflow"
           git push
