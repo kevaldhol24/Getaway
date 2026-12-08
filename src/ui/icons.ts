@@ -17,6 +17,7 @@ export const ICONS = {
   smash: svg('<rect x="3" y="11" width="8" height="8" rx="1" fill="currentColor"/><rect x="13" y="11" width="8" height="8" rx="1" fill="currentColor"/><rect x="8" y="3" width="8" height="7" rx="1" fill="currentColor" transform="rotate(-12 12 6)"/>'),
   grab: svg('<rect x="4" y="8" width="16" height="12" rx="2" fill="currentColor"/><path d="M8 8V6a4 4 0 0 1 8 0v2" fill="none" stroke="currentColor" stroke-width="2.6"/>'),
   shield: svg('<path d="M12 2l9 3.5V11c0 5.5-3.8 9.6-9 11-5.2-1.4-9-5.5-9-11V5.5z" fill="currentColor"/>'),
+  gear: svg('<path d="M10.3 2h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9L2 13.7v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8z" fill="currentColor"/><circle cx="12" cy="12" r="3.6" fill="#07051a"/>'),
   /** Edge arrow: a chunky chevron pointing up (the HUD rotates it). */
   arrow: svg('<path d="M16 2L30 26 16 20 2 26z" fill="currentColor" stroke="#0b141c" stroke-width="2.5" stroke-linejoin="round"/>', '0 0 32 28'),
 } as const;

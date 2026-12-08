@@ -39,26 +39,24 @@
 </div>
 
 <div class="screen" id="garage">
-  <div class="panel garage">
-    <div class="g-head">
-      <div>
-        <h1>Getaway</h1>
-        <div class="g-level"><span class="lvl">Level 1</span><div class="xpbar"><div class="fill"></div></div><span class="xptext"></span></div>
-      </div>
-      <div class="g-cash">$0</div>
-    </div>
-    <p class="g-tip chase-tip">Reach the <b>checkpoints</b> (follow the green arrow) and <b>stay inside the circle</b> until it fills. The police never stop coming, and there are more of them over time. Drift to shake them off and make them crash. Hold <b>Turbo</b> (the button, X or Space) for a burst of speed. Spend your cash on car upgrades between drives.</p>
-    <p class="g-tip heist-tip">Grab the <b>gold crates</b> (follow the gold arrow). Every robbery and every wrecked police car raises your <b>wanted level</b>. Get away from the police for a few seconds and it cools down. Don't let them box you in: stopped and pinned means busted. Buy and upgrade weapons here between runs.</p>
-    <h3 class="g-sec">Missions</h3>
-    <div class="g-list" id="g-missions"></div>
-    <h3 class="g-sec">Cars</h3>
-    <div class="g-cars" id="g-cars"></div>
-    <h3 class="w-head">Weapons <span class="slots"></span></h3>
-    <div class="g-list" id="g-weapons"></div>
-    <h3 class="g-sec">Upgrades</h3>
-    <div class="g-list" id="g-car"></div>
-    <button class="primary" id="btn-drive">Drive</button>
-    <div class="g-foot"><button class="link" id="btn-settings">Settings</button><span class="best"></span></div>
+  <div class="g-top">
+    <div class="g-level"><div class="g-badge"><span class="lvlnum">1</span></div><div><div class="xpbar"><div class="fill"></div></div><div class="lvl">Level 1</div></div></div>
+    <div class="g-right"><span class="pill g-best"></span><span class="pill money"><i class="ico" data-icon="cash"></i><b class="g-cash">0</b></span><button class="icon round" id="btn-settings" aria-label="Settings"><i class="ico" data-icon="gear"></i></button></div>
+  </div>
+  <div class="g-stage" id="g-stage">
+    <div class="g-car"><div class="g-name"></div><div class="g-about"></div></div>
+    <button class="g-nav prev" aria-label="Previous car">‹</button>
+    <button class="g-nav next" aria-label="Next car">›</button>
+    <div class="g-dots"></div>
+    <div class="g-pick"></div>
+  </div>
+  <div class="g-panel g-missions"><h3>Missions</h3><div id="g-missions"></div></div>
+  <div class="g-panel g-stats" id="g-stats"></div>
+  <p class="g-tip chase-tip">Reach the checkpoints (green arrow) and stay in the circle. Drift to shake the police. Hold Turbo for speed.</p>
+  <p class="g-tip heist-tip">Grab the gold crates. Lose the police to cool down. Don't get boxed in.</p>
+  <div class="g-bottom">
+    <div class="g-cards" id="g-cards"></div>
+    <button class="primary g-drive" id="btn-drive">Drive</button>
   </div>
 </div>
 

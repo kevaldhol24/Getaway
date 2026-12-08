@@ -13,6 +13,21 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-08: UI step 2, neon garage (v0.20.0)
+
+- Done: new garage, laid out like the Option B mockup. `src/world/Showroom.ts`: a separate small scene drawn instead
+  of the world while in the garage (dark room, fading cyan grid floor, turntable with a glowing rim, cyan/pink rim
+  lights, the real car model dropping in when you switch). Drag spins it, a quick flick or the arrows (or arrow keys)
+  switch car. `src/ui/garageScreen.ts` (moved out of Hud.ts) + `src/ui/garage.css`: level diamond + XP bar, best,
+  cash, settings gear; missions left, stats right; Select / Buy $ / Driving under the car with owned-car dots;
+  upgrade cards along the bottom (whole card buys, pips, MAX); big slanted Drive. First-run tip above the cards.
+- Checked: screenshots at 844x390, 740x360, 1280x720; a scripted flow (buy Zippy, select, upgrade, drive, bust,
+  back to the garage, settings) works.
+- Unfinished: results and pause/settings only have the new colours (UI step 3). Heist weapons as cards not
+  screenshot-checked (Heist is an experiment).
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.20.0)
+- Pick up here: UI step 3, results (count-up, XP bar, level-up badge), pause and settings in the neon style.
+
 ## 2026-12-08: Neon Street look (v0.19.1)
 
 - Done: three UI mockups shown to Keval (Cartoon Arcade, Neon Street, Police Tape; garage + HUD each). He picked

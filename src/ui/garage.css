@@ -1,0 +1,89 @@
+/* Garage (UI step 2, Neon Street, v0.20.0). Landscape phone first. The 3D turntable (world/Showroom.ts) is drawn on
+   the canvas behind; this layer puts the panels round it: level and cash on top, missions left, stats right, upgrade
+   cards and Drive along the bottom. The stage in the middle takes drags (spin) and flicks (next car). */
+
+#garage { display: block; background: radial-gradient(ellipse at 50% 45%, transparent 40%, rgba(5, 3, 18, 0.55)); padding: 0; font-family: var(--display); font-style: italic; }
+#garage.hidden { display: none; }
+#garage h3 { margin: 0 0 6px; font-size: 14px; font-weight: 400; letter-spacing: 2px; text-transform: uppercase; color: var(--neon); text-shadow: 0 0 8px rgba(34, 230, 255, 0.6); }
+
+/* Top bar: level badge (a neon diamond) with the XP bar, then best score, cash and settings on the right. */
+.g-top { position: absolute; left: max(14px, env(safe-area-inset-left)); right: max(14px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); display: flex; justify-content: space-between; align-items: center; z-index: 2; }
+.g-level { display: flex; align-items: center; gap: 14px; }
+.g-badge { width: 40px; height: 40px; margin-left: 4px; display: grid; place-items: center; transform: rotate(45deg); border: 2px solid var(--pink); background: rgba(40, 0, 50, 0.75); box-shadow: 0 0 12px var(--pink), inset 0 0 8px rgba(255, 43, 214, 0.5); }
+.g-badge span { transform: rotate(-45deg); font-size: 19px; font-style: italic; color: #fff; text-shadow: 0 0 6px var(--pink); }
+.g-level .xpbar { width: 170px; height: 10px; background: rgba(255, 255, 255, 0.1); transform: skewX(-20deg); overflow: hidden; }
+.g-level .xpbar .fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--pink), var(--neon)); box-shadow: 0 0 8px var(--neon); }
+.g-level .lvl { margin-top: 5px; font-size: 13px; color: #fff; }
+.g-level .cops { color: var(--neon); font-weight: 400; }
+.g-right { display: flex; align-items: center; gap: 8px; }
+.g-right .pill { font-size: 19px; }
+.g-best { color: var(--gold); text-shadow: 0 0 8px rgba(255, 227, 92, 0.6); font-size: 15px !important; padding: 6px 12px !important; }
+.g-right .icon.round .ico { width: 22px; height: 22px; }
+
+/* The middle: car name and blurb on top, arrows either side, owned-cars dots and Select/Buy under the car. */
+.g-stage { position: absolute; inset: 0; z-index: 0; touch-action: none; }
+.g-car { position: absolute; left: 0; right: 0; top: max(58px, 15vh); text-align: center; pointer-events: none; }
+.g-name { font-size: 34px; letter-spacing: 4px; text-transform: uppercase; color: #fff; text-shadow: 0 0 10px var(--pink), 0 0 22px var(--pink); line-height: 1; }
+.g-about { margin-top: 4px; font: 600 13px system-ui, sans-serif; color: rgba(255, 255, 255, 0.75); text-shadow: 0 1px 3px #000; }
+.g-nav { position: absolute; z-index: 2; top: 46%; transform: translateY(-50%); width: 48px; height: 64px; border: 0; background: none; color: var(--neon); font: 54px/1 var(--display); text-shadow: 0 0 10px var(--neon); padding: 0; }
+.g-nav.prev { left: calc(50% - min(200px, 25vw)); }
+.g-nav.next { right: calc(50% - min(200px, 25vw)); }
+.g-nav:active { transform: translateY(-50%) scale(0.85); }
+.g-dots { position: absolute; left: 0; right: 0; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 146px); display: flex; justify-content: center; gap: 6px; pointer-events: none; }
+.g-dots i { width: 14px; height: 5px; transform: skewX(-20deg); background: rgba(255, 255, 255, 0.18); }
+.g-dots i.own { background: rgba(34, 230, 255, 0.45); }
+.g-dots i.on { background: var(--pink); box-shadow: 0 0 8px var(--pink); }
+.g-pick { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 104px); width: 190px; text-align: center; }
+.g-pick button { margin: 0; padding: 8px; font-size: 18px; }
+.g-pick .primary:disabled { background: rgba(255, 255, 255, 0.12); box-shadow: none; color: rgba(255, 255, 255, 0.55); }
+.g-driving { display: inline-block; padding: 6px 16px; font-size: 15px; letter-spacing: 3px; color: var(--lime); border: 1.5px solid var(--lime); transform: skewX(var(--slant)); background: rgba(0, 40, 24, 0.6); box-shadow: 0 0 10px rgba(0, 255, 157, 0.35); text-shadow: 0 0 8px var(--lime); }
+
+/* Side panels: glass with a pink edge, like the mockup. */
+.g-panel { position: absolute; top: calc(max(10px, env(safe-area-inset-top)) + 58px); width: min(200px, 24vw); padding: 10px 12px; background: var(--glass); border: 1.5px solid var(--glass-rim); border-left: 3px solid var(--pink); box-shadow: var(--glow); z-index: 1; }
+.g-missions { left: max(14px, env(safe-area-inset-left)); }
+.g-stats { right: max(14px, env(safe-area-inset-right)); }
+.g-mission { margin-top: 7px; }
+.g-mrow, .g-srow { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; line-height: 1.15; color: #fff; }
+.g-mrow b { font-weight: 400; color: var(--gold); white-space: nowrap; }
+.g-srow { margin-top: 6px; }
+.g-mbar, .g-sbar { height: 6px; margin-top: 3px; background: rgba(255, 255, 255, 0.08); transform: skewX(-20deg); overflow: hidden; }
+.g-mbar div { height: 100%; background: var(--neon); box-shadow: 0 0 6px var(--neon); }
+.g-sbar { height: 8px; }
+.g-sbar div { height: 100%; background: linear-gradient(90deg, var(--pink), var(--neon)); }
+
+/* First runs: a one-line how-to above the cards. */
+.g-tip { position: absolute; left: max(14px, env(safe-area-inset-left)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 104px); width: min(220px, 26vw); margin: 0; font: 600 12px/1.3 system-ui, sans-serif; color: rgba(255, 255, 255, 0.8); text-shadow: 0 1px 3px #000; z-index: 1; }
+
+/* Bottom: upgrade cards (scroll sideways if they don't fit) and the big Drive button. */
+.g-bottom { position: absolute; left: max(14px, env(safe-area-inset-left)); right: max(14px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); display: flex; align-items: flex-end; gap: 14px; z-index: 1; }
+.g-cards { flex: 1; min-width: 0; display: flex; gap: 8px; overflow-x: auto; padding: 4px 6px 4px 4px; scrollbar-width: none; }
+.g-cards::-webkit-scrollbar { display: none; }
+.g-card { flex: none; width: 112px; height: 92px; padding: 7px 8px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 2px; text-align: center; color: #fff; font-family: var(--display); font-style: italic; background: var(--glass); border: 1.5px solid var(--glass-rim); box-shadow: var(--glow); transform: skewX(var(--slant)); }
+.g-card > * { transform: skewX(calc(-1 * var(--slant))); }
+.g-card:active:not(:disabled) { transform: skewX(var(--slant)) scale(0.95); }
+.g-card:disabled { opacity: 0.55; }
+.g-card.on { border-color: var(--pink); }
+.g-card.locked { opacity: 0.45; }
+.g-cname { font-size: 13px; letter-spacing: 0.5px; }
+.g-cabout { font: 600 9.5px/1.15 system-ui, sans-serif; color: rgba(255, 255, 255, 0.65); font-style: normal; }
+.g-price { font-size: 16px; color: var(--gold); text-shadow: 0 0 8px rgba(255, 227, 92, 0.6); }
+.g-price.max { color: var(--lime); font-size: 13px; letter-spacing: 2px; text-shadow: 0 0 8px rgba(0, 255, 157, 0.6); }
+.pips { display: inline-flex; gap: 3px; }
+.pips i { width: 11px; height: 5px; display: block; transform: skewX(-20deg); background: rgba(255, 255, 255, 0.28); }
+.pips i.on { background: var(--neon); box-shadow: 0 0 6px var(--neon); }
+.g-acts { display: flex; gap: 4px; }
+.g-mini { border: 1.5px solid var(--glass-rim); background: rgba(34, 230, 255, 0.08); color: #fff; font: 11px var(--display); font-style: italic; padding: 3px 6px; }
+.g-mini.on { border-color: var(--pink); color: var(--pink); }
+.g-mini.buy { color: var(--gold); }
+.g-mini:disabled { opacity: 0.5; }
+.g-drive { flex: none; width: 190px; height: 74px; margin: 0 4px 2px 0; font-size: 32px; text-transform: uppercase; }
+
+/* Short landscape phones: tighter. */
+@media (max-height: 380px) {
+  .g-name { font-size: 28px; }
+  .g-card { height: 84px; }
+  .g-drive { height: 66px; }
+  .g-pick { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 102px); }
+  .g-dots { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 146px); }
+  .g-tip { display: none !important; }
+}
