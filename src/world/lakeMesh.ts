@@ -21,11 +21,15 @@ export class LakeMesh {
   private cx = NaN;
   private cz = NaN;
   private seed = NaN;
+  private grid: THREE.Mesh;
+
+  private sand = SAND.clone();
 
   constructor(tex: THREE.Texture, private tile: number) {
     this.geo = new THREE.PlaneGeometry(SIZE, SIZE, N, N).rotateX(-Math.PI / 2);
     this.geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array((N + 1) * (N + 1) * 3), 3));
-    const grid = new THREE.Mesh(this.geo, new THREE.MeshLambertMaterial({ map: tex, vertexColors: true }));
+    this.grid = new THREE.Mesh(this.geo, new THREE.MeshLambertMaterial({ map: tex, vertexColors: true }));
+    const grid = this.grid;
     grid.frustumCulled = false;
     this.water = new THREE.Mesh(
       new THREE.PlaneGeometry(SIZE, SIZE).rotateX(-Math.PI / 2),
@@ -33,6 +37,15 @@ export class LakeMesh {
     );
     this.water.position.y = LAKES.water;
     this.group.add(grid, this.water);
+  }
+
+  /** A world's look: its ground texture, shore and water colours (forces a rebuild). */
+  setLook(tex: THREE.Texture, shore: number, water: number): void {
+    (this.grid.material as THREE.MeshLambertMaterial).map = tex;
+    (this.grid.material as THREE.MeshLambertMaterial).needsUpdate = true;
+    this.sand.setHex(shore);
+    (this.water.material as THREE.MeshLambertMaterial).color.setHex(water);
+    this.seed = NaN;
   }
 
   /** Centres the grid on (x, z), rebuilding it when it has moved a cell or the run's seed changed. */
@@ -60,7 +73,7 @@ export class LakeMesh {
         uv.setXY(i, wx / this.tile, -wz / this.tile);
         // Sand from where the bed starts dipping to just under the water line, then the dark bed.
         if (h < LAKES.water * 1.6) c.copy(BED);
-        else if (h < 0) c.copy(SAND);
+        else if (h < 0) c.copy(this.sand);
         else c.copy(GRASS);
         col.setXYZ(i, c.r, c.g, c.b);
       }

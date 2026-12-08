@@ -1,6 +1,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { WORLD_MODELS } from './worlds';
+
+/** A face counts as "looking up" (gets snow) when its normal's height is above this. */
+const SNOW_UP = 0.6;
 
 /**
  * Kenney Car Kit models (CC0, public/models/car-kit, credited in public/CREDITS.txt), turned into the same kind of
@@ -13,15 +17,9 @@ export const KENNEY_MODELS = [
   'sedan', 'sedan-sports', 'hatchback-sports', 'race-future', 'suv-luxury', 'police', 'van',
   'box', 'cone', 'debris-door', 'debris-bumper', 'debris-tire', 'debris-plate-a', 'debris-spoiler-a',
 ] as const;
-/** Nature Kit (public/models/nature-kit): trees and stones for the obstacles, small plants for ground detail. */
-export const NATURE_MODELS = [
-  'tree_default', 'tree_oak', 'tree_fat', 'tree_detailed', 'tree_simple', 'tree_pineRoundA',
-  'stone_largeB', 'stone_largeC', 'stone_largeD', 'stone_largeF',
-  'grass', 'grass_large', 'grass_leafs', 'plant_bush', 'plant_bushSmall', 'flower_redA', 'flower_yellowA',
-  'flower_purpleA', 'mushroom_redGroup', 'stone_smallA',
-] as const;
-export type NatureModel = (typeof NATURE_MODELS)[number];
-export type KenneyModel = (typeof KENNEY_MODELS)[number] | NatureModel;
+/** Nature Kit (public/models/nature-kit): every world's trees, stones and plants (lists in worlds.ts). */
+export type NatureModel = string;
+export type KenneyModel = (typeof KENNEY_MODELS)[number];
 
 const DIR = './models/car-kit/';
 const NATURE_DIR = './models/nature-kit/';
@@ -34,20 +32,25 @@ const NATURE_PAINT: Record<string, number> = {
   stone: 0xaaa59d, stoneDark: 0x8b867f, dirt: 0x9b7653, dirtDark: 0x7d5c3f,
 };
 const raw = new Map<KenneyModel, THREE.BufferGeometry>();
+/** Nature Kit scenes as loaded: baked per world (its own repaint) on first use, then cached. */
+const natureScenes = new Map<NatureModel, THREE.Object3D>();
+const natureBaked = new Map<string, THREE.BufferGeometry>();
+let palette: ImageData | null = null;
 
 /** Loads every model once at start-up. Never throws: on failure the game keeps its code-made models. */
 export async function loadKenney(): Promise<boolean> {
   try {
     const loader = new GLTFLoader();
-    const palette = await loadPalette(`${DIR}Textures/colormap.png`);
+    const pal = (palette = await loadPalette(`${DIR}Textures/colormap.png`));
     await Promise.all([
-      ...KENNEY_MODELS.map(async (name) => raw.set(name, bake((await loader.loadAsync(`${DIR}${name}.glb`)).scene, palette, true))),
-      ...NATURE_MODELS.map(async (name) => raw.set(name, bake((await loader.loadAsync(`${NATURE_DIR}${name}.glb`)).scene, palette, false))),
+      ...KENNEY_MODELS.map(async (name) => raw.set(name, bake((await loader.loadAsync(`${DIR}${name}.glb`)).scene, pal, true))),
+      ...WORLD_MODELS.map(async (name) => natureScenes.set(name, (await loader.loadAsync(`${NATURE_DIR}${name}.glb`)).scene)),
     ]);
     return true;
   } catch (e) {
     console.warn('Kenney models not loaded, using the built-in ones', e);
     raw.clear();
+    natureScenes.clear();
     return false;
   }
 }
@@ -82,10 +85,24 @@ export function kenneyScaled(name: KenneyModel, k: number, ky = k): THREE.Buffer
 }
 
 /**
+ * A Nature Kit model painted for a world (`paint` by material name over NATURE_PAINT; `snowTop` whitens faces that
+ * look up), at the kit's proportions times `k`. Null if not loaded. The caller owns the returned geometry.
+ */
+export function natureModel(name: NatureModel, worldKey: string, paint: Record<string, number>, snowTop: number | undefined, k: number, ky = k): THREE.BufferGeometry | null {
+  const scene = natureScenes.get(name);
+  if (!scene || !palette) return null;
+  const key = `${worldKey}|${name}`;
+  let g = natureBaked.get(key);
+  if (!g) natureBaked.set(key, (g = bake(scene, palette, false, { ...NATURE_PAINT, ...paint }, snowTop)));
+  return g.clone().scale(k, ky, k);
+}
+
+/**
  * Merges a glTF scene into one geometry: node transforms baked, vertex colours from the palette texture (Car Kit) or
  * the material colour (Nature Kit, repainted by NATURE_PAINT). Vehicles (`vehicle`) are turned from +z to face +x.
  */
-function bake(scene: THREE.Object3D, palette: ImageData, vehicle: boolean): THREE.BufferGeometry {
+function bake(scene: THREE.Object3D, palette: ImageData, vehicle: boolean, paint = NATURE_PAINT, snowTop?: number): THREE.BufferGeometry {
+  const snow = snowTop === undefined ? null : new THREE.Color(snowTop);
   scene.updateMatrixWorld(true);
   const parts: THREE.BufferGeometry[] = [];
   scene.traverse((o) => {
@@ -100,10 +117,15 @@ function bake(scene: THREE.Object3D, palette: ImageData, vehicle: boolean): THRE
     const mat = mesh.material as THREE.MeshStandardMaterial;
     if (!mat.map || !uv) {
       // One colour for the whole part: the material's (repainted for the Nature Kit).
-      const own = NATURE_PAINT[mat.name];
+      const own = paint[mat.name];
       if (own !== undefined) c.setHex(own);
       else c.copy(mat.color);
-      for (let i = 0; i < n; i++) colors.set([c.r, c.g, c.b], i * 3);
+      const normal = g.getAttribute('normal');
+      // Snow worlds: faces that look up are white (snow lying on leaves and rocks); the rest keeps its colour.
+      for (let i = 0; i < n; i++) {
+        const top = snow && normal.getY(i) > SNOW_UP;
+        colors.set(top ? [snow.r, snow.g, snow.b] : [c.r, c.g, c.b], i * 3);
+      }
     } else for (let i = 0; i < n; i++) {
       // The palette is flat swatches: the colour at the vertex's UV is the face's colour.
       const px = Math.min(palette.width - 1, Math.max(0, Math.floor(uv.getX(i) * palette.width)));

@@ -177,12 +177,16 @@ export function blobTexture(): THREE.Texture {
 }
 
 /** Tiling grass: a base green with soft lighter and darker patches and a few dirt spots. */
-export function grassTexture(): THREE.Texture {
+/** Ground colours for `grassTexture` (a world's: see worlds.ts). */
+export interface GroundColours { base: string; light: string; dark: string; spots: string; speck: string }
+const GRASS: GroundColours = { base: '#6cc04a', light: 'rgba(128,204,88,0.22)', dark: 'rgba(96,178,66,0.35)', spots: 'rgba(170,150,96,0.3)', speck: 'rgba(70,150,55,0.35)' };
+
+export function grassTexture(col: GroundColours = GRASS): THREE.Texture {
   const size = 512;
   const c = document.createElement('canvas');
   c.width = c.height = size;
   const g = c.getContext('2d')!;
-  g.fillStyle = '#6cc04a';
+  g.fillStyle = col.base;
   g.fillRect(0, 0, size, size);
   let seed = 7;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -198,10 +202,10 @@ export function grassTexture(): THREE.Texture {
         }
     }
   };
-  blob('rgba(96,178,66,0.35)', 30, 30, 70);
-  blob('rgba(128,204,88,0.22)', 30, 20, 50);
-  blob('rgba(170,150,96,0.3)', 4, 10, 20);
-  blob('rgba(70,150,55,0.35)', 120, 1.5, 3);
+  blob(col.dark, 30, 30, 70);
+  blob(col.light, 30, 20, 50);
+  blob(col.spots, 4, 10, 20);
+  blob(col.speck, 120, 1.5, 3);
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.colorSpace = THREE.SRGBColorSpace;

@@ -13,6 +13,22 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-08: Four worlds, unlocked by level (v0.28.0)
+
+- Done: worlds picked in the garage (a World button above Drive cycles the unlocked ones; it shows the next locked
+  one and its level). Green Hills (level 1, as before), Autumn Woods (level 3: orange birch woods, more trees, fewer
+  rocks), Red Desert (level 6: sand, cacti and palms, tall red rocks, more rocks, grip x0.92), Snow Peaks (level 10:
+  snow, pines and rocks with snow on top, grip x0.75 so drifts go wide). Each has its own sky, light, ground
+  texture, patches, lake and shore colours, Nature Kit models (repainted per world; snow whitens faces that look
+  up) and plants. The results screen says when a level-up unlocks a world. Sim: `WORLDS` in Tuning.ts (level, grip,
+  rocks and trees per chunk), `RunOptions.world`, `Profile.world`. View: `src/world/worlds.ts` (looks), tree/stone/
+  plant pools are now slots filled per world. Fingerprint unchanged (default world is Green Hills).
+- Checked: screenshots of the three new worlds and the garage button.
+- Unfinished: police grip doesn't change on snow (only yours); no cash bonus for harder worlds; the garage
+  turntable doesn't show the world; frame rate not measured on the phone (more models loaded at start, ~480 KB).
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.28.0)
+- Pick up here: Keval's verdict on the worlds and unlock levels.
+
 ## 2026-12-08: Police glow as a thin border strip; safer start (v0.27.1)
 
 - Done: the police siren glow is now a thin strip of light hugging the screen border (a flat ellipse, ~18 px deep,

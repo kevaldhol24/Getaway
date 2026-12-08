@@ -1,5 +1,5 @@
 /** The player's car: steering (grippy or drift), turbo, engine, and bumping into rocks and trees. */
-import { CAR, CARS, CHASE, CRASH_PHYSICS as CP, DAMAGE, DRIFT, DRIFT_REWARD, GARAGE, TURBO } from './Tuning';
+import { CAR, CARS, CHASE, CRASH_PHYSICS as CP, DAMAGE, DRIFT, DRIFT_REWARD, GARAGE, TURBO, WORLDS } from './Tuning';
 import { contactCircle, fall, resolve } from './collide';
 import { carShape, chaseMode, impact } from './common';
 import { hurt } from './damage';
@@ -12,7 +12,8 @@ export function moveCar(run: Run, dt: number): void {
   const L = run.loadout.car;
   car.invuln = Math.max(0, car.invuln - dt);
   car.slowed = Math.max(0, car.slowed - dt);
-  const tyres = 1 + L.grip * GARAGE.car.grip.per;
+  // Tyre grip: garage upgrade, times the world's (snow slides).
+  const tyres = (1 + L.grip * GARAGE.car.grip.per) * WORLDS[run.options.world ?? 'grass'].grip;
   const drift = run.options.drift;
   const model = CARS[run.loadout.carId];
   const turn = CAR.turn * model.turn * tyres * (drift ? DRIFT.turn : 1);

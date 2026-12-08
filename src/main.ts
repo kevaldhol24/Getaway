@@ -6,7 +6,7 @@ import { Input } from './core/Input';
 import { autoFullscreen, goFullscreen } from './core/fullscreen';
 import { loadProfile, saveProfile } from './core/Profile';
 import { loadSettings, type Settings } from './core/Settings';
-import { bankRun, buyCar, buyWeapon, loadoutOf, pickCar, toggleEquip, xpToNext } from './sim/garage';
+import { bankRun, buyCar, nextWorld, worldOpen, buyWeapon, loadoutOf, pickCar, toggleEquip, xpToNext } from './sim/garage';
 import { newRun, scoreOf, type CarUpgradeId, type Run, type WeaponId } from './sim/state';
 import { step } from './sim/step';
 import { SCORE, STEP, type CarId } from './sim/Tuning';
@@ -70,6 +70,7 @@ function showGarage(fresh = true): void {
     if (a.kind === 'weapon') buyWeapon(profile, a.id as WeaponId);
     else if (a.kind === 'equip') toggleEquip(profile, a.id as WeaponId);
     else if (a.kind === 'pick') pickCar(profile, a.id as CarId);
+    else if (a.kind === 'world') profile.world = nextWorld(profile);
     else buyCar(profile, a.id as CarUpgradeId);
     saveProfile(profile);
     showGarage(false);
@@ -87,7 +88,7 @@ function start(): void {
   }
   const loadout = loadoutOf(profile);
   for (const id of hiddenWeapons()) delete loadout.weapons[id];
-  run = newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0, loadout, { mode: settings.mode, obstacles: settings.obstacles, drift: settings.drift, lakes: settings.lakes });
+  run = newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0, loadout, { mode: settings.mode, obstacles: settings.obstacles, drift: settings.drift, lakes: settings.lakes, world: worldOpen(profile, profile.world) ? profile.world : 'grass' });
   view.reset(loadout.carId, settings.models === 'kenney');
   input.clearTouches();
   phase = 'playing';
@@ -105,11 +106,11 @@ function endRun(): void {
   phase = 'wrecked';
   wreckT = 0;
   const score = scoreOf(run, SCORE.perSecond, SCORE.perTakedown, SCORE.perCash);
-  const { levels, unlocked, missions } = bankRun(profile, run, score);
+  const { levels, unlocked, worlds, missions } = bankRun(profile, run, score);
   saveProfile(profile);
   fillResults(run, {
     score, best: profile.best, levels, level: profile.level, xp: profile.xp, xpNext: xpToNext(profile.level),
-    unlocked: unlocked.filter((id) => !hiddenWeapons().includes(id)), missions,
+    unlocked: unlocked.filter((id) => !hiddenWeapons().includes(id)), worlds, missions,
   });
   const takedowns = `${run.takedowns} takedown${run.takedowns === 1 ? '' : 's'}`;
   hud.wrecked(run.bustedBy ?? 'damage', `${Math.floor(run.time / 60)}:${String(Math.floor(run.time) % 60).padStart(2, '0')}  ·  ${takedowns}`);

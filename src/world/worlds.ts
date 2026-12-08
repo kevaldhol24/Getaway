@@ -1,0 +1,73 @@
+import type { WorldId } from '../sim/Tuning';
+
+/**
+ * How each world looks (its feel lives in WORLDS in Tuning.ts). Models are Kenney Nature Kit names; `paint` repaints
+ * their materials by name (on top of the base paint in kenney.ts); `snowTop` whitens every face that looks up (snow on
+ * trees and rocks). Up to 5 trees, 4 stones and 10 plants (the view's slots).
+ */
+export interface WorldLook {
+  sky: number;
+  /** Hemisphere light: from the sky, from the ground. */
+  skyLight: number;
+  groundLight: number;
+  /** Ground texture: base colour, then soft blobs (light and dark), small dirt spots, fine speckles (CSS colours). */
+  ground: { base: string; light: string; dark: string; spots: string; speck: string };
+  /** Ground patches (flat shapes on the ground), water and shore. */
+  patches: number[];
+  water: number;
+  shore: number;
+  trees: string[];
+  stones: string[];
+  plants: string[];
+  plantWeights: number[];
+  plantsPerChunk: number;
+  paint: Record<string, number>;
+  snowTop?: number;
+}
+
+export const WORLD_LOOKS: Record<WorldId, WorldLook> = {
+  grass: {
+    sky: 0x9fd8f0, skyLight: 0xf2f8ff, groundLight: 0x6a7f3c,
+    ground: { base: '#6cc04a', light: 'rgba(128,204,88,0.22)', dark: 'rgba(96,178,66,0.35)', spots: 'rgba(170,150,96,0.3)', speck: 'rgba(70,150,55,0.35)' },
+    patches: [0x5aa83f, 0x5aa83f, 0x9c8256], water: 0x3fb4e0, shore: 0xf6dc9a,
+    trees: ['tree_default', 'tree_oak', 'tree_fat', 'tree_detailed', 'tree_pineRoundA'],
+    stones: ['stone_largeB', 'stone_largeC', 'stone_largeD', 'stone_largeF'],
+    plants: ['grass', 'grass_large', 'grass_leafs', 'plant_bush', 'plant_bushSmall', 'flower_redA', 'flower_yellowA', 'flower_purpleA', 'mushroom_redGroup', 'stone_smallA'],
+    plantWeights: [6, 4, 5, 2, 3, 2, 2, 2, 1, 1], plantsPerChunk: 34,
+    paint: {},
+  },
+  autumn: {
+    sky: 0xf3d9b0, skyLight: 0xfff0dc, groundLight: 0x8a6a3a,
+    ground: { base: '#b9a046', light: 'rgba(226,170,70,0.3)', dark: 'rgba(150,120,50,0.35)', spots: 'rgba(200,90,40,0.35)', speck: 'rgba(170,80,30,0.4)' },
+    patches: [0xd2873a, 0xc0662e, 0x8a6a3a], water: 0x4a9fc0, shore: 0xd9c08a,
+    trees: ['tree_default_fall', 'tree_oak_fall', 'tree_fat_fall', 'tree_detailed_fall', 'tree_cone_fall'],
+    stones: ['stone_largeB', 'stone_largeC', 'stone_largeD', 'stone_largeF'],
+    plants: ['grass', 'grass_large', 'plant_bush', 'plant_bushSmall', 'mushroom_redGroup', 'stone_smallA', 'flower_yellowA'],
+    plantWeights: [5, 4, 3, 4, 2, 2, 2], plantsPerChunk: 30,
+    paint: { leafsFall: 0xe8772e, woodBirch: 0xe6dccb, grass: 0xc79a3e, leafsGreen: 0xb5622a },
+  },
+  desert: {
+    sky: 0xf6dfb8, skyLight: 0xfff3dc, groundLight: 0xb07a45,
+    ground: { base: '#e2b66c', light: 'rgba(245,210,140,0.35)', dark: 'rgba(200,150,85,0.35)', spots: 'rgba(170,100,60,0.35)', speck: 'rgba(160,110,60,0.35)' },
+    patches: [0xd29a5a, 0xc9874f, 0xedcf96], water: 0x2fb5c8, shore: 0x9dc46a,
+    trees: ['cactus_tall', 'cactus_short', 'tree_palmTall', 'tree_palmBend', 'cactus_tall'],
+    stones: ['rock_tallA', 'rock_largeA', 'rock_tallE', 'rock_largeC'],
+    plants: ['plant_flatShort', 'cactus_short', 'rock_smallA', 'rock_smallFlatA', 'grass'],
+    plantWeights: [3, 1, 3, 3, 2], plantsPerChunk: 18,
+    paint: { leafsGreen: 0x5f9e4a, woodBark: 0x9a6a3e, dirt: 0xc46e3e, grass: 0xd9a35c },
+  },
+  snow: {
+    sky: 0xd6e6f2, skyLight: 0xffffff, groundLight: 0x8aa0b4,
+    ground: { base: '#eef4f8', light: 'rgba(255,255,255,0.5)', dark: 'rgba(200,215,230,0.45)', spots: 'rgba(170,185,200,0.35)', speck: 'rgba(180,200,220,0.45)' },
+    patches: [0xdfe8f0, 0xcdd9e4, 0xb8c6d2], water: 0x6fb6dc, shore: 0xbfd0dc,
+    trees: ['tree_pineDefaultA', 'tree_pineTallA', 'tree_pineRoundB', 'tree_pineSmallA', 'tree_pineTallA'],
+    stones: ['stone_largeB', 'stone_largeC', 'stone_largeD', 'stone_largeF'],
+    plants: ['plant_bushSmall', 'stone_smallA', 'rock_smallFlatA', 'grass'],
+    plantWeights: [3, 3, 3, 1], plantsPerChunk: 16,
+    paint: { leafsDark: 0x2f6f55, woodBarkDark: 0x5e3f28, stone: 0xb9c4cd, grass: 0x6f9a7c, dirt: 0x8f9aa3 },
+    snowTop: 0xf4f8fb,
+  },
+};
+
+/** Every Nature Kit model any world uses (loaded once at start). */
+export const WORLD_MODELS = [...new Set(Object.values(WORLD_LOOKS).flatMap((w) => [...w.trees, ...w.stones, ...w.plants]))];

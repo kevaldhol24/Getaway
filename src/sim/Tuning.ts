@@ -407,3 +407,17 @@ export const LAKES = {
   /** Checkpoints: tries to find a dry spot. */
   dryTries: 20,
 };
+
+/**
+ * Worlds (Keval 8 Dec 2026): picked in the garage, unlocked by player level. Each has its own look (src/world/worlds.ts)
+ * and a little feel of its own: `grip` multiplies your tyres (snow slides), and how many rocks and trees a chunk gets
+ * (`null` keeps WORLD's).
+ */
+export type WorldId = 'grass' | 'autumn' | 'desert' | 'snow';
+export const WORLD_ORDER: WorldId[] = ['grass', 'autumn', 'desert', 'snow'];
+export const WORLDS: Record<WorldId, { name: string; level: number; grip: number; rocks: [number, number] | null; trees: [number, number] | null; about: string }> = {
+  grass: { name: 'Green Hills', level: 1, grip: 1, rocks: null, trees: null, about: 'Grass, trees and lakes.' },
+  autumn: { name: 'Autumn Woods', level: 3, grip: 1, rocks: [1, 3], trees: [6, 10], about: 'Orange woods, more trees to weave through.' },
+  desert: { name: 'Red Desert', level: 6, grip: 0.92, rocks: [5, 8], trees: [2, 4], about: 'Sand, cacti and big red rocks.' },
+  snow: { name: 'Snow Peaks', level: 10, grip: 0.75, rocks: [2, 5], trees: [4, 8], about: 'Snow and pines. Slippery: drifts go wide.' },
+};

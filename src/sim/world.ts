@@ -1,13 +1,13 @@
 import { cellSeed, mulberry32 } from '../util/rng';
 import type { Obstacle, Run } from './state';
-import { CHASE, WORLD } from './Tuning';
+import { CHASE, WORLD, WORLDS, type WorldId } from './Tuning';
 import { dry } from './lakes';
 
 /** Chunk key for chunk coordinates. */
 export const chunkKey = (cx: number, cz: number) => `${cx},${cz}`;
 
 /** The obstacles of one chunk: the same for a given seed whenever and however often it's made. */
-function makeChunk(seed: number, cx: number, cz: number): Obstacle[] {
+function makeChunk(seed: number, cx: number, cz: number, world: WorldId): Obstacle[] {
   const rng = mulberry32(cellSeed(seed, cx, cz));
   const out: Obstacle[] = [];
   const size = WORLD.chunk;
@@ -22,8 +22,8 @@ function makeChunk(seed: number, cx: number, cz: number): Obstacle[] {
       out.push({ x, z, r, kind, s, rot: rng() * Math.PI * 2 });
     }
   };
-  const [r0, r1] = WORLD.rocksPerChunk;
-  const [t0, t1] = WORLD.treesPerChunk;
+  const [r0, r1] = WORLDS[world].rocks ?? WORLD.rocksPerChunk;
+  const [t0, t1] = WORLDS[world].trees ?? WORLD.treesPerChunk;
   place('rock', r0 + Math.floor(rng() * (r1 - r0 + 1)));
   place('tree', t0 + Math.floor(rng() * (t1 - t0 + 1)));
   return out;
@@ -40,7 +40,7 @@ export function updateChunks(run: Run): boolean {
       const k = chunkKey(ccx + dx, ccz + dz);
       want.add(k);
       if (!run.obstacles.has(k)) {
-        run.obstacles.set(k, run.options.obstacles ? makeChunk(run.seed, ccx + dx, ccz + dz).filter((o) => !inCheckpoint(run, o) && dry(run, o.x, o.z, o.r)) : []);
+        run.obstacles.set(k, run.options.obstacles ? makeChunk(run.seed, ccx + dx, ccz + dz, run.options.world ?? 'grass').filter((o) => !inCheckpoint(run, o) && dry(run, o.x, o.z, o.r)) : []);
         changed = true;
       }
     }

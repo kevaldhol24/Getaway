@@ -1,5 +1,5 @@
 import { mulberry32 } from '../util/rng';
-import { CAR, CARS, GARAGE, POLICE_SKILL, type CarId, type PoliceKind } from './Tuning';
+import { CAR, CARS, GARAGE, POLICE_SKILL, type CarId, type PoliceKind, type WorldId } from './Tuning';
 
 /**
  * A run's whole state as plain data. The sim (`step.ts`) changes it; views only read it. Plane coordinates: x to
@@ -21,9 +21,11 @@ export interface RunOptions {
   drift: boolean;
   /** Lakes (experiment): water on the map; driving in drowns you. */
   lakes: boolean;
+  /** Which world the run is in (picked in the garage). */
+  world: WorldId;
 }
 
-export const DEFAULT_OPTIONS: RunOptions = { mode: 'chase', obstacles: true, drift: true, lakes: false };
+export const DEFAULT_OPTIONS: RunOptions = { mode: 'chase', obstacles: true, drift: true, lakes: false, world: 'grass' };
 
 /**
  * A checkpoint (chase mode). `fill` 0..1; done at 1. Kinds: `park` (stay inside), `drift` (fills only while you drift

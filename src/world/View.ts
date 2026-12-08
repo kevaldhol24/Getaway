@@ -6,7 +6,9 @@ import { LakeMesh } from './lakeMesh';
 /** How deep (m) your car sinks while drowning. */
 const SINK_DEPTH = 1.8;
 import type { Settings } from '../core/Settings';
-import { PATCH_COLOURS, PLANTS, STONES, TREES, natureGeometry, obstacleModel, patchGeometry, patches, plants } from './nature';
+import { PLANT_SLOTS, STONE_SLOTS, TREE_SLOTS, natureGeometry, obstacleModel, patchGeometry, patches, plants } from './nature';
+import { WORLD_LOOKS } from './worlds';
+import type { WorldId } from '../sim/Tuning';
 import { DEBRIS_MODELS, lightBar, playerCarGeometry, policeGeometry, propGeometry, type DebrisModel, type PoliceModel } from './vehicles';
 import {
   INTERCEPTOR_CAR, LIGHT, PATROL_CAR, PLAYER_CAR, blobTexture, grassTexture, mineGeometry, rockGeometry,
@@ -95,7 +97,11 @@ export class View {
   private pools: Record<string, Pool> = {};
   private particles: Particle[] = [];
   private debris: Debris[] = [];
-  private patchColours = PATCH_COLOURS.map((c) => new THREE.Color(c));
+  private patchColours = WORLD_LOOKS.grass.patches.map((c) => new THREE.Color(c));
+  /** The world being drawn (its look: sky, ground, trees), and the sky light it tints. */
+  private world: WorldId = 'grass';
+  private hemi: THREE.HemisphereLight;
+  private lakeTex: THREE.Texture;
   private skids: { x: number; z: number; rot: number; t: number }[] = [];
   private skidTimer = 0;
   private rings: Ring[] = [];
@@ -133,7 +139,8 @@ export class View {
 
     this.scene.background = new THREE.Color(0x9fd8f0);
     this.scene.fog = new THREE.Fog(0x9fd8f0, 110, 200);
-    this.scene.add(new THREE.HemisphereLight(0xf2f8ff, 0x6a7f3c, 1.55));
+    this.hemi = new THREE.HemisphereLight(0xf2f8ff, 0x6a7f3c, 1.55);
+    this.scene.add(this.hemi);
     const sun = new THREE.DirectionalLight(0xffe6c4, 2.35);
     sun.position.set(-0.5, 1, 0.35);
     this.scene.add(sun);
@@ -143,7 +150,8 @@ export class View {
     this.groundTex.repeat.set(400 / GROUND_TILE, 400 / GROUND_TILE);
     this.ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: this.groundTex }));
     this.scene.add(this.ground);
-    this.lakeGround = new LakeMesh(grassTexture(), GROUND_TILE);
+    this.lakeTex = grassTexture();
+    this.lakeGround = new LakeMesh(this.lakeTex, GROUND_TILE);
     this.lakeGround.group.visible = false;
     this.scene.add(this.lakeGround.group);
 
@@ -200,8 +208,8 @@ export class View {
     add('tree', new Pool(treeGeometry(), matte({ flatShading: true }), 500));
     add('treeShadow', new Pool(shadowGeo, shadowMat, 500));
     // Nature Kit trees, stones and plants (filled in when the kit is on, see reset).
-    for (const k of [...TREES, ...STONES]) add(k, new Pool(new THREE.BufferGeometry(), matte(), 500));
-    for (const k of PLANTS) add(k, new Pool(new THREE.BufferGeometry(), matte(), 400));
+    for (const k of [...TREE_SLOTS, ...STONE_SLOTS]) add(k, new Pool(new THREE.BufferGeometry(), matte(), 500));
+    for (const k of PLANT_SLOTS) add(k, new Pool(new THREE.BufferGeometry(), matte(), 400));
     add('patch', new Pool(patchGeometry(), new THREE.MeshLambertMaterial({ depthWrite: false }), 120));
     add('patrol', new Pool(PATROL_CAR(), matte(), 40));
     add('interceptor', new Pool(INTERCEPTOR_CAR(), matte(), 40));
@@ -268,10 +276,7 @@ export class View {
       }
       this.pools.wreck.mesh.geometry.dispose();
       this.pools.wreck.mesh.geometry = policeGeometry('patrol', kit);
-      for (const k of [...TREES, ...STONES, ...PLANTS]) {
-        this.pools[k].mesh.geometry.dispose();
-        this.pools[k].mesh.geometry = (kit && natureGeometry(k)) || new THREE.BufferGeometry();
-      }
+      this.natureModels();
       for (const k of [...DEBRIS_MODELS, 'cone'] as const) {
         this.pools[k].mesh.geometry.dispose();
         this.pools[k].mesh.geometry = (kit && propGeometry(k)) || new THREE.BufferGeometry();
@@ -304,6 +309,7 @@ export class View {
   /** Reacts to the sim's events (bursts, rings, shake), then draws the run. */
   render(run: Run, settings: Settings, dt: number): void {
     this.time += dt;
+    if ((run.options.world ?? 'grass') !== this.world) this.setWorld(run.options.world ?? 'grass');
     if (!!run.options.lakes !== this.lakesOn) {
       this.lakesOn = !!run.options.lakes;
       this.ground.visible = !this.lakesOn;
@@ -459,17 +465,17 @@ export class View {
       const kit = this.kit;
       for (const list of run.obstacles.values())
         for (const o of list) {
-          if (o.kind === 'rock') (kit ? P[STONES[obstacleModel(o)]] : P.rock).put(o.x, 0, o.z, o.rot, o.s);
+          if (o.kind === 'rock') (kit ? P[STONE_SLOTS[obstacleModel(o, this.world)]] : P.rock).put(o.x, 0, o.z, o.rot, o.s);
           else {
-            (kit ? P[TREES[obstacleModel(o)]] : P.tree).put(o.x, 0, o.z, o.rot, o.s);
+            (kit ? P[TREE_SLOTS[obstacleModel(o, this.world)]] : P.tree).put(o.x, 0, o.z, o.rot, o.s);
             P.treeShadow.put(o.x + 0.6, 0.03, o.z + 0.3, 0, 4 * o.s, 1, 4 * o.s);
           }
         }
       if (kit) {
-        plants(run, (i, x, z, rot, sz) => P[PLANTS[i]].put(x, 0, z, rot, sz));
+        plants(run, (i, x, z, rot, sz) => P[PLANT_SLOTS[i]].put(x, 0, z, rot, sz));
         patches(run, (c, x, z, rot, sz) => P.patch.put(x, 0.015, z, rot, sz, 1, sz, this.patchColours[c]));
       }
-      for (const k of ['rock', 'tree', 'treeShadow', 'patch', ...TREES, ...STONES, ...PLANTS]) P[k].end();
+      for (const k of ['rock', 'tree', 'treeShadow', 'patch', ...TREE_SLOTS, ...STONE_SLOTS, ...PLANT_SLOTS]) P[k].end();
     }
 
     const car = run.car;
@@ -661,6 +667,36 @@ export class View {
     const sx = ((v.x + 1) / 2) * w;
     const sy = ((1 - v.y) / 2) * h;
     return { x: sx, y: sy, behind, on: !behind && sx > 0 && sx < w && sy > 0 && sy < h };
+  }
+
+  /** Switches the look to another world: sky, light, ground texture, lake colours, patches, trees and stones. */
+  private setWorld(world: WorldId): void {
+    this.world = world;
+    const look = WORLD_LOOKS[world];
+    (this.scene.background as THREE.Color).setHex(look.sky);
+    (this.scene.fog as THREE.Fog).color.setHex(look.sky);
+    this.hemi.color.setHex(look.skyLight);
+    this.hemi.groundColor.setHex(look.groundLight);
+    const tex = grassTexture(look.ground);
+    tex.repeat.copy(this.groundTex.repeat);
+    this.groundTex.dispose();
+    this.groundTex = tex;
+    (this.ground.material as THREE.MeshLambertMaterial).map = tex;
+    (this.ground.material as THREE.MeshLambertMaterial).needsUpdate = true;
+    this.lakeTex.dispose();
+    this.lakeTex = grassTexture(look.ground);
+    this.lakeGround.setLook(this.lakeTex, look.shore, look.water);
+    this.patchColours = look.patches.map((c) => new THREE.Color(c));
+    this.natureModels();
+    this.chunkVersion = -1;
+  }
+
+  /** Puts the current world's Nature Kit models into the tree, stone and plant slots (empty with the old models). */
+  private natureModels(): void {
+    for (const k of [...TREE_SLOTS, ...STONE_SLOTS, ...PLANT_SLOTS]) {
+      this.pools[k].mesh.geometry.dispose();
+      this.pools[k].mesh.geometry = (this.kit && natureGeometry(this.world, k)) || new THREE.BufferGeometry();
+    }
   }
 
   /** Draw calls and triangles of the last frame (for ?stats). */

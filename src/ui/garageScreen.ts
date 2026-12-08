@@ -1,3 +1,5 @@
+import { WORLDS, WORLD_ORDER } from '../sim/Tuning';
+import { worldOpen } from '../sim/garage';
 import { missionText } from '../sim/missions';
 import { CAR_IDS, CARS, GARAGE, POLICE_SKILL, type CarId } from '../sim/Tuning';
 import { policeSkill, type CarUpgradeId, type RunOptions, type WeaponId } from '../sim/state';
@@ -7,7 +9,7 @@ import {
 import type { Showroom } from '../world/Showroom';
 
 /** What a garage button asks for: buy/upgrade a weapon, (un)equip one, upgrade the car, or pick (buy) a car. */
-export type GarageAct = { kind: 'weapon' | 'equip' | 'car' | 'pick'; id: string };
+export type GarageAct = { kind: 'weapon' | 'equip' | 'car' | 'pick' | 'world'; id: string };
 
 /** A quick horizontal swipe on the turntable switches car (px, ms); anything slower turns the turntable. */
 const SWIPE_PX = 50;
@@ -30,6 +32,7 @@ export class GarageScreen {
 
   /** `kit`: whether the Kenney car models are switched on (Settings → Experiments). */
   constructor(private showroom: Showroom, private kit: () => boolean) {
+    $('#btn-world').addEventListener('click', () => this.last?.act({ kind: 'world', id: '' }));
     $('#garage .g-nav.prev').addEventListener('click', () => this.flip(-1));
     $('#garage .g-nav.next').addEventListener('click', () => this.flip(1));
     this.bindSwipe($('#g-stage'));
@@ -87,6 +90,10 @@ export class GarageScreen {
         return `<div class="g-card weapon ${on ? 'on' : ''} ${state === 'locked' ? 'locked' : ''}"><span class="g-cname">${info.name}</span>${pips(p.weapons[id] ?? 0)}<span class="g-acts">${acts}</span></div>`;
       }).join('');
     $('#g-cards').innerHTML = cards;
+    // World picker: the picked world, and the next one still locked.
+    $('#garage .g-wname').textContent = WORLDS[p.world].name;
+    const locked = WORLD_ORDER.find((w) => !worldOpen(p, w));
+    $('#garage .g-wnext').textContent = locked ? `Next: ${WORLDS[locked].name} at level ${WORLDS[locked].level}` : '';
     document.querySelectorAll<HTMLButtonElement>('#g-cards [data-kind]').forEach((b) =>
       b.addEventListener('click', () => act({ kind: b.dataset.kind as GarageAct['kind'], id: b.dataset.id! })),
     );

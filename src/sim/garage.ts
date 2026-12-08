@@ -1,5 +1,5 @@
 import type { CarUpgradeId, Loadout, Run, WeaponId } from './state';
-import { CARS, GARAGE, XP, type CarId } from './Tuning';
+import { CARS, GARAGE, WORLDS, WORLD_ORDER, XP, type CarId, type WorldId } from './Tuning';
 import { countRun, newMission, type Mission } from './missions';
 
 /** What the player keeps between runs (saved in the browser by `core/Profile.ts`). */
@@ -21,6 +21,8 @@ export interface Profile {
   /** Three missions at a time, and how many have been done (sets how hard new ones are). */
   missions: Mission[];
   missionsDone: number;
+  /** The world picked for the next run (must be unlocked: `WORLDS[id].level`). */
+  world: WorldId;
 }
 
 export const WEAPON_ORDER: WeaponId[] = ['oil', 'gun', 'mines', 'emp'];
@@ -43,7 +45,7 @@ export const CAR_INFO: Record<CarUpgradeId, { name: string; about: string }> = {
 };
 
 export function newProfile(): Profile {
-  return { version: 2, cash: 0, xp: 0, level: 1, weapons: {}, equipped: [], car: { health: 0, armour: 0, engine: 0, grip: 0, turbo: 0 }, best: 0, runs: 0, cars: ['getaway'], carId: 'getaway', missions: fillMissions([], 0), missionsDone: 0 };
+  return { version: 2, cash: 0, xp: 0, level: 1, weapons: {}, equipped: [], car: { health: 0, armour: 0, engine: 0, grip: 0, turbo: 0 }, best: 0, runs: 0, cars: ['getaway'], carId: 'getaway', missions: fillMissions([], 0), missionsDone: 0, world: 'grass' };
 }
 
 /** Tops the list up to three missions. */
@@ -62,7 +64,7 @@ export function loadoutOf(p: Profile): Loadout {
 }
 
 /** Banks a finished run: cash, XP, level-ups, best score. Returns the weapons that unlocked. */
-export function bankRun(p: Profile, run: Run, score: number): { levels: number; unlocked: WeaponId[]; missions: Mission[] } {
+export function bankRun(p: Profile, run: Run, score: number): { levels: number; unlocked: WeaponId[]; worlds: WorldId[]; missions: Mission[] } {
   p.cash += run.cash;
   // Missions: pay the done ones and deal new ones.
   const missions = countRun(p.missions, run);
@@ -80,7 +82,17 @@ export function bankRun(p: Profile, run: Run, score: number): { levels: number; 
     p.level++;
   }
   const unlocked = WEAPON_ORDER.filter((id) => GARAGE.weapons[id].unlock > before && GARAGE.weapons[id].unlock <= p.level);
-  return { levels: p.level - before, unlocked, missions };
+  const worlds = WORLD_ORDER.filter((id) => WORLDS[id].level > before && WORLDS[id].level <= p.level);
+  return { levels: p.level - before, unlocked, worlds, missions };
+}
+
+/** True if the player's level has unlocked world `id`. */
+export const worldOpen = (p: Profile, id: WorldId) => p.level >= WORLDS[id].level;
+
+/** Picks the next unlocked world after the current one (round the list). */
+export function nextWorld(p: Profile): WorldId {
+  const open = WORLD_ORDER.filter((id) => worldOpen(p, id));
+  return open[(open.indexOf(p.world) + 1) % open.length] ?? 'grass';
 }
 
 export type WeaponState = 'locked' | 'buy' | 'owned';
