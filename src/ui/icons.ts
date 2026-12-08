@@ -11,7 +11,7 @@ export const ICONS = {
   clock: svg('<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="3"/><path d="M12 7v5l3.5 2.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'),
   pause: svg('<rect x="6" y="5" width="4.5" height="14" rx="1.5" fill="currentColor"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.5" fill="currentColor"/>'),
   bolt: svg('<path d="M14 1L4 14h6.5L9 23l11-14h-6.8z" fill="currentColor"/>'),
-  star: svg('<path d="M12 1.8l3.1 6.4 7 1-5.1 4.9 1.2 7L12 17.8 5.8 21.1 7 14.1 1.9 9.2l7-1z" fill="currentColor" stroke="#2a1a00" stroke-width="1.6" stroke-linejoin="round"/>'),
+  star: svg('<path d="M12 1.8l3.1 6.4 7 1-5.1 4.9 1.2 7L12 17.8 5.8 21.1 7 14.1 1.9 9.2l7-1z" fill="currentColor" stroke="#07051a" stroke-width="1.2" stroke-linejoin="round"/>'),
   flag: svg('<path d="M5 22V3" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M6 4h13l-3 4.5 3 4.5H6z" fill="currentColor"/>'),
   drift: svg('<path d="M4 18c0-7 5-12 12-12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M13 2l5 4-5 4z" fill="currentColor"/><circle cx="5" cy="19" r="2.5" fill="currentColor"/>'),
   smash: svg('<rect x="3" y="11" width="8" height="8" rx="1" fill="currentColor"/><rect x="13" y="11" width="8" height="8" rx="1" fill="currentColor"/><rect x="8" y="3" width="8" height="7" rx="1" fill="currentColor" transform="rotate(-12 12 6)"/>'),

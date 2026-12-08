@@ -1,19 +1,28 @@
-/* The game font: Lilita One (SIL OFL 1.1, see public/CREDITS.txt), bundled so it works offline and on portals. */
-@font-face { font-family: 'Lilita One'; src: url('./fonts/lilita-one-latin-400-normal.woff2') format('woff2'); font-display: swap; }
+/* The game font: Russo One (SIL OFL 1.1, see public/CREDITS.txt), bundled so it works offline and on portals. Shown
+   slanted (synthetic italic) for speed. */
+@font-face { font-family: 'Russo One'; src: url('./fonts/russo-one-latin-400-normal.woff2') format('woff2'); font-display: swap; }
 
-/* The look (UI step 1, v0.19.0): chunky, outlined, cartoony. Display text (numbers, titles, buttons) uses --display;
-   small reading text stays on the system font. */
+/* The look: Neon Street (Keval's pick, 8 Dec 2026). Dark glass plates with a cyan neon rim, slanted shapes, magenta
+   for the big actions and the stars, neon green for health and progress. Display text (numbers, titles, buttons)
+   uses --display; small reading text stays on the system font. */
 :root {
-  --display: 'Lilita One', 'Arial Rounded MT Bold', system-ui, sans-serif;
-  --outline: #0b141c;
-  --plate: rgba(11, 20, 28, 0.72);
-  --gold: #ffd23a;
-  --cash: #5fe08a;
-  --sky: #5cc8ff;
+  --display: 'Russo One', 'Arial Black', system-ui, sans-serif;
+  --neon: #22e6ff;
+  --pink: #ff2bd6;
+  --lime: #00ff9d;
+  --glass: rgba(8, 6, 24, 0.74);
+  --glass-rim: rgba(34, 230, 255, 0.55);
+  --glow: 0 0 12px rgba(34, 230, 255, 0.28), inset 0 0 10px rgba(34, 230, 255, 0.12);
+  --slant: -12deg;
+  --outline: #07051a;
+  --plate: var(--glass);
+  --gold: #ffe35c;
+  --cash: #7dffb0;
+  --sky: var(--neon);
   --ink: #fff;
   --panel: rgba(12, 22, 32, 0.86);
   --rim: rgba(255, 255, 255, 0.16);
-  --accent: #ff8a1f;
+  --accent: #ff2bd6;
   --good: #3fd07a;
   --bad: #ff4a3d;
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -37,20 +46,20 @@ button { font: inherit; cursor: pointer; }
 /* Screens */
 .screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(6, 12, 18, 0.45); padding: 16px; }
 .screen.hidden { display: none; }
-.panel { background: var(--panel); border: 1px solid var(--rim); border-radius: 18px; padding: 22px 24px; max-width: 420px; width: 100%; text-align: center; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4); max-height: 100%; overflow-y: auto; }
+.panel { background: rgba(8, 6, 24, 0.88); border: 1.5px solid var(--glass-rim); border-radius: 6px; box-shadow: 0 0 30px rgba(34, 230, 255, 0.18), inset 0 0 18px rgba(34, 230, 255, 0.08); padding: 22px 24px; max-width: 420px; width: 100%; text-align: center; max-height: 100%; overflow-y: auto; }
 .panel.wide { max-width: 760px; }
-h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 44px; letter-spacing: 1px; color: var(--accent); text-shadow: 0 4px 0 var(--outline); }
-h1.bad { color: var(--bad); }
-h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 30px; text-shadow: 0 3px 0 var(--outline); }
+h1 { margin: 0; font-family: var(--display); font-style: italic; font-weight: 400; font-size: 42px; letter-spacing: 2px; color: #fff; text-shadow: 0 0 10px var(--pink), 0 0 22px var(--pink); }
+h1.bad { text-shadow: 0 0 10px #ff3b5c, 0 0 22px #ff3b5c; }
+h2 { margin: 0; font-family: var(--display); font-style: italic; font-weight: 400; font-size: 28px; letter-spacing: 1px; text-shadow: 0 0 10px var(--neon); }
 .sub { margin: 2px 0 12px; opacity: 0.7; font-size: 13px; text-transform: uppercase; letter-spacing: 2px; }
 .panel p { line-height: 1.45; font-size: 15px; }
 .controls { font-size: 13px !important; opacity: 0.85; }
 .best, .hint { opacity: 0.7; font-size: 13px !important; }
-/* Game buttons: a raised slab with a darker lip that squashes when pressed. */
-.primary { display: block; width: 100%; margin-top: 12px; padding: 13px 14px 11px; border: 3px solid var(--outline); border-radius: 16px; background: linear-gradient(180deg, #ffb14a, #ff8a1f 55%, #f07400); color: #fff; font-family: var(--display); font-size: 24px; letter-spacing: 1px; text-shadow: 0 2px 0 #8a3a00; box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35), 0 5px 0 #9a4300, 0 8px 14px rgba(0, 0, 0, 0.35); transition: transform 0.06s, box-shadow 0.06s; }
-.primary:active { transform: translateY(4px); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35), 0 1px 0 #9a4300, 0 3px 6px rgba(0, 0, 0, 0.35); }
-.secondary { display: block; width: 100%; margin-top: 10px; padding: 10px; border: 3px solid var(--outline); border-radius: 14px; background: linear-gradient(180deg, #3a5266, #273a4a); color: #fff; font-family: var(--display); font-size: 18px; letter-spacing: 0.5px; box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.18), 0 4px 0 #142230; }
-.secondary:active { transform: translateY(3px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.18), 0 1px 0 #142230; }
+/* Game buttons: slanted neon slabs. Primary is the hot pink action, secondary a glass button with a cyan rim. */
+.primary { display: block; width: 100%; margin-top: 12px; padding: 13px 14px; border: 0; border-radius: 4px; background: linear-gradient(90deg, var(--pink), #ff5f6d); color: #fff; font-family: var(--display); font-style: italic; font-size: 24px; letter-spacing: 3px; transform: skewX(var(--slant)); box-shadow: 0 0 22px rgba(255, 43, 214, 0.65); transition: transform 0.06s, box-shadow 0.06s; }
+.primary:active { transform: skewX(var(--slant)) scale(0.97); box-shadow: 0 0 10px rgba(255, 43, 214, 0.8); }
+.secondary { display: block; width: 100%; margin-top: 10px; padding: 10px; border: 1.5px solid var(--glass-rim); border-radius: 4px; background: var(--glass); color: #fff; font-family: var(--display); font-style: italic; font-size: 17px; letter-spacing: 1px; transform: skewX(var(--slant)); box-shadow: var(--glow); }
+.secondary:active { transform: skewX(var(--slant)) scale(0.97); }
 
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .card { border: 2px solid var(--rim); background: rgba(255, 255, 255, 0.06); border-radius: 14px; padding: 14px 10px; color: #fff; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: transform 0.1s, border-color 0.1s; }
@@ -108,7 +117,7 @@ h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 30px; 
 .g-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 13px; opacity: 0.75; }
 .link { background: none; border: 0; color: #fff; text-decoration: underline; padding: 6px 0; }
 .unlocks { margin: 6px 0; font-weight: 800; color: var(--good); }
-#btn-drive { position: sticky; bottom: 0; box-shadow: 0 -12px 18px rgba(12, 22, 32, 0.9); }
+#btn-drive { position: sticky; bottom: 0; box-shadow: 0 0 22px rgba(255, 43, 214, 0.65), 0 -12px 18px rgba(8, 6, 24, 0.9); }
 
 /* Settings: progress resets (garage only). */
 .progress .row button.small { padding: 6px 12px; font-size: 13px; width: auto; margin: 0; }

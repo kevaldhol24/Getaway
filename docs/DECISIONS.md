@@ -5,6 +5,7 @@ Keval and add a new row (don't delete the old one).
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 8 Dec 2026 | UI look is Neon Street (Option B of three mockups: A Cartoon Arcade, B Neon Street, C Police Tape): Russo One font shown slanted, dark glass plates with a cyan neon rim, slanted shapes, hot pink for big actions and stars, neon green for health and progress. Replaces the Lilita One cartoon look of v0.19.0 | Keval picked it from the mockups (`/mnt/project-files/getaway/ui-option-*.png` in the project) |
 | 8 Dec 2026 | Landscape only, for phones and the web portals; Android will be locked to landscape | Keval agreed. Portals are mostly desktop landscape so one layout serves both; threats come from the sides and behind; two thumbs steer on the halves; the camera was tuned in landscape at the kill gate |
 | 8 Dec 2026 | UI overhaul before the garage turntable, in 3 steps: (1) game look + in-run HUD, (2) garage, (3) home, results, pause | Keval: "the game UI not looking like a game at all"; the game is mainly for phones, so the UI must feel like a mobile game |
 | 8 Dec 2026 | UI look: Lilita One (OFL, bundled woff2) for display text, system font for small reading text; outlined chunky text, dark plates, raised buttons with a lip; code-drawn SVG icons in `src/ui/icons.ts` | A cartoony, readable game look that fits the Everyone rating; no extra downloads at run time and nothing to license beyond the OFL font |

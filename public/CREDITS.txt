@@ -1,6 +1,6 @@
 Getaway: third-party assets and their licences
 
-Font: Lilita One by Juan Montoreano. SIL Open Font License 1.1 (https://openfontlicense.org).
-  Source: Google Fonts, via the Fontsource package (src/ui/fonts/lilita-one-latin-400-normal.woff2).
+Font: Russo One by Jovanny Lemonad. SIL Open Font License 1.1 (https://openfontlicense.org).
+  Source: Google Fonts, via the Fontsource package (src/ui/fonts/russo-one-latin-400-normal.woff2).
 
 Everything else (models, icons, effects) is made in code for this game.

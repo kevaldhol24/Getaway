@@ -13,6 +13,18 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-08: Neon Street look (v0.19.1)
+
+- Done: three UI mockups shown to Keval (Cartoon Arcade, Neon Street, Police Tape; garage + HUD each). He picked
+  Neon Street. The live HUD, buttons, panels and titles restyled to it: Russo One font (replaces Lilita One), glass
+  plates with cyan rims, slanted shapes, pink stars and Drive button, neon green health and checkpoint bars, neon
+  Turbo ring and speed gauge, glowing toasts and edge arrows. Same layout as v0.19.0.
+- Decided: the Neon Street look (DECISIONS).
+- Unfinished: the garage, results and pause layouts (UI steps 2 and 3) follow the Option B mockup.
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.19.1)
+- Pick up here: UI step 2, the garage as in the Option B mockup (car on a turntable, missions left, stats right,
+  upgrade cards along the bottom, big slanted Drive button bottom right).
+
 ## 2026-12-08: UI step 1, game look and HUD (v0.19.0)
 
 - Done: a game look for the whole UI: Lilita One font (bundled), outlined chunky text, raised buttons with a lip, SVG
