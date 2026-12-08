@@ -13,6 +13,20 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-08: Kenney car models (v0.22.0)
+
+- Done: checked free CC0 sources (Kenney Car Kit best: cars, police, van, debris; Racing Kit props; Quaternius as
+  backup). A workflow (`.github/workflows/fetch-assets.yml`) fetched Car Kit 3.1 and Racing Kit 1.2 from the
+  OpenGameArt mirrors onto the `fetch-assets` branch (`assets-src/`). `src/world/kenney.ts` loads the GLBs at start,
+  merges each into one geometry with palette colours baked into the vertices, faces +x, repaints the body.
+  `src/world/vehicles.ts` picks Kenney or the old toy models per vehicle (Settings → Experiments → Car models).
+  Showroom and View use it; light bars moved to the new roofs.
+- Checked: screenshots of the garage (all five cars) and a chase with 10 police.
+- Unfinished: debris pieces copied but not used yet; Racing Kit is glTF only (needs its .bin files copied); not
+  measured on Keval's phone (~2.3k triangles a car, ~25k for a full chase).
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.22.0)
+- Pick up here: Keval's verdict on the models; then debris on takedowns, roadblock props, lighting.
+
 ## 2026-12-08: UI step 3 and auto full screen (v0.21.0)
 
 - Done: `src/core/fullscreen.ts`: on phones (coarse pointer) the first tap and every Drive ask for full screen, then

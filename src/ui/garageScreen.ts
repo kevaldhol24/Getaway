@@ -28,7 +28,8 @@ export class GarageScreen {
   private viewed: CarId = 'getaway';
   private last: { p: Profile; hidden: WeaponId[]; mode: RunOptions['mode']; act: (a: GarageAct) => void } | null = null;
 
-  constructor(private showroom: Showroom) {
+  /** `kit`: whether the Kenney car models are switched on (Settings → Experiments). */
+  constructor(private showroom: Showroom, private kit: () => boolean) {
     $('#garage .g-nav.prev').addEventListener('click', () => this.flip(-1));
     $('#garage .g-nav.next').addEventListener('click', () => this.flip(1));
     this.bindSwipe($('#g-stage'));
@@ -98,7 +99,7 @@ export class GarageScreen {
     const { p, act } = this.last;
     const id = this.viewed;
     const c = CARS[id];
-    this.showroom.show(id);
+    this.showroom.show(id, this.kit());
     $('#garage .g-name').textContent = c.name;
     $('#garage .g-about').textContent = c.about;
     const bar = (label: string, v: number) => `<div class="g-srow"><span>${label}</span></div><div class="g-sbar"><div style="width:${Math.min(100, v * 55)}%"></div></div>`;

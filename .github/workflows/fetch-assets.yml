@@ -1,0 +1,44 @@
+# Fetches free CC0 asset packs (Kenney) onto this branch, because the cloud sessions that build the game can't reach
+# kenney.nl. Runs on a push to the fetch-assets branch; commits the unzipped packs to assets-src/ on the same branch.
+name: Fetch CC0 assets
+on:
+  push:
+    branches: [fetch-assets]
+    paths: [.github/workflows/fetch-assets.yml]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download packs
+        run: |
+          set -e
+          mkdir -p assets-src
+          for pack in car-kit racing-kit; do
+            page=$(curl -sL "https://kenney.nl/assets/$pack")
+            echo "$page" | grep -oiE '[^"'"'"' ]*\.zip[^"'"'"' ]*' | sort -u | head -5
+            url=$(echo "$page" | grep -oiE '[^"'"'"' ]*\.zip' | head -1)
+            case "$url" in /*) url="https://kenney.nl$url";; esac
+            # Fallback: the OpenGameArt mirror page of the same pack.
+            if [ -z "$url" ]; then
+              url=$(curl -sL "https://opengameart.org/content/$pack" | grep -oiE 'https://opengameart\.org/sites/default/files/[^"]+\.zip' | head -1)
+            fi
+            echo "$pack -> $url"
+            test -n "$url"
+            curl -sL "$url" -o "/tmp/$pack.zip"
+            mkdir -p "assets-src/$pack"
+            unzip -q -o "/tmp/$pack.zip" -d "assets-src/$pack"
+          done
+          # Keep only what the game can use: GLB models, textures and the licence.
+          find assets-src -type f ! \( -iname '*.glb' -o -iname '*.png' -o -iname 'License*' \) -delete
+          find assets-src -type d -empty -delete
+          du -sh assets-src/*
+      - name: Commit
+        run: |
+          git config user.name kevaldhol24
+          git config user.email 79499164+kevaldhol24@users.noreply.github.com
+          git add assets-src
+          git commit -m "Kenney car and racing kits (CC0), fetched by workflow"
+          git push

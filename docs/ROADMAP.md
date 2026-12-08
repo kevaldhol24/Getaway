@@ -71,6 +71,9 @@ sound last. Details in `CONCEPT.md` → Planned.
   - [x] (v0.21.0) Step 3: results (count-up, XP bar, level-up badge) and pause/settings screens; the garage is the home screen
 - [x] (v0.20.0) Garage screen: the car on a rotating turntable, pick and upgrade cars there (= UI step 2)
 - [ ] Graphics pass: lighting, shadows, car models (within the phone budget, measured with `?stats`)
+  - [x] (v0.22.0) Kenney Car Kit cars, police, vans and crates (repainted), switch in Experiments
+  - [ ] Crash debris from the kit when police pop; cones/barriers for roadblocks (Racing Kit, glTF on `fetch-assets`)
+  - [ ] Lighting, ground variety, effects
 - [ ] Worlds: snow, desert and more (own ground, obstacles, feel)
 - [ ] Slow motion when busted
 - [ ] Menus polish: title, settings (sound, shake, quality), pause, results

@@ -10,10 +10,12 @@ export interface Settings {
   drift: boolean;
   obstacles: boolean;
   gun: boolean;
+  /** Kenney Car Kit models for all vehicles, or the old code-made toy cars. */
+  models: 'kenney' | 'classic';
 }
 
 const KEY = 'getaway.settings';
-export const DEFAULTS: Settings = { tilt: 45, rotate: true, zoom: 'far', shake: true, stats: false, mode: 'chase', drift: true, obstacles: true, gun: false };
+export const DEFAULTS: Settings = { tilt: 45, rotate: true, zoom: 'far', shake: true, stats: false, mode: 'chase', drift: true, obstacles: true, gun: false, models: 'kenney' };
 
 export function loadSettings(): Settings {
   try {

@@ -3,4 +3,8 @@ Getaway: third-party assets and their licences
 Font: Russo One by Jovanny Lemonad. SIL Open Font License 1.1 (https://openfontlicense.org).
   Source: Google Fonts, via the Fontsource package (src/ui/fonts/russo-one-latin-400-normal.woff2).
 
-Everything else (models, icons, effects) is made in code for this game.
+Car models: Car Kit by Kenney (www.kenney.nl). Creative Commons CC0 1.0. Licence: public/models/car-kit/License.txt.
+  Used: sedan, sedan-sports, hatchback-sports, race-future, suv-luxury, police, van, box, cone, debris pieces.
+  Repainted in code for this game.
+
+Everything else (world, icons, effects, the old toy cars) is made in code for this game.

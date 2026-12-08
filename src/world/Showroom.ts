@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { CARS, type CarId } from '../sim/Tuning';
-import { blobTexture, carGeometry } from './models';
+import { blobTexture } from './models';
+import { playerCarGeometry } from './vehicles';
 
 /** Turntable spin when nobody is dragging it (radians a second). */
 const SPIN = 0.45;
@@ -23,6 +24,7 @@ export class Showroom {
   private shadow: THREE.Mesh;
   private ring: THREE.Mesh;
   private carId: CarId | null = null;
+  private kit = false;
   private angle = 0.6;
   private spin = SPIN;
   private dragging = false;
@@ -66,12 +68,13 @@ export class Showroom {
   }
 
   /** Shows this car on the turntable (it drops in when it changes). */
-  show(id: CarId): void {
-    if (id === this.carId) return;
+  show(id: CarId, kit: boolean): void {
+    if (id === this.carId && kit === this.kit) return;
     this.carId = id;
+    this.kit = kit;
     const look = CARS[id].look;
     this.car.geometry.dispose();
-    this.car.geometry = carGeometry(look);
+    this.car.geometry = playerCarGeometry(id, kit);
     this.shadow.scale.set((look.length ?? 3.6) * 1.45, 1, (look.width ?? 1.95) * 1.7);
     this.drop = DROP;
   }

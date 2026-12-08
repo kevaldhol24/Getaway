@@ -2,9 +2,10 @@ import * as THREE from 'three';
 import type { Run } from '../sim/state';
 import { CAR, CARS, CHASE, HELI, type CarId } from '../sim/Tuning';
 import type { Settings } from '../core/Settings';
+import { lightBar, playerCarGeometry, policeGeometry, type PoliceModel } from './vehicles';
 import {
   INTERCEPTOR_CAR, LIGHT, PATROL_CAR, PLAYER_CAR, blobTexture, grassTexture, mineGeometry, rockGeometry,
-  spikeGeometry, treasureGeometry, treeGeometry, heliGeometry, vanGeometry, crateGeometry, bagGeometry, carGeometry,
+  spikeGeometry, treasureGeometry, treeGeometry, heliGeometry, vanGeometry, crateGeometry, bagGeometry,
   POWER_COLOUR, repairGeometry, boostGeometry, shieldGeometry, starGeometry } from './models';
 
 const dummy = new THREE.Object3D();
@@ -77,6 +78,8 @@ export class View {
   private pointer: THREE.Mesh;
   private heli: THREE.Group;
   private carId: CarId = 'getaway';
+  /** Kenney Car Kit models on (Settings → Experiments → Car models). */
+  private kit = false;
   private rotor: THREE.Mesh;
   private rotor2: THREE.Mesh;
   private heliShadow: THREE.Mesh;
@@ -206,13 +209,25 @@ export class View {
     }
   }
 
-  /** Forgets the last run (call when a new run starts). */
-  /** New run: the player's car model follows the car driven (CARS look). */
-  reset(carId: CarId = 'getaway'): void {
+  /**
+   * New run: forgets the last one. The player's car model follows the car driven (CARS look), and `kit` switches all
+   * vehicles between the Kenney models and the code-made ones.
+   */
+  reset(carId: CarId = 'getaway', kit = this.kit): void {
+    if (kit !== this.kit) {
+      this.kit = kit;
+      this.carId = '' as CarId;
+      for (const k of ['patrol', 'interceptor', 'van', 'crate'] as PoliceModel[]) {
+        this.pools[k].mesh.geometry.dispose();
+        this.pools[k].mesh.geometry = policeGeometry(k, kit);
+      }
+      this.pools.wreck.mesh.geometry.dispose();
+      this.pools.wreck.mesh.geometry = policeGeometry('patrol', kit);
+    }
     if (carId !== this.carId) {
       this.carId = carId;
       this.playerMesh.geometry.dispose();
-      this.playerMesh.geometry = carGeometry(CARS[carId].look);
+      this.playerMesh.geometry = playerCarGeometry(carId, this.kit);
       const look = CARS[carId].look;
       this.playerShadow.scale.set((look.length ?? 3.6) * 1.4, 1, (look.width ?? 1.95) * 1.65);
     }
@@ -381,10 +396,9 @@ export class View {
       if (p.kind === 'van') P.carShadow.put(p.x, 0.04, p.z, rot, 6.4, 1, 3.6);
       else P.carShadow.put(p.x, 0.04, p.z, rot, 5, 1, 3.2);
       // Light bar: two halves across the roof, swapping colour.
-      const back = p.kind === 'van' ? 1.2 : 0.6;
+      const { roof, back } = lightBar(p.kind, this.kit);
       const lx = Math.cos(p.heading) * -back;
       const lz = Math.sin(p.heading) * -back;
-      const roof = p.kind === 'van' ? 2.12 : 1.82;
       const sx = -Math.sin(p.heading) * 0.3;
       const sz = Math.cos(p.heading) * 0.3;
       // Light bars flash only on police that are after you (or in a roadblock).

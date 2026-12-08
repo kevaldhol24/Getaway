@@ -86,6 +86,8 @@ Use the `session-end` skill for this. A session that doesn't update the docs lea
 - **Controls:** keys by physical position (`KeyboardEvent.code`); never bind Escape (CrazyGames rule); touch = hold
   left or right half of the screen.
 - No UI frameworks: vanilla TS + CSS over the canvas. Keep Vite `base: './'`.
+- New CC0 packs: add them to `.github/workflows/fetch-assets.yml` and push the `fetch-assets` branch (cloud sessions
+  can't reach kenney.nl); copy only the files used into `public/models/`.
 - Every runtime asset loads by relative path (portals need it). Every third-party asset or sound gets a line in
   `public/CREDITS.txt` with its licence.
 - Keep the code a newcomer session can read: small files, named constants, a comment where a rule isn't obvious.

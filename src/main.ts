@@ -18,12 +18,13 @@ import { edgeArrows } from './ui/edgeArrows';
 import { announce } from './ui/news';
 import { settingsMenu } from './ui/settingsMenu';
 import { View } from './world/View';
+import { loadKenney } from './world/kenney';
 
 const gameEl = document.getElementById('game')!;
 const view = new View(gameEl);
 const hud = new Hud();
 const showroom = new Showroom();
-const garage = new GarageScreen(showroom);
+const garage = new GarageScreen(showroom, () => settings.models === 'kenney');
 const input = new Input(gameEl);
 const settings: Settings = loadSettings();
 /**
@@ -82,7 +83,7 @@ function start(): void {
   const loadout = loadoutOf(profile);
   for (const id of hiddenWeapons()) delete loadout.weapons[id];
   run = newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0, loadout, { mode: settings.mode, obstacles: settings.obstacles, drift: settings.drift });
-  view.reset(loadout.carId);
+  view.reset(loadout.carId, settings.models === 'kenney');
   input.clearTouches();
   phase = 'playing';
   hud.show(null);
@@ -201,5 +202,7 @@ if (new URLSearchParams(location.search).has('dev')) (window as unknown as { __r
 // A first step builds the world round the start, so it shows behind the garage.
 step(run);
 run.events.length = 0;
+// Load the Kenney models first (a second or so); the game falls back to its own models if they fail.
+await loadKenney();
 showGarage();
 requestAnimationFrame(frame);
