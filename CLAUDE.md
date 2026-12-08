@@ -102,9 +102,8 @@ Proven pieces (Android CI, portal layer, save, telemetry, touch controls, econom
   the same hash means the game plays exactly the same.
 - `npm run sim -- [runs] [skill]` (`tools/run-sim.ts`): bot runs in Node with the real sim; prints run length, stars,
   takedowns, cash, damage by source and how each run ended (damage or cornered). Use it whenever enemies, weapons or tuning change. `MAX_MIN=8` caps a run.
-  `MODE=chase|heist`, `EVADE=1` (bot only runs from police). Baselines (6 Dec 2026): heist no gear ~1 min (the bot
-  robs non-stop); chase v0.13.1 ~1.3 min going for checkpoints, ~2.2 min when only evading (~1 police crash on its own;
-  `self-wrecks` in the output). EVADE starts the run wanted (it never goes for a checkpoint).
+  `MODE=chase|heist`, `EVADE=1` (bot only runs from police). `LEVEL=n` sets the player level (police skill). Baselines (v0.17.0,
+  8 Dec 2026): chase going for checkpoints ~3.0 min at level 1, ~1.9 at level 12; only evading ~5.0 / ~3.1 min. EVADE starts the run wanted (it never goes for a checkpoint).
   `?dev` in the URL exposes `window.__run()` for headless checks (e.g. teleport the car next to a treasure).
 - `npx tsx tools/drift-test.ts` (`DRIFT=0` for the old steering): slide angle, speed kept and recovery time of the
   drift. Run it whenever DRIFT or CAR changes. Keval's targets (v0.8.2): a full loop in 3-4 s, a wide circle, keeps

@@ -68,14 +68,14 @@ export const CHASE = {
   grabHit: 3.2, grabTime: 1.5, grabSpare: 4, grabBonus: 1.5,
   /** No rocks or trees within this many metres outside a checkpoint's circle (Keval, 8 Dec 2026: areas must be clear). */
   clearMargin: 4,
-  /** Heat for each star in chase mode. With a checkpoint every ~30 s: 2 stars at ~40 s, 3 at ~100 s (3-4
-   *  checkpoints), 4 at ~3 min, 5 at ~4 min (Keval, 7 Dec: 3 stars after 2 checkpoints was too fast). */
+  /** Heat for each star in chase mode. With a checkpoint every ~30 s (and 0.3 heat/s): 2 stars at ~50 s, 3 at ~2 min,
+   *  4 at ~3.3 min, 5 at ~4.8 min (Keval, 7 Dec: 3 stars after 2 checkpoints was too fast; slower again 8 Dec). */
   stars: [10, 40, 80, 130, 190],
   /** Police chasing at once and seconds between new ones, by stars (0-5): few at first, a crowd at 5. */
-  maxPolice: [0, 2, 3, 5, 7, 9],
+  maxPolice: [0, 2, 3, 4, 6, 8],
   spawnEvery: [99, 5, 4, 3, 2.5, 2],
   startHeat: 10,
-  heatPerSecond: 0.4,
+  heatPerSecond: 0.3,
   /** Police top speed and turning, as shares of yours (with drift steering on): faster, but wider turns. */
   policeSpeed: 1.12,
   policeTurn: 0.8,
@@ -85,6 +85,12 @@ export const CHASE = {
   damagePerSpeed: 0.65,
   damageMin: 3,
   damageMax: 18,
+  /**
+   * Longer runs (8 Dec 2026): the share of that damage you take from rocks and trees, and from police rams by stars
+   * (0-5): rams sting at 1-2 stars and hurt fully at 5, so a run builds from calm to chaos instead of ending early.
+   */
+  rockDamage: 0.5,
+  ramDamage: [0, 0.3, 0.4, 0.55, 0.75, 1],
 };
 
 /**

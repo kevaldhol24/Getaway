@@ -1,5 +1,5 @@
 /** The player's car: steering (grippy or drift), turbo, engine, and bumping into rocks and trees. */
-import { CAR, CARS, CRASH_PHYSICS as CP, DAMAGE, DRIFT, DRIFT_REWARD, GARAGE, TURBO } from './Tuning';
+import { CAR, CARS, CHASE, CRASH_PHYSICS as CP, DAMAGE, DRIFT, DRIFT_REWARD, GARAGE, TURBO } from './Tuning';
 import { contactCircle, fall, resolve } from './collide';
 import { carShape, chaseMode, impact } from './common';
 import { hurt } from './damage';
@@ -84,7 +84,7 @@ function carObstacles(run: Run): void {
     // Normal from the rock to the car: the rock is body a, immovable.
     const hit = resolve(still(o.x, o.z), { half: 0, r: o.r }, Infinity, car, carShape(run), CP.playerMass * CARS[run.loadout.carId].mass, c, CP.wallBounce);
     if (hit.closing > 4) {
-      hurt(run, chaseMode(run) ? impact(hit.closing) : DAMAGE.obstacle, 'obstacle');
+      hurt(run, chaseMode(run) ? impact(hit.closing) * CHASE.rockDamage : DAMAGE.obstacle, 'obstacle');
       run.events.push({ type: 'crash', x: c.px, z: c.pz });
     }
   });

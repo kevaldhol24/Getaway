@@ -62,7 +62,8 @@ sound last. Details in `CONCEPT.md` → Planned.
 - [x] In-run power-ups: repair, boost, shield, wanted-level reducer (-1 star) (v0.15.0)
 - [x] (v0.16.0) XP and levels: every run fills a level bar; player level sets how smart the police are (learners get clumsy
       police, high levels a real fight); stars still bring more police at any level
-- [ ] Longer runs (target 3-6 min; bots and Keval last ~1-2): tune with the power-ups and the level-based police
+- [x] (v0.17.0) Longer runs (target 3-6 min; bots and Keval last ~1-2): tune with the power-ups and the level-based police.
+      Bot now ~3 min at level 1, ~1.9 at level 12; check against Keval's runs
 - [ ] Economy: prices against earnings
 - [ ] Garage screen: the car on a rotating turntable, pick and upgrade cars there
 - [ ] Graphics pass: lighting, shadows, car models (within the phone budget, measured with `?stats`)

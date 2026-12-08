@@ -79,10 +79,13 @@ The HUD shows SHIELD / BOOST with seconds left above the turbo button.
 | Stars | Reached at (≈) | New | Police at once |
 | --- | --- | --- | --- |
 | 1 | First checkpoint touched | Patrol cars | 2 |
-| 2 | ~40 s | More patrols | 3 |
-| 3 | ~100 s (3–4 checkpoints) | Interceptors (faster); spike strips ahead of you | 5 |
-| 4 | ~3 min | Armoured vans (x2.4 weight, x1.4 damage, slower); roadblocks with a gap | 7 |
-| 5 | ~4 min | A helicopter: marks a red ring where you're heading, a bomb 1.7 s later | 9 |
+| 2 | ~50 s | More patrols | 3 |
+| 3 | ~2 min | Interceptors (faster); spike strips ahead of you | 4 |
+| 4 | ~3.3 min | Armoured vans (x2.4 weight, x1.4 damage, slower); roadblocks with a gap | 6 |
+| 5 | ~4.8 min | A helicopter: marks a red ring where you're heading, a bomb 1.7 s later | 8 |
+
+Rams hurt more as the stars climb: x0.3 of their damage at 1 star, 0.4, 0.55, 0.75, x1 at 5 stars (`CHASE.ramDamage`),
+so a run builds from calm to chaos. Rocks and trees do half damage (`CHASE.rockDamage`).
 
 A toast names what each new star brings.
 
@@ -133,8 +136,6 @@ A toast names what each new star brings.
 Ideas agreed in direction, to build one at a time after the refactor. Order and details are in `ROADMAP.md`; each
 gets its own decision row when it's built.
 
-- **Longer runs.** Bot runs and Keval's own runs both last about 1–2 minutes; the target is 3–6. Tune damage, police
-  pressure and recovery (power-ups) together.
 - **A real garage:** the car standing on a turntable, rotating; pick a car and upgrade it there, instead of the
   current list.
 - **Graphics pass:** proper lighting, shadows, better car models.

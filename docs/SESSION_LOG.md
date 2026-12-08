@@ -13,6 +13,16 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-08: Longer runs (v0.17.0)
+
+- Measured: damage per run ~45% rocks, ~55% rams (level 1); a ram every ~5 s at ~8 damage (level 12). Cutting damage
+  alone added little: as stars climb, more police end the run anyway. So: `CHASE.rockDamage` 0.5, `CHASE.ramDamage`
+  by stars (x0.3 at 1 star up to x1 at 5), heat 0.3/s, fewer police at 3-5 stars. Police backoff 1.4 s tried: no
+  effect, left at 0.7.
+- Bot (60 runs, checkpoints): level 1 3.02 min, 4 2.70, 8 2.21, 12 1.88. Evading: level 1 5.05, level 12 3.08.
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.17.0)
+- Pick up here: Keval's playtest of run length; then economy (prices vs earnings).
+
 ## 2026-12-08: XP levels set the police skill (v0.16.0)
 
 - Done: more XP per run (`XP`); `POLICE_SKILL` + `run.skill` (from `loadout.level`, via `policeSkill`) scale chase
