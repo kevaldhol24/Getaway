@@ -57,7 +57,7 @@ sound last. Details in `CONCEPT.md` → Planned.
 
 - [x] Refactor: split the sim into small files, tidy main.ts; same gameplay (sim fingerprint unchanged) (v0.13.3)
 - [x] Concept doc rewritten around Chase mode
-- [ ] Checkpoint areas clear of rocks and trees
+- [x] Checkpoint areas clear of rocks and trees (v0.13.4)
 - [ ] Smash checkpoints: simpler (Keval finds the crates fiddly)
 - [ ] In-run power-ups: repair, boost, shield, wanted-level reducer (-1 star)
 - [ ] XP and levels: every run fills a level bar; player level sets how smart the police are (learners get clumsy

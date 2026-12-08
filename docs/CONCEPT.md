@@ -46,7 +46,8 @@ music, and add our own ideas on top (checkpoint kinds, escalation, missions, car
 | Grab | Gold | Touch the cash bag before its timer runs out (x1.5 cash); miss it and it's gone |
 
 - A full checkpoint pays cash ($25, +$5 for each one before it this run), XP, and heat.
-- **Rule (8 Dec 2026):** a checkpoint area must be clear: no rocks or trees inside it (to build; see ROADMAP).
+- **Clear areas (8 Dec 2026, v0.13.4):** no rocks or trees inside a checkpoint's circle or within 4 m of its edge
+  (`CHASE.clearMargin`).
 - **Open (8 Dec 2026):** Keval finds smash crates fiddly. Rework or simplify it (see ROADMAP).
 
 ### The police

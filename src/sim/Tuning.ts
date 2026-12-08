@@ -61,6 +61,8 @@ export const CHASE = {
   smashRadius: 14, crates: 4, crateHit: 2.2,
   /** Grab: a cash bag to touch (`grabHit` m) within the time a straight drive takes x `grabTime` + `grabSpare` s. */
   grabHit: 3.2, grabTime: 1.5, grabSpare: 4, grabBonus: 1.5,
+  /** No rocks or trees within this many metres outside a checkpoint's circle (Keval, 8 Dec 2026: areas must be clear). */
+  clearMargin: 4,
   /** Heat for each star in chase mode. With a checkpoint every ~30 s: 2 stars at ~40 s, 3 at ~100 s (3-4
    *  checkpoints), 4 at ~3 min, 5 at ~4 min (Keval, 7 Dec: 3 stars after 2 checkpoints was too fast). */
   stars: [10, 40, 80, 130, 190],

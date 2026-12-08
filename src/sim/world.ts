@@ -1,6 +1,6 @@
 import { cellSeed, mulberry32 } from '../util/rng';
 import type { Obstacle, Run } from './state';
-import { WORLD } from './Tuning';
+import { CHASE, WORLD } from './Tuning';
 
 /** Chunk key for chunk coordinates. */
 export const chunkKey = (cx: number, cz: number) => `${cx},${cz}`;
@@ -39,7 +39,7 @@ export function updateChunks(run: Run): boolean {
       const k = chunkKey(ccx + dx, ccz + dz);
       want.add(k);
       if (!run.obstacles.has(k)) {
-        run.obstacles.set(k, run.options.obstacles ? makeChunk(run.seed, ccx + dx, ccz + dz) : []);
+        run.obstacles.set(k, run.options.obstacles ? makeChunk(run.seed, ccx + dx, ccz + dz).filter((o) => !inCheckpoint(run, o)) : []);
         changed = true;
       }
     }
@@ -49,6 +49,29 @@ export function updateChunks(run: Run): boolean {
       changed = true;
     }
   return changed;
+}
+
+/** True if a rock or tree is inside the current checkpoint's area (its circle plus `CHASE.clearMargin`). */
+function inCheckpoint(run: Run, o: Obstacle): boolean {
+  const c = run.checkpoint;
+  return !!c && Math.hypot(o.x - c.x, o.z - c.z) < c.r + CHASE.clearMargin + o.r;
+}
+
+/**
+ * Removes the rocks and trees inside the current checkpoint's area from the chunks already made (chunks made later
+ * leave them out in `updateChunks`). The checkpoint is far off screen when it's placed, so nothing vanishes in view.
+ * Returns true if any were removed (the view rebuilds its obstacles then).
+ */
+export function clearCheckpoint(run: Run): boolean {
+  let removed = false;
+  for (const [k, list] of run.obstacles) {
+    const kept = list.filter((o) => !inCheckpoint(run, o));
+    if (kept.length !== list.length) {
+      run.obstacles.set(k, kept);
+      removed = true;
+    }
+  }
+  return removed;
 }
 
 /** Calls `fn` for every obstacle within `range` of (x, z) (checks only the nearby chunks). */

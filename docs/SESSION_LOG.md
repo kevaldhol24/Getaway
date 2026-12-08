@@ -13,6 +13,16 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-08: Clear checkpoint areas (v0.13.4)
+
+- Done: no rocks or trees inside a checkpoint or within 4 m of it. Cause: checkpoints are placed 100-170 m away, often
+  in chunks not generated yet, so the empty-spot check saw nothing and rocks appeared when the chunk was made (66 of
+  83 reached checkpoints had rocks). Now the area is cleared in made chunks (`clearCheckpoint`) and left out of chunks
+  made later (`updateChunks`); placement no longer hunts for an empty spot. 0 of 103 now.
+- Bot (20 runs): median 1.10 min (was 1.11), cash 49 (was 37).
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.13.4)
+- Pick up here: ROADMAP Phase 2, "Smash checkpoints: simpler". Ask Keval what felt fiddly first.
+
 ## 2026-12-08: Refactor, concept around Chase, Keval's plan (v0.13.3)
 
 - Done: sim split from one 967-line `step.ts` into one file per part (see CLAUDE.md → Sim layout); main.ts split

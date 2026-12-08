@@ -1,8 +1,8 @@
 /** Chase-mode checkpoints: the four kinds (park, drift, smash, grab), filling them, and placing the next one. */
 import { CAR, CHASE, XP } from './Tuning';
-import { spot } from './common';
 import { alert, updateStars } from './heat';
 import { angleTo } from './motion';
+import { clearCheckpoint } from './world';
 import type { Checkpoint, CheckpointKind, Run } from './state';
 
 export function checkpoints(run: Run, dt: number): void {
@@ -60,20 +60,21 @@ function newCheckpoint(run: Run): void {
     for (const [k, w] of options) if ((roll -= w) < 0) { kind = k; break; }
   }
   const r = kind === 'drift' ? CHASE.driftRadius : kind === 'smash' ? CHASE.smashRadius : kind === 'grab' ? CHASE.grabHit : CHASE.radius;
-  for (let tries = 0; tries < 10; tries++) {
-    const dist = CHASE.near + run.rng() * (CHASE.far - CHASE.near);
-    const at = spot(run, car.heading + (run.rng() * 2 - 1) * 2, dist, Math.max(r, 3) + 1);
-    if (!at) continue;
-    const crates: Checkpoint['crates'] = [];
-    if (kind === 'smash')
-      for (let i = 0; i < CHASE.crates; i++) {
-        const a = (i / CHASE.crates) * Math.PI * 2 + run.rng() * 0.8;
-        const rr = r * (0.25 + run.rng() * 0.5);
-        crates.push({ x: at.x + Math.cos(a) * rr, z: at.z + Math.sin(a) * rr, hit: false });
-      }
-    const timeLeft = (dist / CAR.speed) * CHASE.grabTime + CHASE.grabSpare;
-    run.checkpoint = { kind, x: at.x, z: at.z, r, fill: 0, crates, timeLeft };
-    run.events.push({ type: 'cpNew', kind });
-    return;
-  }
+  // Anywhere ahead-ish: the rocks and trees in the area are cleared below (and kept out of chunks made later; see
+  // `world.ts`), so there's no need to hunt for an empty spot. That hunt used to miss: checkpoints sit 100-170 m away,
+  // often in chunks not made yet, so the spot looked empty and rocks appeared inside it when the chunk was made.
+  const dist = CHASE.near + run.rng() * (CHASE.far - CHASE.near);
+  const a = car.heading + (run.rng() * 2 - 1) * 2;
+  const at = { x: car.x + Math.cos(a) * dist, z: car.z + Math.sin(a) * dist };
+  const crates: Checkpoint['crates'] = [];
+  if (kind === 'smash')
+    for (let i = 0; i < CHASE.crates; i++) {
+      const ca = (i / CHASE.crates) * Math.PI * 2 + run.rng() * 0.8;
+      const rr = r * (0.25 + run.rng() * 0.5);
+      crates.push({ x: at.x + Math.cos(ca) * rr, z: at.z + Math.sin(ca) * rr, hit: false });
+    }
+  const timeLeft = (dist / CAR.speed) * CHASE.grabTime + CHASE.grabSpare;
+  run.checkpoint = { kind, x: at.x, z: at.z, r, fill: 0, crates, timeLeft };
+  if (clearCheckpoint(run)) run.chunkVersion++;
+  run.events.push({ type: 'cpNew', kind });
 }
