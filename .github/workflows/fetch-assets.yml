@@ -18,7 +18,13 @@ jobs:
           mkdir -p assets-src
           for pack in car-kit racing-kit; do
             page=$(curl -sL "https://kenney.nl/assets/$pack")
-            url=$(echo "$page" | grep -oE 'https://kenney\.nl/media/pages/assets/[^"]+\.zip' | head -1)
+            echo "$page" | grep -oiE '[^"'"'"' ]*\.zip[^"'"'"' ]*' | sort -u | head -5
+            url=$(echo "$page" | grep -oiE '[^"'"'"' ]*\.zip' | head -1)
+            case "$url" in /*) url="https://kenney.nl$url";; esac
+            # Fallback: the OpenGameArt mirror page of the same pack.
+            if [ -z "$url" ]; then
+              url=$(curl -sL "https://opengameart.org/content/$pack" | grep -oiE 'https://opengameart\.org/sites/default/files/[^"]+\.zip' | head -1)
+            fi
             echo "$pack -> $url"
             test -n "$url"
             curl -sL "$url" -o "/tmp/$pack.zip"
