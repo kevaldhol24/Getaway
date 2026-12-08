@@ -1,6 +1,6 @@
 import type * as THREE from 'three';
 import { CARS, type CarId } from '../sim/Tuning';
-import { kenney, kenneyReady, type KenneyModel } from './kenney';
+import { kenney, kenneyReady, kenneyScaled, type KenneyModel } from './kenney';
 import { INTERCEPTOR_CAR, PATROL_CAR, carGeometry, crateGeometry, vanGeometry } from './models';
 
 /**
@@ -44,4 +44,14 @@ export function policeGeometry(kind: PoliceModel, kit: boolean): THREE.BufferGeo
 export function lightBar(kind: 'patrol' | 'interceptor' | 'van', kit: boolean): { roof: number; back: number } {
   if (kit && kenneyReady()) return kind === 'van' ? { roof: 2.3, back: 0.9 } : { roof: 1.55, back: 0.25 };
   return kind === 'van' ? { roof: 2.12, back: 1.2 } : { roof: 1.82, back: 0.6 };
+}
+
+/** Car parts thrown out when a police car pops (Kenney debris), and the roadblock cone. */
+export const DEBRIS_MODELS = ['debris-door', 'debris-bumper', 'debris-tire', 'debris-plate-a', 'debris-spoiler-a'] as const;
+export type DebrisModel = (typeof DEBRIS_MODELS)[number];
+/** Kit units to metres, same as the cars (2.55 kit units long = 3.6 m). */
+const KIT_SCALE = 3.6 / 2.55;
+
+export function propGeometry(name: DebrisModel | 'cone'): THREE.BufferGeometry | null {
+  return kenneyReady() ? kenneyScaled(name, name === 'cone' ? KIT_SCALE * 1.3 : KIT_SCALE) : null;
 }

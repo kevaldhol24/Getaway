@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { Run } from '../sim/state';
 import { CAR, CARS, CHASE, HELI, type CarId } from '../sim/Tuning';
 import type { Settings } from '../core/Settings';
-import { lightBar, playerCarGeometry, policeGeometry, type PoliceModel } from './vehicles';
+import { DEBRIS_MODELS, lightBar, playerCarGeometry, policeGeometry, propGeometry, type DebrisModel, type PoliceModel } from './vehicles';
 import {
   INTERCEPTOR_CAR, LIGHT, PATROL_CAR, PLAYER_CAR, blobTexture, grassTexture, mineGeometry, rockGeometry,
   spikeGeometry, treasureGeometry, treeGeometry, heliGeometry, vanGeometry, crateGeometry, bagGeometry,
@@ -13,6 +13,13 @@ const dummy = new THREE.Object3D();
 const GROUND_TILE = 11;
 /** The crate model is 1.3 m; smash piles use bigger boxes (`CHASE.pileBox`). */
 const CRATE_SCALE = CHASE.pileBox / 1.3;
+/** Takedown scrap: parts per takedown, throw speed (m/s), seconds on the ground, most at once, size. */
+const DEBRIS = { pieces: 6, speed: 9, life: 4, max: 60, scale: 1.3 };
+/**
+ * Roadblock cones. Roadblock cars park across your path, so their left side faces you: two cones `out` m out from
+ * that side, `spread` m towards each end of the car.
+ */
+const CONE = { out: 2.1, spread: 1.1 };
 
 /** One instanced mesh: call `put` for each copy this frame, then `end`. */
 /** Checkpoint colours by kind: park green, drift pink, smash orange, grab gold. */
@@ -41,6 +48,16 @@ class Pool {
     if (color) this.mesh.setColorAt(this.n, color);
     this.n++;
   }
+  /** Like put, but tumbling (debris): any rotation, one scale. */
+  putTumble(x: number, y: number, z: number, rx: number, ry: number, rz: number, s: number): void {
+    if (this.n >= this.max) return;
+    dummy.position.set(x, y, z);
+    dummy.rotation.set(rx, ry, rz);
+    dummy.scale.setScalar(s);
+    dummy.updateMatrix();
+    this.mesh.setMatrixAt(this.n, dummy.matrix);
+    this.n++;
+  }
   end(): void {
     this.mesh.count = this.n;
     this.mesh.instanceMatrix.needsUpdate = true;
@@ -50,6 +67,8 @@ class Pool {
 }
 
 interface Particle { x: number; y: number; z: number; vx: number; vy: number; vz: number; life: number; max: number; size: number; color: THREE.Color; spin: number }
+/** A piece of police car flying off on a takedown (Kenney debris model), tumbling, then lying on the ground. */
+interface Debris { kind: DebrisModel; x: number; y: number; z: number; vx: number; vy: number; vz: number; rx: number; ry: number; rz: number; spin: number; life: number }
 interface Ring { x: number; z: number; r: number; t: number; max: number; color: number }
 
 const matte = (opts: THREE.MeshLambertMaterialParameters = {}) => new THREE.MeshLambertMaterial({ vertexColors: true, ...opts });
@@ -64,6 +83,7 @@ export class View {
   private playerShadow: THREE.Mesh;
   private pools: Record<string, Pool> = {};
   private particles: Particle[] = [];
+  private debris: Debris[] = [];
   private skids: { x: number; z: number; rot: number; t: number }[] = [];
   private skidTimer = 0;
   private rings: Ring[] = [];
@@ -176,6 +196,9 @@ export class View {
     add('cpFill', new Pool(new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.28, depthWrite: false }), 2));
     add('cpBeacon', new Pool(new THREE.CylinderGeometry(0.8, 0.8, 1, 12, 1, true).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }), 2));
     add('crate', new Pool(crateGeometry(), matte(), 16));
+    // Kenney-only props, filled in when the kit is switched on (reset).
+    for (const k of DEBRIS_MODELS) add(k, new Pool(new THREE.BufferGeometry(), matte(), DEBRIS.max));
+    add('cone', new Pool(new THREE.BufferGeometry(), matte(), 40));
     // Power-ups: one pool per kind, plus a ring and a short light beam in its colour.
     add('repair', new Pool(repairGeometry(), matte(), 3));
     add('boost', new Pool(boostGeometry(), matte(), 3));
@@ -223,6 +246,10 @@ export class View {
       }
       this.pools.wreck.mesh.geometry.dispose();
       this.pools.wreck.mesh.geometry = policeGeometry('patrol', kit);
+      for (const k of [...DEBRIS_MODELS, 'cone'] as const) {
+        this.pools[k].mesh.geometry.dispose();
+        this.pools[k].mesh.geometry = (kit && propGeometry(k)) || new THREE.BufferGeometry();
+      }
     }
     if (carId !== this.carId) {
       this.carId = carId;
@@ -233,6 +260,7 @@ export class View {
     }
     this.chunkVersion = -1;
     this.particles = [];
+    this.debris = [];
     this.skids = [];
     this.rings = [];
     this.flashes = [];
@@ -255,6 +283,7 @@ export class View {
     this.drawWorld(run);
     this.drawSkids(run, dt);
     this.drawEffects(dt);
+    this.drawDebris(dt);
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -262,6 +291,7 @@ export class View {
     for (const e of run.events) {
       if (e.type === 'takedown' || e.type === 'wreck') {
         this.burst(e.x, e.z, 14, [0xf4f6fa, 0x1f5fd6, 0x444444, 0xffb03a], 10);
+        if (this.kit) this.scrap(e.x, e.z);
         this.flash(e.x, e.z, 2.6);
         if (settings.shake) this.shake = Math.max(this.shake, 0.35);
       } else if (e.type === 'hit') {
@@ -307,6 +337,41 @@ export class View {
       });
     }
     if (this.particles.length > 380) this.particles.splice(0, this.particles.length - 380);
+  }
+
+  /** Throws car parts (doors, bumper, tyres...) out of a takedown. */
+  private scrap(x: number, z: number): void {
+    for (let i = 0; i < DEBRIS.pieces; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const s = DEBRIS.speed * (0.5 + Math.random() * 0.7);
+      this.debris.push({
+        kind: DEBRIS_MODELS[i % DEBRIS_MODELS.length], x, y: 0.9, z, vx: Math.cos(a) * s, vy: 5 + Math.random() * 5, vz: Math.sin(a) * s,
+        rx: Math.random() * 6, ry: Math.random() * 6, rz: Math.random() * 6, spin: 6 + Math.random() * 8, life: DEBRIS.life,
+      });
+    }
+    if (this.debris.length > DEBRIS.max) this.debris.splice(0, this.debris.length - DEBRIS.max);
+  }
+
+  private drawDebris(dt: number): void {
+    for (const d of this.debris) {
+      d.life -= dt;
+      const flying = d.y > 0.15 || d.vy > 0;
+      if (flying) {
+        d.vy -= 18 * dt;
+        d.x += d.vx * dt;
+        d.y = Math.max(0.15, d.y + d.vy * dt);
+        d.z += d.vz * dt;
+        d.rx += d.spin * dt;
+        d.rz += d.spin * 0.7 * dt;
+        // A bounce, then it settles flat-ish.
+        if (d.y <= 0.15 && d.vy < -3) { d.vy *= -0.35; d.vx *= 0.5; d.vz *= 0.5; d.spin *= 0.4; }
+      }
+      // Sinks into the ground over its last half second.
+      const sink = Math.min(0, d.life - 0.5) * 0.8;
+      this.pools[d.kind].putTumble(d.x, d.y + sink, d.z, flying ? d.rx : 0, d.ry, flying ? d.rz : 0, DEBRIS.scale);
+    }
+    this.debris = this.debris.filter((d) => d.life > 0);
+    for (const k of DEBRIS_MODELS) this.pools[k].end();
   }
 
   private flash(x: number, z: number, r: number): void {
@@ -393,6 +458,10 @@ export class View {
         continue;
       }
       P[p.kind].put(p.x, p.y, p.z, rot);
+      // Roadblock: two cones on the side facing you.
+      if (p.role === 'block' && this.kit)
+        for (const end of [-1, 1])
+          P.cone.put(p.x + Math.cos(p.heading) * CONE.spread * end - Math.sin(p.heading) * CONE.out, 0, p.z + Math.sin(p.heading) * CONE.spread * end + Math.cos(p.heading) * CONE.out, rot);
       if (p.kind === 'van') P.carShadow.put(p.x, 0.04, p.z, rot, 6.4, 1, 3.6);
       else P.carShadow.put(p.x, 0.04, p.z, rot, 5, 1, 3.2);
       // Light bar: two halves across the roof, swapping colour.
@@ -464,7 +533,7 @@ export class View {
       this.heliShadow.position.set(h.x, 0.05, h.z);
       this.heliShadow.rotation.y = -h.heading;
     }
-    for (const k of ['repair', 'boost', 'shield', 'star', 'puRing', 'puBeam', 'crate', 'bag', 'van', 'dropRing', 'dropFill', 'patrol', 'interceptor', 'wreck', 'carShadow', 'red', 'blue', 'cpRing', 'cpFill', 'cpBeacon', 'treasure', 'lootRing', 'beacon', 'bullet', 'slick', 'mine', 'spike']) P[k].end();
+    for (const k of ['repair', 'boost', 'shield', 'star', 'puRing', 'puBeam', 'crate', 'bag', 'van', 'dropRing', 'dropFill', 'patrol', 'interceptor', 'wreck', 'carShadow', 'red', 'blue', 'cpRing', 'cpFill', 'cpBeacon', 'treasure', 'lootRing', 'beacon', 'bullet', 'slick', 'mine', 'spike', 'cone']) P[k].end();
   }
 
   /** Leaves tyre marks at the rear wheels while the car slides sideways; they fade out over a few seconds. */

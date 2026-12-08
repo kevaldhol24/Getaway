@@ -58,6 +58,12 @@ export function kenney(name: KenneyModel, length: number, paint: Paint = {}): TH
   return g;
 }
 
+/** A model at the kit's own proportions times `k` (the cars are ~1.4x: 2.55 kit units to 3.6 m). Null if not loaded. */
+export function kenneyScaled(name: KenneyModel, k: number): THREE.BufferGeometry | null {
+  const src = raw.get(name);
+  return src ? src.clone().scale(k, k, k) : null;
+}
+
 /** Merges a glTF scene into one geometry: node transforms baked, turned to face +x, vertex colours from the palette. */
 function bake(scene: THREE.Object3D, palette: ImageData): THREE.BufferGeometry {
   scene.updateMatrixWorld(true);

@@ -13,6 +13,16 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-08: Takedown debris and roadblock cones (v0.23.0)
+
+- Done: a takedown or wreck throws 6 Kit parts (door, bumper, tyre, plate, spoiler) that tumble, bounce and lie for
+  4 s, then sink (`View.scrap`/`drawDebris`, `DEBRIS` in View.ts; view-only, sim untouched). Roadblock cars get two
+  traffic cones each on the side facing you (`CONE`). Both only with Car models: New.
+- Checked: screenshots of a roadblock and two takedowns.
+- Unfinished: cones are decoration (no collision). Racing Kit barriers not used (the cones read well enough).
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.23.0)
+- Pick up here: graphics pass, lighting and ground variety (ROADMAP Phase 2).
+
 ## 2026-12-08: Kenney car models (v0.22.0)
 
 - Done: checked free CC0 sources (Kenney Car Kit best: cars, police, van, debris; Racing Kit props; Quaternius as
