@@ -21,7 +21,8 @@ const LOADOUTS: Record<string, Loadout> = {
   mid: { ...EMPTY_LOADOUT, weapons: { oil: 3, mines: 2 }, car: upgrades(2, 2, 1, 1, 1) },
   max: { ...EMPTY_LOADOUT, weapons: { mines: 5, emp: 5 }, car: upgrades(5, 5, 5, 5, 5) },
 };
-const loadout = LOADOUTS[process.env.LOADOUT ?? 'none'];
+/** `LEVEL=n`: the player level (sets how good the police are; POLICE_SKILL). Default 1. */
+const loadout = { ...LOADOUTS[process.env.LOADOUT ?? 'none'], level: Number(process.env.LEVEL ?? 1) };
 const options = { mode: (process.env.MODE ?? 'chase') as 'chase' | 'heist', obstacles: process.env.OBSTACLES !== '0', drift: process.env.DRIFT !== '0' };
 
 /** Scores where the car would be if it held `steer` for a moment: obstacles, police and mines bad, loot good. */
@@ -94,4 +95,4 @@ const results = Array.from({ length: runs }, (_, i) => play(1000 + i));
 const med = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 for (const r of results)
   console.log(`${(r.time / 60).toFixed(1).padStart(5)} min  ${String(r.by).padEnd(8)} max ${r.stars}*  robs ${String(r.robs).padStart(2)}  cps ${String(r.cps).padStart(2)}  takedowns ${String(r.takedowns).padStart(3)}  self-wrecks ${String(r.selfWrecks).padStart(3)}  cash ${String(r.cash).padStart(4)}  xp ${String(r.xp).padStart(3)}  dmg ${JSON.stringify(r.dmg)}  power-ups ${JSON.stringify(r.powers)}`);
-console.log(`\n[${options.mode} ${process.env.LOADOUT ?? 'none'}] median run ${(med(results.map((r) => r.time)) / 60).toFixed(2)} min, checkpoints ${med(results.map((r) => r.cps))}, robs ${med(results.map((r) => r.robs))}, takedowns ${med(results.map((r) => r.takedowns))}, self-wrecks ${med(results.map((r) => r.selfWrecks))}, cash ${med(results.map((r) => r.cash))}, xp ${med(results.map((r) => r.xp))}, max stars ${med(results.map((r) => r.stars))}, cornered ${results.filter((r) => r.by === 'cornered').length}/${runs}`);
+console.log(`\n[${options.mode} ${process.env.LOADOUT ?? 'none'} level ${loadout.level}] median run ${(med(results.map((r) => r.time)) / 60).toFixed(2)} min, checkpoints ${med(results.map((r) => r.cps))}, robs ${med(results.map((r) => r.robs))}, takedowns ${med(results.map((r) => r.takedowns))}, self-wrecks ${med(results.map((r) => r.selfWrecks))}, cash ${med(results.map((r) => r.cash))}, xp ${med(results.map((r) => r.xp))}, max stars ${med(results.map((r) => r.stars))}, cornered ${results.filter((r) => r.by === 'cornered').length}/${runs}`);

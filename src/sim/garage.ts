@@ -58,7 +58,7 @@ export const xpToNext = (level: number) => XP.first + XP.more * (level - 1);
 export function loadoutOf(p: Profile): Loadout {
   const weapons: Loadout['weapons'] = {};
   for (const id of p.equipped) if (p.weapons[id]) weapons[id] = p.weapons[id];
-  return { carId: p.carId, weapons, car: { ...p.car } };
+  return { carId: p.carId, weapons, car: { ...p.car }, level: p.level };
 }
 
 /** Banks a finished run: cash, XP, level-ups, best score. Returns the weapons that unlocked. */

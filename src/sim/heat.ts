@@ -1,5 +1,5 @@
 /** Heat and wanted stars: how crimes raise them, how chase mode keeps them rising, how heist mode cools down. */
-import { CHASE, HEAT } from './Tuning';
+import { CHASE, HEAT, XP } from './Tuning';
 import { chaseMode, chasing } from './common';
 import type { Run } from './state';
 
@@ -15,6 +15,8 @@ export function updateStars(run: Run): void {
   if (stars === run.stars) return;
   const up = stars > run.stars;
   run.stars = stars;
+  // A star never reached before this run: XP.
+  if (stars > run.maxStars) run.xp += XP.perStar * (stars - run.maxStars);
   run.maxStars = Math.max(run.maxStars, stars);
   run.events.push({ type: 'star', stars, up });
   // Lost them: every chaser gives up and goes back on patrol.

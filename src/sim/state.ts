@@ -1,5 +1,5 @@
 import { mulberry32 } from '../util/rng';
-import { CAR, CARS, GARAGE, type CarId, type PoliceKind } from './Tuning';
+import { CAR, CARS, GARAGE, POLICE_SKILL, type CarId, type PoliceKind } from './Tuning';
 
 /**
  * A run's whole state as plain data. The sim (`step.ts`) changes it; views only read it. Plane coordinates: x to
@@ -47,9 +47,11 @@ export interface Loadout {
   weapons: Partial<Record<WeaponId, number>>;
   /** Car upgrade levels (0..5). */
   car: Record<CarUpgradeId, number>;
+  /** Player level (sets the police skill: POLICE_SKILL). 1 when missing. */
+  level?: number;
 }
 
-export const EMPTY_LOADOUT: Loadout = { carId: 'getaway', weapons: {}, car: { health: 0, armour: 0, engine: 0, grip: 0, turbo: 0 } };
+export const EMPTY_LOADOUT: Loadout = { carId: 'getaway', weapons: {}, car: { health: 0, armour: 0, engine: 0, grip: 0, turbo: 0 }, level: 1 };
 
 export interface Car {
   x: number;
@@ -164,6 +166,8 @@ export interface Run {
   bust: number;
   loadout: Loadout;
   options: RunOptions;
+  /** Police skill 0..1 from the player's level (POLICE_SKILL). */
+  skill: number;
   car: Car;
   /** Steering this step: -1 left (anticlockwise), 0 straight, 1 right. */
   steer: number;
@@ -236,6 +240,7 @@ export function newRun(seed: number, loadout: Loadout = EMPTY_LOADOUT, options: 
     bust: 0,
     loadout,
     options,
+    skill: policeSkill(loadout.level ?? 1),
     car,
     steer: 0,
     boost: false,
@@ -280,6 +285,9 @@ export function newRun(seed: number, loadout: Loadout = EMPTY_LOADOUT, options: 
     events: [],
   };
 }
+
+/** Police skill 0..1 for a player level: 0 at level 1, 1 from `POLICE_SKILL.fullAt`. */
+export const policeSkill = (level: number) => Math.min(1, Math.max(0, (level - 1) / (POLICE_SKILL.fullAt - 1)));
 
 /** Score shown on the results screen. */
 export function scoreOf(run: Run, perSecond: number, perTakedown: number, perCash: number): number {

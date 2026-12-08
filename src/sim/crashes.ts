@@ -1,7 +1,7 @@
 /** Car-to-car hits: police into police (and roadblocks), and you into police. */
-import { CARS, CHASE, CRASH, CRASH_PHYSICS as CP, DAMAGE, HEAT, KIND_CHASE, POLICE_AI as AI } from './Tuning';
+import { CARS, CHASE, CRASH, CRASH_PHYSICS as CP, DAMAGE, HEAT, KIND_CHASE, POLICE_AI as AI, POLICE_SKILL } from './Tuning';
 import { SHAPE, contact, resolve } from './collide';
-import { carShape, chaseMode, impact, policeMass } from './common';
+import { carShape, chaseMode, impact, policeMass, skilled } from './common';
 import { hurt, takedown } from './damage';
 import { addHeat, alert } from './heat';
 import type { Run } from './state';
@@ -63,7 +63,7 @@ export function carPoliceCollisions(run: Run): void {
       addHeat(run, HEAT.ram);
     }
     if (chaseMode(run)) {
-      if (closing > CHASE.damageFrom) hurt(run, impact(closing) * KIND_CHASE[p.kind].damage, 'ram');
+      if (closing > CHASE.damageFrom) hurt(run, impact(closing) * KIND_CHASE[p.kind].damage * skilled(run, POLICE_SKILL.damage), 'ram');
     } else if (p.role === 'chase' && closing > 2 && p.stun <= 0) {
       const base = p.kind === 'interceptor' ? DAMAGE.interceptorRam : DAMAGE.patrolRam;
       hurt(run, base * (1 + DAMAGE.ramPerStar * Math.max(0, run.stars - 1)), 'ram');

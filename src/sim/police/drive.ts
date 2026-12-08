@@ -1,7 +1,7 @@
 /** How each police car drives: patrols, guards, heist chasers, chase-mode drifting chasers, and their crashes into rocks. */
-import { CAR, CHASE, CRASH, CRASH_PHYSICS as CP, DRIFT, KIND_CHASE, PATROL, PHYSICS, POLICE, POLICE_AI as AI } from '../Tuning';
+import { CAR, CHASE, CRASH, CRASH_PHYSICS as CP, DRIFT, KIND_CHASE, PATROL, PHYSICS, POLICE, POLICE_AI as AI, POLICE_SKILL } from '../Tuning';
 import { SHAPE, contactCircle, fall, resolve, skid } from '../collide';
-import { chaseMode, policeMass, wanted } from '../common';
+import { chaseMode, policeMass, skilled, wanted } from '../common';
 import { takedown } from '../damage';
 import { angleTo, drive, fwdX, fwdZ, slide, slowDown, still } from '../motion';
 import type { Police, Run } from '../state';
@@ -105,9 +105,9 @@ function chaseDrive(run: Run, p: Police, dist: number, dt: number): void {
   const w = wanted(run);
   const car = run.car;
   const job = p.id % 4;
-  const speed = CAR.speed * CHASE.policeSpeed * w.speed * KIND_CHASE[p.kind].speed;
+  const speed = CAR.speed * CHASE.policeSpeed * w.speed * KIND_CHASE[p.kind].speed * skilled(run, POLICE_SKILL.speed);
   // How far ahead to aim: where you'll be when they get there (rammers less), smarter with more stars.
-  const ahead = Math.min(AI.interceptMax, dist / speed) * (job === 0 ? AI.ramLead : 0.75 + 0.3 * w.smart);
+  const ahead = Math.min(AI.interceptMax, dist / speed) * (job === 0 ? AI.ramLead : 0.75 + 0.3 * w.smart) * skilled(run, POLICE_SKILL.aim);
   let tx = car.x + car.vx * ahead;
   let tz = car.z + car.vz * ahead;
   if (job >= 2 && dist > AI.cutIn) {
@@ -119,7 +119,7 @@ function chaseDrive(run: Run, p: Police, dist: number, dt: number): void {
   const aim = Math.atan2(tz - p.z, tx - p.x) + avoidPolice(run, p);
   const way = clearWay(run, p, aim, Math.hypot(p.vx, p.vz));
   const want = way.heading;
-  const turn = CAR.turn * (run.options.drift ? DRIFT.turn : 1) * CHASE.policeTurn * (1 + 0.04 * run.stars);
+  const turn = CAR.turn * (run.options.drift ? DRIFT.turn : 1) * CHASE.policeTurn * (1 + 0.04 * run.stars) * skilled(run, POLICE_SKILL.turn);
   const off = angleTo(p.heading, want);
   const steer = turn * (way.dodging ? AI.dodgeTurn : 1);
   p.heading += Math.max(-steer * dt, Math.min(steer * dt, off));

@@ -60,7 +60,7 @@ sound last. Details in `CONCEPT.md` → Planned.
 - [x] Checkpoint areas clear of rocks and trees (v0.13.4)
 - [x] Smash checkpoints: one big crate pile; a hard hit collapses it, 2-3 weak hits do too (v0.14.0)
 - [x] In-run power-ups: repair, boost, shield, wanted-level reducer (-1 star) (v0.15.0)
-- [ ] XP and levels: every run fills a level bar; player level sets how smart the police are (learners get clumsy
+- [x] (v0.16.0) XP and levels: every run fills a level bar; player level sets how smart the police are (learners get clumsy
       police, high levels a real fight); stars still bring more police at any level
 - [ ] Longer runs (target 3-6 min; bots and Keval last ~1-2): tune with the power-ups and the level-based police
 - [ ] Economy: prices against earnings

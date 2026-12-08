@@ -1,13 +1,16 @@
 import type { Checkpoint, Run, WeaponId, CarUpgradeId } from '../sim/state';
 import { missionText, type Mission } from '../sim/missions';
-import { BUST, CAR_IDS, CARS, GARAGE, HEAT } from '../sim/Tuning';
-import type { PowerKind, RunOptions } from '../sim/state';
+import { BUST, CAR_IDS, CARS, GARAGE, HEAT, POLICE_SKILL } from '../sim/Tuning';
+import { policeSkill, type PowerKind, type RunOptions } from '../sim/state';
 import {
   CAR_INFO, CAR_ORDER, MAX_LEVEL, WEAPON_INFO, WEAPON_ORDER, carPrice, weaponPrice, weaponState, xpToNext, type Profile,
 } from '../sim/garage';
 
 /** Game speed (m/s) to the km/h shown: top speed (24 m/s) reads ~125, like the arcade games it's modelled on. */
 const SPEEDO_SCALE = 5.2;
+
+/** The police rank for a player level (POLICE_SKILL.names by skill quarters). */
+const policeName = (level: number) => POLICE_SKILL.names[Math.min(POLICE_SKILL.names.length - 1, Math.floor(policeSkill(level) * 4))];
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T;
 const time = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t) % 60).padStart(2, '0')}`;
@@ -157,11 +160,15 @@ export class Hud {
       <span>Police wrecked</span><b>${run.takedowns}</b>
       <span>Most wanted</span><b>${run.maxStars ? '★'.repeat(run.maxStars) : 'none'}</b>
       <span>Best combo</span><b>x${Math.max(1, run.bestCombo)}</b>
+      <span>XP earned</span><b>+${run.xp}</b>
       <span class="score">Cash banked</span><b class="score">$${run.cash}</b>
       <span>Score</span><b>${score}${score >= best && score > 0 ? ' (best)' : ''}</b>`;
     const lines: string[] = [];
     for (const m of missions) lines.push(`<span class="mdone">Mission done: ${missionText(m)} +$${m.reward}</span>`);
     if (levels > 0) lines.push(`Level up! You're level ${level}.`);
+    // The police get better as you level up: say so when they move up a rank.
+    if (levels > 0 && run.options.mode === 'chase' && policeName(level) !== policeName(level - levels))
+      lines.push(`<span class="cops">The police are getting smarter: ${policeName(level)}.</span>`);
     for (const id of unlocked) lines.push(`${WEAPON_INFO[id].name} unlocked: buy it in the garage.`);
     $('#busted .unlocks').innerHTML = lines.join('<br />');
     this.show('busted');
@@ -169,7 +176,7 @@ export class Hud {
 
   /** Fills the garage screen from the profile; `act` is called with what was pressed. */
   garage(p: Profile, hidden: WeaponId[], mode: RunOptions['mode'], act: (a: { kind: 'weapon' | 'equip' | 'car' | 'pick'; id: string }) => void): void {
-    $('#garage .lvl').textContent = `Level ${p.level}`;
+    $('#garage .lvl').innerHTML = mode === 'chase' ? `Level ${p.level} <span class="cops">· Police: ${policeName(p.level)}</span>` : `Level ${p.level}`;
     $<HTMLElement>('#garage .xpbar .fill').style.width = `${(p.xp / xpToNext(p.level)) * 100}%`;
     $('#garage .xptext').textContent = `${p.xp} / ${xpToNext(p.level)} XP`;
     $('#garage .g-cash').textContent = `$${p.cash}`;

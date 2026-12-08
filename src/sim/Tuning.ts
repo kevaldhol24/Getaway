@@ -246,7 +246,29 @@ export const LOOT = {
 };
 
 /** Player XP (kept across runs): per robbery, per wreck, per 10 s survived; XP for level 2, and how much more each next. */
-export const XP = { rob: 10, takedown: 2, per10s: 1, first: 40, more: 30 };
+/**
+ * Player XP, kept across runs (Keval, 8 Dec 2026: every run fills the level bar). Per checkpoint (+ per star you have
+ * at the time), per heist robbery, per takedown, per 10 s survived, and per new star reached in the run. XP for level
+ * 2, and how much more each next level needs.
+ */
+export const XP = { checkpoint: 10, checkpointPerStar: 2, rob: 10, takedown: 4, per10s: 2, perStar: 5, first: 40, more: 30 };
+
+/**
+ * Police skill by player level (chase; Keval, 8 Dec 2026): learners face clumsy police, high levels a real fight.
+ * Skill goes 0 → 1 from level 1 to `fullAt`; each value goes from its first number (level 1) to its second (full
+ * skill, the police as tuned before 8 Dec). Stars still bring more police at any level; this is only how good they are.
+ * - speed: x their top speed; turn: x their turn rate; aim: x how far ahead they aim to cut you off;
+ * - damage: x the damage their rams do to you.
+ */
+export const POLICE_SKILL = {
+  fullAt: 12,
+  speed: [0.9, 1],
+  turn: [0.82, 1],
+  aim: [0.35, 1],
+  damage: [0.6, 1],
+  /** Names shown in the garage, by skill: under 0.25, 0.5, 0.75, then the last. */
+  names: ['Rookie', 'Trained', 'Veteran', 'Elite'],
+} as const;
 
 /** Takedowns within this many seconds of each other build a combo (more cash each). */
 export const COMBO = { window: 3, step: 0.5, max: 5 };

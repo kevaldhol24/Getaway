@@ -184,3 +184,6 @@ h2 { margin: 0; font-size: 26px; font-weight: 900; }
 .arrow.pu-boost { border-bottom-color: #3fa8ff; }
 .arrow.pu-shield { border-bottom-color: #7af0ff; }
 .arrow.pu-star { border-bottom-color: #ffd23a; }
+
+/* Police rank next to the level (garage) and on the results when it goes up. */
+.cops { color: #7ad0ff; font-weight: 800; }

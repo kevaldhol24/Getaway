@@ -27,3 +27,6 @@ export function spot(run: Run, a: number, d: number, r: number): { x: number; z:
   const z = run.car.z + Math.sin(a) * d;
   return blocked(run, x, z, r) ? null : { x, z };
 }
+
+/** A police skill value (POLICE_SKILL) for this run: from its level-1 number to its full-skill number. */
+export const skilled = (run: Run, [lo, hi]: readonly [number, number]) => lo + (hi - lo) * run.skill;

@@ -13,6 +13,16 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-08: XP levels set the police skill (v0.16.0)
+
+- Done: more XP per run (`XP`); `POLICE_SKILL` + `run.skill` (from `loadout.level`, via `policeSkill`) scale chase
+  police speed, turn, aim and ram damage (`skilled` in common.ts). Garage shows "Level N · Police: Rookie"; results
+  show XP earned and "The police are getting smarter" on a rank-up. run-sim takes `LEVEL=n` (default 1).
+- Bot (60 runs): level 1 1.91 min, 4 1.76, 8 1.24, 12 1.03; evading: level 1 2.97, level 12 2.06.
+- Note: Keval's save keeps its level, so he may not start at Rookie. Fresh start (Settings → Progress) to try level 1.
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.16.0)
+- Pick up here: ROADMAP Phase 2, longer runs (tune damage and police pressure; level 1 is now ~2 min for the bot).
+
 ## 2026-12-08: In-run power-ups (v0.15.0)
 
 - Done: `src/sim/powerups.ts` + `POWERUPS` in Tuning: repair, boost, shield, star drop (see CONCEPT → Power-ups).

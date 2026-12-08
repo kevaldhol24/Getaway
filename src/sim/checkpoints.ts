@@ -34,7 +34,7 @@ export function checkpoints(run: Run, dt: number): void {
   if (c.fill < 1) return;
   const cash = Math.round((CHASE.cash + CHASE.cashGrow * run.checkpoints) * (c.kind === 'grab' ? CHASE.grabBonus : 1));
   run.cash += cash;
-  run.xp += XP.rob;
+  run.xp += XP.checkpoint + XP.checkpointPerStar * run.stars;
   run.checkpoints++;
   run.heat += CHASE.checkpointHeat;
   updateStars(run);

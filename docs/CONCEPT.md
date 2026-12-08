@@ -118,7 +118,13 @@ A toast names what each new star brings.
 - **Cars:** Getaway (start), Zippy $400, Brute $900, Bolt $1,800, Rhino $3,000, each with its own speed, acceleration,
   turning, health and weight.
 - **Upgrades** (shared by all cars, 5 levels each): engine, tyres, turbo refill, max health, armour.
-- **Player level and XP:** XP from checkpoints, takedowns and time survived, kept across runs.
+- **Player level and XP (v0.16.0):** every run fills the level bar: 10 XP a checkpoint (+2 per star you have), 4 a
+  takedown, 2 per 10 s survived, 5 per new star reached. Level 2 at 40 XP, each next level 30 more. The results show
+  the XP earned.
+- **Police skill follows your level:** from level 1 (Rookie) to level 12 (Elite, the police as tuned before) they get
+  faster (x0.9 → x1), turn better (x0.82 → x1), aim further ahead to cut you off (x0.35 → x1) and ram harder
+  (x0.6 → x1 damage). Ranks: Rookie (levels 1–3), Trained (4–6), Veteran (7–9), Elite (10+), shown beside the level
+  in the garage, and on the results when they go up. Stars still bring more police at every level.
 - Settings → Progress: reset purchases (full refund) or start over.
 - **Prices** are a first guess; balancing them against earnings comes later (Keval, 8 Dec: "just numbers").
 
@@ -129,9 +135,6 @@ gets its own decision row when it's built.
 
 - **Longer runs.** Bot runs and Keval's own runs both last about 1–2 minutes; the target is 3–6. Tune damage, police
   pressure and recovery (power-ups) together.
-- **Deeper XP and levels:** every run gives XP that fills a level bar. The player's level sets how smart the police
-  are: new players face clumsy police while they learn; high levels get a real fight. At any level, more stars still
-  mean more police hunting you down.
 - **A real garage:** the car standing on a turntable, rotating; pick a car and upgrade it there, instead of the
   current list.
 - **Graphics pass:** proper lighting, shadows, better car models.
