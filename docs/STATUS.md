@@ -1,10 +1,10 @@
 # Status
 
-**Updated:** 7 Dec 2026
+**Updated:** 8 Dec 2026
 
 | Item | State |
 | --- | --- |
-| Stage | Kill gate passed (7 Dec). Phase 2: v1 content for Chase mode. Waiting for Keval's playtest of v0.13.0 |
+| Stage | Kill gate passed (7 Dec). Phase 2: v1 content for Chase mode. Waiting for Keval's playtest of v0.13.2 (dev cash: `?dev`) |
 | Live build | https://kevaldhol24.github.io/Getaway/ (add `?stats` for fps) |
 | Engine | Three.js + TypeScript + Vite |
 | Version | 0.13.2 |
