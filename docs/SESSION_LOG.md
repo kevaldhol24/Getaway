@@ -13,6 +13,14 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-08: Police glow as a thin border strip; safer start (v0.27.1)
+
+- Done: the police siren glow is now a thin strip of light hugging the screen border (a flat ellipse, ~18 px deep,
+  220 px long, turned upright on the side edges) instead of a big half circle (Keval). No lakes within 60 m of the
+  start (fading in by 100 m): a car going straight could drown in its first 2 seconds.
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.27.1)
+- Pick up here: Keval's verdict on lakes and the glow.
+
 ## 2026-12-08: Lakes that drown you; hills removed (v0.27.0)
 
 - Done (Keval after trying v0.26.0): the hills are gone (flat land again); the lakes stay and now drown you. Drive in

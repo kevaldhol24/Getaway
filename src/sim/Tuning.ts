@@ -399,7 +399,7 @@ export const LAKES = {
   /** Water surface below the land (m): a lake is where the bed is below it. */
   water: -0.4,
   /** No lakes round the start: none within `flatStart`, fading in by `flatStart` + `flatFade` (m). */
-  flatStart: 24, flatFade: 30,
+  flatStart: 60, flatFade: 40,
   /** Seconds from driving in to drowned (the car slows and sinks meanwhile), and how fast speed bleeds off (per s). */
   drownTime: 0.9, drag: 3,
   /** Places (checkpoints, power-ups, spawns) keep this far (m) from the water, beyond their own radius. */

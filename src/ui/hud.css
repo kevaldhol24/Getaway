@@ -133,9 +133,11 @@
 /* Police off screen: a soft siren glow on the screen edge where they are coming from, flashing red and blue,
    brighter the closer they are (replaces the red arrows, v0.25.0). The HUD sets position, colour and strength. */
 .glows { position: fixed; inset: 0; overflow: hidden; }
-.glow { position: absolute; left: 0; top: 0; width: 300px; height: 300px; margin: -150px 0 0 -150px; border-radius: 50%; opacity: 0; mix-blend-mode: screen; }
-.glow.red { background: radial-gradient(closest-side, rgba(255, 40, 70, 0.95), rgba(255, 40, 70, 0.45) 45%, transparent); }
-.glow.blue { background: radial-gradient(closest-side, rgba(40, 110, 255, 0.95), rgba(40, 110, 255, 0.45) 45%, transparent); }
+/* A thin strip of light hugging the border (v0.27.1, Keval: a fraction of the border, not a circle): a flat ellipse
+   centred on the edge, so only ~18 px of it shows. */
+.glow { position: absolute; left: 0; top: 0; width: 220px; height: 36px; margin: -18px 0 0 -110px; opacity: 0; mix-blend-mode: screen; }
+.glow.red { background: radial-gradient(closest-side, rgba(255, 40, 70, 1), rgba(255, 40, 70, 0.5) 50%, transparent); }
+.glow.blue { background: radial-gradient(closest-side, rgba(40, 110, 255, 1), rgba(40, 110, 255, 0.5) 50%, transparent); }
 
 /* Busted cinematic (v0.25.0): the world goes grey, the camera closes in slowly, a big slanted word slams in. */
 body.wrecked #game canvas { filter: grayscale(0.9) brightness(0.75) contrast(1.1); transition: filter 0.8s; }

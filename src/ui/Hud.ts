@@ -14,7 +14,7 @@ const time = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t) % 60).
 export type ArrowKind = 'police' | 'loot' | 'cp' | PowerKind;
 
 /** A siren glow on the screen edge for a chaser out of view: where, which colour now, how strong (0-1). */
-export type Glow = { x: number; y: number; red: boolean; strength: number };
+export type Glow = { x: number; y: number; side: boolean; red: boolean; strength: number };
 
 export type ScreenId = 'garage' | 'busted' | 'pause';
 
@@ -189,7 +189,8 @@ export class Hud {
       el.style.opacity = g ? String(g.strength) : '0';
       if (!g) return;
       el.className = `glow ${g.red ? 'red' : 'blue'}`;
-      el.style.transform = `translate(${g.x}px, ${g.y}px)`;
+      // A strip along the border: turned upright on the left and right edges.
+      el.style.transform = `translate(${g.x}px, ${g.y}px)${g.side ? ' rotate(90deg)' : ''}`;
     });
   }
 

@@ -64,7 +64,7 @@ export function edgeArrows(run: Run, view: View, hud: Hud, time: number): void {
     const d = Math.hypot(p.x - car.x, p.z - car.z);
     if (d >= POLICE_RANGE) return;
     const e = edge(p.x, p.z, false);
-    if (e) glows.push({ x: e.x, y: e.y, red: (flash + i) % 2 === 0, strength: GLOW_MIN + (1 - GLOW_MIN) * (1 - d / POLICE_RANGE) });
+    if (e) glows.push({ x: e.x, y: e.y, side: Math.abs(e.x - cx) > w / 2 - 1 && Math.abs(e.y - cy) < h / 2 - 1, red: (flash + i) % 2 === 0, strength: GLOW_MIN + (1 - GLOW_MIN) * (1 - d / POLICE_RANGE) });
   });
   hud.setGlows(glows);
 
