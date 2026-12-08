@@ -1,15 +1,18 @@
 import './ui/style.css';
 import './ui/hud.css';
 import './ui/garage.css';
+import './ui/screens.css';
 import { Input } from './core/Input';
+import { autoFullscreen, goFullscreen } from './core/fullscreen';
 import { loadProfile, saveProfile } from './core/Profile';
 import { loadSettings, type Settings } from './core/Settings';
-import { bankRun, buyCar, buyWeapon, loadoutOf, pickCar, toggleEquip } from './sim/garage';
+import { bankRun, buyCar, buyWeapon, loadoutOf, pickCar, toggleEquip, xpToNext } from './sim/garage';
 import { newRun, scoreOf, type CarUpgradeId, type Run, type WeaponId } from './sim/state';
 import { step } from './sim/step';
 import { SCORE, STEP, type CarId } from './sim/Tuning';
 import { Hud } from './ui/Hud';
 import { GarageScreen } from './ui/garageScreen';
+import { fillResults } from './ui/resultsScreen';
 import { Showroom } from './world/Showroom';
 import { edgeArrows } from './ui/edgeArrows';
 import { announce } from './ui/news';
@@ -70,6 +73,7 @@ function showGarage(fresh = true): void {
 }
 
 function start(): void {
+  void goFullscreen();
   // Drive takes the car on the turntable when you own it.
   if (phase === 'garage' && profile.cars.includes(garage.viewedCar()) && profile.carId !== garage.viewedCar()) {
     profile.carId = garage.viewedCar();
@@ -95,7 +99,11 @@ function endRun(): void {
   const score = scoreOf(run, SCORE.perSecond, SCORE.perTakedown, SCORE.perCash);
   const { levels, unlocked, missions } = bankRun(profile, run, score);
   saveProfile(profile);
-  hud.busted(run, score, profile.best, levels, profile.level, unlocked.filter((id) => !hiddenWeapons().includes(id)), missions);
+  fillResults(run, {
+    score, best: profile.best, levels, level: profile.level, xp: profile.xp, xpNext: xpToNext(profile.level),
+    unlocked: unlocked.filter((id) => !hiddenWeapons().includes(id)), missions,
+  });
+  hud.show('busted');
 }
 
 // ---------- pause and settings ----------
@@ -132,6 +140,9 @@ document.getElementById('btn-quit')!.addEventListener('click', () => {
   endRun();
 });
 document.addEventListener('visibilitychange', () => document.hidden && pause(true));
+autoFullscreen();
+// Turning the phone upright mid-run pauses it (the rotate cover is showing).
+matchMedia('(orientation: portrait) and (pointer: coarse)').addEventListener('change', (e) => e.matches && pause(true));
 
 // ---------- per-frame ----------
 

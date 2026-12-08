@@ -73,10 +73,6 @@ h2 { margin: 0; font-family: var(--display); font-style: italic; font-weight: 40
 @media (max-width: 560px) { .cards { grid-template-columns: 1fr; } .card { flex-direction: row; text-align: left; } .card .key { display: none; } .card .text { display: flex; flex-direction: column; gap: 3px; } }
 @media (min-width: 561px) { .card .text { display: contents; } }
 
-.result { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; margin: 14px 0 6px; text-align: left; font-size: 16px; }
-.result b { text-align: right; }
-.result .score { font-size: 22px; color: var(--accent); }
-.result .new { grid-column: 1 / -1; text-align: center; color: var(--good); font-weight: 900; }
 
 .settings { margin: 14px 0 6px; display: flex; flex-direction: column; gap: 10px; text-align: left; }
 .settings .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; }
@@ -97,3 +93,11 @@ h2 { margin: 0; font-family: var(--display); font-style: italic; font-weight: 40
 
 /* Police rank next to the level (garage) and on the results when it goes up. */
 .cops { color: #7ad0ff; font-weight: 800; }
+
+/* Upright phone: cover the game and ask to turn it (the landscape lock can't work everywhere, e.g. iPhone). */
+#rotate { position: fixed; inset: 0; z-index: 50; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: #0a0720; text-align: center; padding: 24px; }
+#rotate b { font: 400 26px var(--display); font-style: italic; color: #fff; text-shadow: 0 0 10px var(--pink); }
+#rotate span { font-size: 14px; color: rgba(255, 255, 255, 0.7); }
+.rot-phone { width: 46px; height: 80px; border: 3px solid var(--neon); border-radius: 9px; box-shadow: 0 0 14px var(--neon); margin-bottom: 18px; animation: rot 1.8s ease-in-out infinite; }
+@keyframes rot { 0%, 25% { transform: rotate(0); } 55%, 100% { transform: rotate(-90deg); } }
+@media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }

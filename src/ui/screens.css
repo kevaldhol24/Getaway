@@ -1,0 +1,78 @@
+/* Results and pause/settings (UI step 3, Neon Street, v0.21.0). Landscape phone first: both fit a 360 px tall screen
+   without scrolling (settings scroll only if they must). */
+
+#busted, #pause { background: rgba(5, 3, 18, 0.62); }
+#busted .r-wrap { width: min(720px, 100%); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; align-items: center; gap: 10px; font-family: var(--display); font-style: italic; }
+.r-title { font-size: 46px; letter-spacing: 4px; text-transform: uppercase; line-height: 1; }
+
+/* Stat tiles: a row of slanted glass tiles. */
+.r-tiles { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.r-tile { width: 112px; padding: 7px 6px 6px; text-align: center; background: var(--glass); border: 1.5px solid var(--glass-rim); box-shadow: var(--glow); transform: skewX(var(--slant)); animation: tile-in 0.35s ease-out backwards; }
+.r-tile > * { display: block; transform: skewX(calc(-1 * var(--slant))); }
+.r-tile b { font-weight: 400; font-size: 22px; color: #fff; text-shadow: 0 0 8px var(--neon); line-height: 1.1; }
+.r-tile span { font: 600 11px system-ui, sans-serif; color: rgba(255, 255, 255, 0.7); margin-top: 2px; }
+.r-tile:nth-child(2) { animation-delay: 0.05s; } .r-tile:nth-child(3) { animation-delay: 0.1s; } .r-tile:nth-child(4) { animation-delay: 0.15s; } .r-tile:nth-child(5) { animation-delay: 0.2s; }
+@keyframes tile-in { from { opacity: 0; transform: skewX(var(--slant)) translateY(10px); } }
+.r-stars b { display: flex !important; justify-content: center; gap: 1px; height: 24px; align-items: center; }
+.r-stars i { width: 17px; height: 17px; color: rgba(255, 255, 255, 0.14); }
+.r-stars i svg { width: 100%; height: 100%; display: block; }
+.r-stars i.on { color: var(--pink); filter: drop-shadow(0 0 4px var(--pink)); }
+
+/* Cash (big gold count-up) and score with a NEW BEST tag. */
+.r-main { display: flex; gap: 34px; align-items: flex-end; justify-content: center; }
+.r-cash, .r-score { display: flex; flex-direction: column; align-items: center; }
+.r-main span { font: 600 12px system-ui, sans-serif; letter-spacing: 2px; text-transform: uppercase; color: rgba(255, 255, 255, 0.7); }
+.r-cash b { font-weight: 400; font-size: 40px; line-height: 1.05; color: var(--gold); text-shadow: 0 0 12px rgba(255, 227, 92, 0.7); font-variant-numeric: tabular-nums; }
+.r-score b { font-weight: 400; font-size: 26px; line-height: 1.1; color: #fff; text-shadow: 0 0 8px var(--neon); font-variant-numeric: tabular-nums; }
+.r-best { font-style: italic; font-size: 11px; letter-spacing: 2px; color: var(--outline); background: var(--lime); padding: 2px 8px; transform: skewX(var(--slant)); box-shadow: 0 0 10px var(--lime); margin-top: 3px; }
+
+/* XP: level diamond, bar filling, XP gained, LEVEL UP badge. */
+.r-xp { display: flex; align-items: center; gap: 16px; margin-top: 2px; }
+.r-xp .g-badge { width: 34px; height: 34px; }
+.r-xp .g-badge span { font-size: 16px; }
+.r-xpbar { width: min(280px, 40vw); height: 12px; background: rgba(255, 255, 255, 0.1); transform: skewX(-20deg); overflow: hidden; }
+.r-xpbar .fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--pink), var(--neon)); box-shadow: 0 0 10px var(--neon); transition: width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.r-xpgain { font-weight: 400; font-size: 16px; color: var(--neon); text-shadow: 0 0 8px var(--neon); }
+.r-levelup { font-style: italic; font-size: 14px; letter-spacing: 2px; padding: 3px 10px; color: #fff; background: var(--pink); box-shadow: 0 0 14px var(--pink); transform: skewX(var(--slant)); animation: lvl-pulse 0.7s 1.2s ease-in-out infinite alternate backwards; }
+@keyframes lvl-pulse { from { transform: skewX(var(--slant)) scale(1); } to { transform: skewX(var(--slant)) scale(1.12); } }
+
+#busted .unlocks { font: 700 13px/1.5 system-ui, sans-serif; font-style: normal; text-align: center; margin: 0; }
+#busted .unlocks:empty { display: none; }
+
+/* Two buttons side by side: the quiet one left, the main action right (thumb side). */
+.r-buttons { display: flex; gap: 14px; width: min(460px, 100%); margin-top: 4px; }
+.r-buttons button { flex: 1; margin: 0; }
+.r-buttons .primary { flex: 1.4; }
+
+/* Pause / settings: a wide glass panel; the switches in two columns so it fits a landscape phone. */
+#pause .panel { max-width: 760px; padding: 14px 22px 16px; }
+#pause .pause-title { font-size: 30px; letter-spacing: 3px; text-transform: uppercase; }
+#pause .settings { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 26px; margin: 10px 0 12px; }
+#pause .settings h3, #pause .settings .progress { grid-column: 1 / -1; }
+#pause .settings h3 { margin: 6px 0 0; font: 400 13px var(--display); font-style: italic; letter-spacing: 2px; color: var(--neon); text-shadow: 0 0 8px rgba(34, 230, 255, 0.6); opacity: 1; }
+#pause .settings h3 .slots { font: 600 11px system-ui, sans-serif; color: rgba(255, 255, 255, 0.55); letter-spacing: 0; text-shadow: none; }
+#pause .settings .row { font: 600 13px system-ui, sans-serif; color: rgba(255, 255, 255, 0.88); }
+#pause .progress { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 26px; }
+#pause .progress h3 { grid-column: 1 / -1; }
+#pause .r-buttons { margin: 0 auto; }
+.seg { border: 1.5px solid var(--glass-rim); border-radius: 0; transform: skewX(var(--slant)); box-shadow: var(--glow); background: var(--glass); }
+.seg button { font: 400 13px var(--display); font-style: italic; min-height: 32px; padding: 6px 11px; }
+.seg button.on { background: var(--pink); color: #fff; box-shadow: 0 0 12px rgba(255, 43, 214, 0.6); }
+.progress .row button.small { font-size: 13px; padding: 6px 12px; }
+
+@media (max-width: 600px) {
+  #pause .settings, #pause .progress { grid-template-columns: 1fr; }
+}
+@media (max-height: 420px) {
+  #pause .panel { padding: 8px 20px 10px; }
+  #pause .pause-title { font-size: 24px; }
+  #pause .settings { gap: 5px 26px; margin: 6px 0 8px; }
+  #pause .settings h3 { margin-top: 2px; }
+  .seg button { min-height: 28px; padding: 4px 10px; }
+  #pause .r-buttons .primary, #pause .r-buttons .secondary { padding: 8px; font-size: 18px; }
+}
+@media (max-height: 380px) {
+  .r-title { font-size: 38px; }
+  .r-cash b { font-size: 34px; }
+  .r-tile { padding: 5px 6px 4px; }
+}

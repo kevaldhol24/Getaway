@@ -68,7 +68,7 @@ sound last. Details in `CONCEPT.md` → Planned.
 - [ ] UI overhaul, mobile-first, landscape (Keval, 8 Dec 2026), three steps:
   - [x] (v0.19.0) Step 1: game look and the in-run HUD; (v0.19.1) restyled to Neon Street, Keval's pick of 3 mockups
   - [x] (v0.20.0) Step 2: garage with the car on a rotating turntable, swipe between cars, stat bars, upgrade cards, missions
-  - [ ] Step 3: home, results (count-up, XP bar, level-up badge) and pause/settings screens
+  - [x] (v0.21.0) Step 3: results (count-up, XP bar, level-up badge) and pause/settings screens; the garage is the home screen
 - [x] (v0.20.0) Garage screen: the car on a rotating turntable, pick and upgrade cars there (= UI step 2)
 - [ ] Graphics pass: lighting, shadows, car models (within the phone budget, measured with `?stats`)
 - [ ] Worlds: snow, desert and more (own ground, obstacles, feel)

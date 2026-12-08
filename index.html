@@ -3,9 +3,13 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-<meta name="theme-color" content="#0f1a24" />
+<meta name="theme-color" content="#0a0720" />
 <title>Getaway (prototype)</title>
 <link rel="icon" href="./favicon.svg" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 </head>
 <body>
 <div id="game"></div>
@@ -61,12 +65,16 @@
 </div>
 
 <div class="screen hidden" id="busted">
-  <div class="panel">
-    <h1 class="bad">Busted</h1>
-    <div class="result"></div>
+  <div class="r-wrap">
+    <h1 class="bad r-title">Wrecked</h1>
+    <div class="r-tiles"></div>
+    <div class="r-main">
+      <div class="r-cash"><span>Cash banked</span><b class="r-cashnum">$0</b></div>
+      <div class="r-score"><span>Score</span><b class="r-scorenum">0</b><i class="r-best">NEW BEST</i></div>
+    </div>
+    <div class="r-xp"><div class="g-badge"><span class="r-lvl">1</span></div><div class="r-xpbar"><div class="fill"></div></div><b class="r-xpgain">+0 XP</b><i class="r-levelup">LEVEL UP!</i></div>
     <div class="unlocks"></div>
-    <button class="primary" id="btn-garage">Garage</button>
-    <button class="secondary" id="btn-again">Drive again</button>
+    <div class="r-buttons"><button class="secondary" id="btn-garage">Garage</button><button class="primary" id="btn-again">Drive again</button></div>
   </div>
 </div>
 
@@ -79,7 +87,7 @@
       <div class="row"><span>Zoom</span><div class="seg" data-key="zoom"><button data-v="near">Near</button><button data-v="mid">Mid</button><button data-v="far">Far</button></div></div>
       <div class="row"><span>Screen shake</span><div class="seg" data-key="shake"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
       <div class="row"><span>Performance stats</span><div class="seg" data-key="stats"><button data-v="false">Off</button><button data-v="true">On</button></div></div>
-      <h3>Experiments <span class="slots">(from the next run)</span></h3>
+      <h3 class="wide">Experiments <span class="slots">(from the next run)</span></h3>
       <div class="row"><span>Game mode</span><div class="seg" data-key="mode"><button data-v="chase">Chase</button><button data-v="heist">Heist</button></div></div>
       <div class="row"><span>Drift steering</span><div class="seg" data-key="drift"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
       <div class="row"><span>Rocks and trees</span><div class="seg" data-key="obstacles"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
@@ -90,10 +98,10 @@
         <div class="row"><span>Wipe cash, level and purchases</span><button class="secondary small danger" id="btn-wipe">Start over</button></div>
       </div>
     </div>
-    <button class="primary" id="btn-resume">Resume</button>
-    <button class="secondary" id="btn-quit">End run</button>
+    <div class="r-buttons"><button class="secondary" id="btn-quit">End run</button><button class="primary" id="btn-resume">Resume</button></div>
   </div>
 </div>
+<div id="rotate"><div class="rot-phone"></div><b>Turn your phone sideways</b><span>Getaway plays in landscape</span></div>
 <script type="module" src="./src/main.ts"></script>
 </body>
 </html>

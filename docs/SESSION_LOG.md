@@ -13,6 +13,22 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-08: UI step 3 and auto full screen (v0.21.0)
+
+- Done: `src/core/fullscreen.ts`: on phones (coarse pointer) the first tap and every Drive ask for full screen, then
+  lock landscape (Android Chrome). Upright phone: a "Turn your phone sideways" cover (`#rotate`), and a run pauses.
+  `public/manifest.webmanifest` (fullscreen, landscape) + mobile web-app meta tags.
+- Results screen (`src/ui/resultsScreen.ts`, moved out of Hud.ts; `src/ui/screens.css`): WRECKED title, five stat
+  tiles (time, checkpoints, wrecks, combo, most-wanted stars), cash and score counting up, NEW BEST tag, XP bar
+  filling to the new value with a LEVEL UP badge, missions done, Garage / Drive again side by side.
+- Pause/settings: wide glass panel, switches in two columns so it fits a 360 px tall phone, slanted neon switches,
+  End run / Resume side by side.
+- Checked: screenshots at 844x390 and 740x360; full screen comes on in an emulated phone.
+- Unfinished: full screen can't be tested on a real iPhone/Android from here (Keval to check). Settings from the
+  garage (with the Progress rows) scrolls on short phones.
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.21.0)
+- Pick up here: ROADMAP Phase 2, graphics pass (lighting, car models) or Keval's UI feedback first.
+
 ## 2026-12-08: UI step 2, neon garage (v0.20.0)
 
 - Done: new garage, laid out like the Option B mockup. `src/world/Showroom.ts`: a separate small scene drawn instead

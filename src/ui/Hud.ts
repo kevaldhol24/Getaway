@@ -1,10 +1,7 @@
-import type { Checkpoint, Run, WeaponId } from '../sim/state';
-import { missionText, type Mission } from '../sim/missions';
-import { policeName } from './garageScreen';
+import type { Checkpoint, Run } from '../sim/state';
 import { ICONS, fillIcons, type IconName } from './icons';
 import { BUST, HEAT } from '../sim/Tuning';
 import type { PowerKind } from '../sim/state';
-import { WEAPON_INFO } from '../sim/garage';
 
 /** Game speed (m/s) to the km/h shown: top speed (24 m/s) reads ~125, like the arcade games it's modelled on. */
 const SPEEDO_SCALE = 5.2;
@@ -183,27 +180,7 @@ export class Hud {
     $('#hud').classList.toggle('hidden', id === 'garage' || (id === 'pause' && $('#pause').dataset.from === 'garage'));
   }
 
-  busted(run: Run, score: number, best: number, levels: number, level: number, unlocked: WeaponId[], missions: Mission[]): void {
-    $('#busted h1').textContent = run.bustedBy === 'cornered' ? 'Boxed in!' : run.options.mode === 'chase' ? 'Wrecked' : 'Busted';
-    $('#busted .result').innerHTML = `
-      <span>Survived</span><b>${time(run.time)}</b>
-      ${run.options.mode === 'chase' ? `<span>Checkpoints</span><b>${run.checkpoints}</b>` : `<span>Robberies</span><b>${run.robberies}</b>`}
-      <span>Police wrecked</span><b>${run.takedowns}</b>
-      <span>Most wanted</span><b>${run.maxStars ? '★'.repeat(run.maxStars) : 'none'}</b>
-      <span>Best combo</span><b>x${Math.max(1, run.bestCombo)}</b>
-      <span>XP earned</span><b>+${run.xp}</b>
-      <span class="score">Cash banked</span><b class="score">$${run.cash}</b>
-      <span>Score</span><b>${score}${score >= best && score > 0 ? ' (best)' : ''}</b>`;
-    const lines: string[] = [];
-    for (const m of missions) lines.push(`<span class="mdone">Mission done: ${missionText(m)} +$${m.reward}</span>`);
-    if (levels > 0) lines.push(`Level up! You're level ${level}.`);
-    // The police get better as you level up: say so when they move up a rank.
-    if (levels > 0 && run.options.mode === 'chase' && policeName(level) !== policeName(level - levels))
-      lines.push(`<span class="cops">The police are getting smarter: ${policeName(level)}.</span>`);
-    for (const id of unlocked) lines.push(`${WEAPON_INFO[id].name} unlocked: buy it in the garage.`);
-    $('#busted .unlocks').innerHTML = lines.join('<br />');
-    this.show('busted');
-  }
+
 }
 
 /** A toast stays at least this long (ms) before the next one replaces it. */

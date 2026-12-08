@@ -1,0 +1,11 @@
+{
+  "name": "Getaway",
+  "short_name": "Getaway",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0a0720",
+  "theme_color": "#0a0720",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

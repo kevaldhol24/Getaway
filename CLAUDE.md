@@ -81,6 +81,8 @@ Use the `session-end` skill for this. A session that doesn't update the docs lea
   magic numbers scattered in the code.
 - **Phones first.** Instanced meshes for repeated things, no real-time shadows (blob shadows), matte (Lambert)
   materials, no post-processing. Budget in `docs/CONCEPT.md` → Tech plan. Measure with `?stats`, don't guess.
+- **Phones:** full screen + landscape lock on the first tap (`src/core/fullscreen.ts`), a rotate cover when upright;
+  never force full screen on desktop.
 - **Controls:** keys by physical position (`KeyboardEvent.code`); never bind Escape (CrazyGames rule); touch = hold
   left or right half of the screen.
 - No UI frameworks: vanilla TS + CSS over the canvas. Keep Vite `base: './'`.
