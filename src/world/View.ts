@@ -4,7 +4,8 @@ import { CAR, CARS, CHASE, HELI, type CarId } from '../sim/Tuning';
 import type { Settings } from '../core/Settings';
 import {
   INTERCEPTOR_CAR, LIGHT, PATROL_CAR, PLAYER_CAR, blobTexture, grassTexture, mineGeometry, rockGeometry,
-  spikeGeometry, treasureGeometry, treeGeometry, heliGeometry, vanGeometry, crateGeometry, bagGeometry, carGeometry } from './models';
+  spikeGeometry, treasureGeometry, treeGeometry, heliGeometry, vanGeometry, crateGeometry, bagGeometry, carGeometry,
+  POWER_COLOUR, repairGeometry, boostGeometry, shieldGeometry, starGeometry } from './models';
 
 const dummy = new THREE.Object3D();
 /** Metres per repeat of the grass texture. */
@@ -81,6 +82,8 @@ export class View {
   private heliShadow: THREE.Mesh;
   private time = 0;
   private tmp = new THREE.Vector3();
+  private bubble: THREE.Mesh;
+  private puColours = { repair: new THREE.Color(POWER_COLOUR.repair), boost: new THREE.Color(POWER_COLOUR.boost), shield: new THREE.Color(POWER_COLOUR.shield), star: new THREE.Color(POWER_COLOUR.star) };
 
   constructor(parent: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -112,6 +115,13 @@ export class View {
     this.playerShadow = new THREE.Mesh(shadowGeo, shadowMat);
     this.playerShadow.scale.set(5, 1, 3.2);
     this.scene.add(this.playerMesh, this.playerShadow);
+    // Shield power-up: a see-through bubble round the car while it lasts.
+    this.bubble = new THREE.Mesh(
+      new THREE.SphereGeometry(1, 20, 14),
+      new THREE.MeshBasicMaterial({ color: POWER_COLOUR.shield, transparent: true, opacity: 0.28, depthWrite: false, blending: THREE.AdditiveBlending }),
+    );
+    this.bubble.visible = false;
+    this.scene.add(this.bubble);
     // Chase mode: a green arrow on the ground beside the car, always pointing at the next checkpoint.
     const arrowShape = new THREE.Shape();
     arrowShape.moveTo(0, 1.1);
@@ -163,6 +173,13 @@ export class View {
     add('cpFill', new Pool(new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.28, depthWrite: false }), 2));
     add('cpBeacon', new Pool(new THREE.CylinderGeometry(0.8, 0.8, 1, 12, 1, true).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }), 2));
     add('crate', new Pool(crateGeometry(), matte(), 16));
+    // Power-ups: one pool per kind, plus a ring and a short light beam in its colour.
+    add('repair', new Pool(repairGeometry(), matte(), 3));
+    add('boost', new Pool(boostGeometry(), matte(), 3));
+    add('shield', new Pool(shieldGeometry(), matte({ emissive: 0x1a4a55 }), 3));
+    add('star', new Pool(starGeometry(), matte(), 3));
+    add('puRing', new Pool(new THREE.RingGeometry(1.9, 2.3, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false }), 4));
+    add('puBeam', new Pool(new THREE.CylinderGeometry(0.5, 0.5, 1, 10, 1, true).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.25, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }), 4));
     add('bag', new Pool(bagGeometry(), matte({ flatShading: true }), 2));
     add('treasure', new Pool(treasureGeometry(), matte({ flatShading: true }), 6));
     add('lootRing', new Pool(new THREE.RingGeometry(3.2, 3.8, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd84a, transparent: true, opacity: 0.8, depthWrite: false }), 6));
@@ -256,7 +273,11 @@ export class View {
         // Sparks and bits where two cars (or a car and a rock) slam together.
         this.burst(e.x, e.z, 12, [0xffd34d, 0xff8a1f, 0xdddddd], 9);
         if (settings.shake) this.shake = Math.max(this.shake, 0.5);
-      }       else if (e.type === 'spikes') this.burst(e.x, e.z, 10, [0x333333, 0xffcc00], 6);
+      } else if (e.type === 'spikes') this.burst(e.x, e.z, 10, [0x333333, 0xffcc00], 6);
+      else if (e.type === 'power') {
+        this.rings.push({ x: e.x, z: e.z, r: 5, t: 0, max: 0.4, color: POWER_COLOUR[e.kind] });
+        this.burst(e.x, e.z, 16, [POWER_COLOUR[e.kind], 0xffffff], 8);
+      } else if (e.type === 'blocked') this.burst(e.x, e.z, 8, [POWER_COLOUR.shield, 0xffffff], 6);
     }
   }
 
@@ -339,6 +360,13 @@ export class View {
     // Lean into turns a little; tumble a bit in the air after a big hit.
     this.playerMesh.rotation.x = car.y > 0 ? Math.sin(this.time * 9) * 0.25 : run.steer * 0.06;
     this.playerShadow.position.set(car.x, 0.04, car.z);
+    // Shield: blinks in its last 1.5 s so you know it's running out.
+    this.bubble.visible = run.shield > 0 && (run.shield > 1.5 || Math.floor(this.time * 8) % 2 === 0);
+    if (this.bubble.visible) {
+      const look = CARS[this.carId].look;
+      this.bubble.position.set(car.x, car.y + 0.8, car.z);
+      this.bubble.scale.set(((look.length ?? 3.6) / 2) * 1.25, 1.6, ((look.length ?? 3.6) / 2) * 1.25);
+    }
     this.playerShadow.rotation.y = -car.heading;
 
     const flashOn = Math.floor(this.time * 6) % 2 === 0;
@@ -389,6 +417,13 @@ export class View {
       P.cpBeacon.put(c.x, 0, c.z, 0, 1, 16, 1, col);
       for (const k of c.crates) if (!k.hit) P.crate.put(k.x, k.y, k.z, -k.rot, CRATE_SCALE);
     }
+    for (const u of run.powerups) {
+      const bob = 1.3 + Math.sin(this.time * 3 + u.id) * 0.25;
+      P[u.kind].put(u.x, bob, u.z, this.time * 1.8 + u.id, 1.5);
+      P.puRing.put(u.x, 0.06, u.z, 0, 1 + Math.sin(this.time * 5 + u.id) * 0.06, 1, 1 + Math.sin(this.time * 5 + u.id) * 0.06, this.puColours[u.kind]);
+      P.puBeam.put(u.x, 0, u.z, 0, 1, 7, 1, this.puColours[u.kind]);
+      P.carShadow.put(u.x, 0.04, u.z, 0, 2.2, 1, 2.2);
+    }
     for (const l of run.loot) {
       P.treasure.put(l.x, 0, l.z, -l.heading + this.time * 0.6);
       const pulse = 1 + Math.sin(this.time * 4 + l.id) * 0.08;
@@ -415,7 +450,7 @@ export class View {
       this.heliShadow.position.set(h.x, 0.05, h.z);
       this.heliShadow.rotation.y = -h.heading;
     }
-    for (const k of ['crate', 'bag', 'van', 'dropRing', 'dropFill', 'patrol', 'interceptor', 'wreck', 'carShadow', 'red', 'blue', 'cpRing', 'cpFill', 'cpBeacon', 'treasure', 'lootRing', 'beacon', 'bullet', 'slick', 'mine', 'spike']) P[k].end();
+    for (const k of ['repair', 'boost', 'shield', 'star', 'puRing', 'puBeam', 'crate', 'bag', 'van', 'dropRing', 'dropFill', 'patrol', 'interceptor', 'wreck', 'carShadow', 'red', 'blue', 'cpRing', 'cpFill', 'cpBeacon', 'treasure', 'lootRing', 'beacon', 'bullet', 'slick', 'mine', 'spike']) P[k].end();
   }
 
   /** Leaves tyre marks at the rear wheels while the car slides sideways; they fade out over a few seconds. */

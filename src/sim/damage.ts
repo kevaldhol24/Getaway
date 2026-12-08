@@ -7,6 +7,10 @@ export function hurt(run: Run, amount: number, source: HitSource): void {
   const car = run.car;
   if (car.invuln > 0) return;
   car.invuln = CAR.invuln;
+  if (run.shield > 0) {
+    run.events.push({ type: 'blocked', x: car.x, z: car.z });
+    return;
+  }
   const armour = run.loadout.car.armour * GARAGE.car.armour.per;
   const dmg = amount * Math.max(0.3, 1 - armour);
   car.hp -= dmg;

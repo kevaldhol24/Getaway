@@ -174,3 +174,13 @@ h2 { margin: 0; font-size: 26px; font-weight: 900; }
 .g-cars .sbar div { height: 100%; background: #7ad0ff; }
 .g-cars button { margin-top: 4px; border: 0; border-radius: 9px; padding: 7px 8px; font-weight: 800; font-size: 13px; min-height: 34px; }
 .g-cars .driving { margin-top: 4px; text-align: center; font-weight: 800; font-size: 13px; color: var(--accent); padding: 8px 0; }
+
+/* Power-ups: what's running (shield, boost) above the turbo button, and their edge arrows. */
+.powers { position: fixed; left: 50%; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 62px); transform: translateX(-50%); display: flex; gap: 8px; pointer-events: none; }
+.powers span { font-size: 13px; font-weight: 900; letter-spacing: 0.06em; padding: 3px 9px; border-radius: 10px; background: rgba(0, 0, 0, 0.45); }
+.powers .shield { color: #7af0ff; }
+.powers .boost { color: #3fa8ff; }
+.arrow.pu-repair { border-bottom-color: #3fe07a; }
+.arrow.pu-boost { border-bottom-color: #3fa8ff; }
+.arrow.pu-shield { border-bottom-color: #7af0ff; }
+.arrow.pu-star { border-bottom-color: #ffd23a; }

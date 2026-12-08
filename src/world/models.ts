@@ -208,3 +208,49 @@ export function grassTexture(): THREE.Texture {
   t.anisotropy = 4;
   return t;
 }
+
+/** Power-up colours (also used for their rings, beams and edge arrows). */
+export const POWER_COLOUR = { repair: 0x3fe07a, boost: 0x3fa8ff, shield: 0x7af0ff, star: 0xffd23a } as const;
+
+/** Repair: a green kit with a white cross on every side. Centred on y = 0 (it floats and spins). */
+export function repairGeometry(): THREE.BufferGeometry {
+  return merge([
+    box(1.4, 1.0, 1.0, 0, 0, 0, POWER_COLOUR.repair),
+    box(0.9, 0.26, 1.04, 0, 0, 0, 0xffffff),
+    box(0.26, 0.7, 1.04, 0, 0, 0, 0xffffff),
+    box(0.5, 0.14, 0.2, 0, 0.57, 0, 0x1f7a3f),
+  ]);
+}
+
+/** Boost: a blue turbo canister with a white band and a red cap. */
+export function boostGeometry(): THREE.BufferGeometry {
+  return merge([
+    painted(new THREE.CylinderGeometry(0.5, 0.5, 1.4, 10), POWER_COLOUR.boost),
+    painted(new THREE.CylinderGeometry(0.52, 0.52, 0.22, 10).translate(0, 0.1, 0), 0xffffff),
+    painted(new THREE.CylinderGeometry(0.22, 0.3, 0.3, 8).translate(0, 0.85, 0), 0xe8463c),
+  ]);
+}
+
+/** Shield: a glowing cyan gem. */
+export function shieldGeometry(): THREE.BufferGeometry {
+  return merge([
+    painted(new THREE.OctahedronGeometry(0.85, 0).scale(1, 1.25, 1), POWER_COLOUR.shield, 0.15),
+    painted(new THREE.TorusGeometry(0.95, 0.09, 6, 20).rotateX(Math.PI / 2), 0xffffff),
+  ]);
+}
+
+/** Star drop: a gold police star with a red bar across it (one star less). Upright, facing +z. */
+export function starGeometry(): THREE.BufferGeometry {
+  const s = new THREE.Shape();
+  for (let i = 0; i < 10; i++) {
+    const a = Math.PI / 2 + (i * Math.PI) / 5;
+    const r = i % 2 ? 0.45 : 1.0;
+    if (i === 0) s.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+    else s.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  s.closePath();
+  return merge([
+    painted(new THREE.ExtrudeGeometry(s, { depth: 0.3, bevelEnabled: false }).translate(0, 0, -0.15), POWER_COLOUR.star),
+    box(1.7, 0.3, 0.42, 0, 0, 0, 0xe8463c),
+  ]);
+}

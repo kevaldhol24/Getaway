@@ -34,7 +34,9 @@ function rate(run: Run, steer: number): number {
   let score = 0;
   const horizon = 0.6 + skill * 0.9;
   const cp = run.checkpoint;
-  const loot = process.env.EVADE ? undefined : cp ?? [...run.loot].sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0];
+  // A power-up close by beats the checkpoint (a player would grab it on the way).
+  const power = run.powerups.filter((u) => Math.hypot(u.x - x, u.z - z) < 45 && (u.x - x) * Math.cos(car.heading) + (u.z - z) * Math.sin(car.heading) > 5).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0];
+  const loot = process.env.EVADE ? undefined : power ?? cp ?? [...run.loot].sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0];
   const d0 = loot ? Math.hypot(loot.x - x, loot.z - z) : 0;
   for (let t = 0; t < horizon; t += 0.15) {
     h += steer * CAR.turn * 0.15;
@@ -65,6 +67,7 @@ function play(seed: number) {
   let think = 0;
   const dmg: Record<string, number> = {};
   let selfWrecks = 0;
+  const powers: Record<string, number> = {};
   while (run.mode !== 'busted' && run.time < MAX_TIME) {
     if ((think -= STEP) <= 0) {
       think = skill >= 1 ? 0 : 0.05 + (1 - skill) * 0.25;
@@ -80,14 +83,15 @@ function play(seed: number) {
     for (const e of run.events) {
       if (e.type === 'hit') dmg[e.source] = Math.round((dmg[e.source] ?? 0) + e.amount);
       if (e.type === 'wreck') selfWrecks++;
+      if (e.type === 'power') powers[e.kind] = (powers[e.kind] ?? 0) + 1;
     }
     run.events.length = 0;
   }
-  return { selfWrecks, cps: run.checkpoints, by: run.bustedBy, time: run.time, stars: run.maxStars, robs: run.robberies, takedowns: run.takedowns, cash: run.cash, xp: run.xp, dmg };
+  return { powers, selfWrecks, cps: run.checkpoints, by: run.bustedBy, time: run.time, stars: run.maxStars, robs: run.robberies, takedowns: run.takedowns, cash: run.cash, xp: run.xp, dmg };
 }
 
 const results = Array.from({ length: runs }, (_, i) => play(1000 + i));
 const med = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 for (const r of results)
-  console.log(`${(r.time / 60).toFixed(1).padStart(5)} min  ${String(r.by).padEnd(8)} max ${r.stars}*  robs ${String(r.robs).padStart(2)}  cps ${String(r.cps).padStart(2)}  takedowns ${String(r.takedowns).padStart(3)}  self-wrecks ${String(r.selfWrecks).padStart(3)}  cash ${String(r.cash).padStart(4)}  xp ${String(r.xp).padStart(3)}  dmg ${JSON.stringify(r.dmg)}`);
+  console.log(`${(r.time / 60).toFixed(1).padStart(5)} min  ${String(r.by).padEnd(8)} max ${r.stars}*  robs ${String(r.robs).padStart(2)}  cps ${String(r.cps).padStart(2)}  takedowns ${String(r.takedowns).padStart(3)}  self-wrecks ${String(r.selfWrecks).padStart(3)}  cash ${String(r.cash).padStart(4)}  xp ${String(r.xp).padStart(3)}  dmg ${JSON.stringify(r.dmg)}  power-ups ${JSON.stringify(r.powers)}`);
 console.log(`\n[${options.mode} ${process.env.LOADOUT ?? 'none'}] median run ${(med(results.map((r) => r.time)) / 60).toFixed(2)} min, checkpoints ${med(results.map((r) => r.cps))}, robs ${med(results.map((r) => r.robs))}, takedowns ${med(results.map((r) => r.takedowns))}, self-wrecks ${med(results.map((r) => r.selfWrecks))}, cash ${med(results.map((r) => r.cash))}, xp ${med(results.map((r) => r.xp))}, max stars ${med(results.map((r) => r.stars))}, cornered ${results.filter((r) => r.by === 'cornered').length}/${runs}`);

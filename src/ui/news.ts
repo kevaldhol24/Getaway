@@ -1,6 +1,14 @@
 import type { Run } from '../sim/state';
 import type { Hud } from './Hud';
 
+/** What each power-up did (POWERUPS in Tuning.ts). */
+const POWER_NEWS = {
+  repair: 'Repaired!',
+  boost: 'Turbo boost!',
+  shield: 'Shield on!',
+  star: 'Lost a star!',
+};
+
 /** Chase mode: what the next checkpoint wants. */
 const CP_NEWS = {
   park: 'Next: park in the green circle',
@@ -31,5 +39,6 @@ export function announce(run: Run, hud: Hud): void {
     else if (e.type === 'heli') hud.toast('Helicopter! Dodge the red rings', 'bad');
     else if (e.type === 'star' && e.stars === 0) hud.toast('Lost them!', 'cool');
     else if (e.type === 'oil') hud.toast('Your own oil!', 'bad');
+    else if (e.type === 'power') hud.toast(POWER_NEWS[e.kind], 'cool');
   }
 }

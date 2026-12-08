@@ -13,6 +13,17 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-08: In-run power-ups (v0.15.0)
+
+- Done: `src/sim/powerups.ts` + `POWERUPS` in Tuning: repair, boost, shield, star drop (see CONCEPT → Power-ups).
+  Shield blocks in `hurt` (a `blocked` event); boost is `run.freeTurbo` in `car.ts`. Models (code-made), coloured
+  ring and beam, shield bubble, SHIELD/BOOST tags in the HUD, toasts, edge arrows. Bot grabs power-ups ahead within
+  45 m; run-sim prints power-ups taken.
+- Bot (80 runs): median ~1.1 min with or without power-ups (1.18 without, 1.04-1.12 with): too few appear in a 1-min
+  run to matter, and the forced turbo may hurt a clumsy bot. Run length is the next tuning job (damage, police).
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.15.0)
+- Pick up here: ROADMAP Phase 2, XP levels that set police skill.
+
 ## 2026-12-08: Crate-pile smash checkpoints (v0.14.0)
 
 - Done: smash is now one pile of 14 crates (3x3, 2x2, 1) in the middle of the circle (`pile`, `smashPile` in

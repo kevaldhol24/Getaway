@@ -7,7 +7,7 @@
 | Stage | Kill gate passed (7 Dec). Phase 2: v1 content for Chase mode, step by step (ROADMAP). Refactor done |
 | Live build | https://kevaldhol24.github.io/Getaway/ (add `?stats` for fps) |
 | Engine | Three.js + TypeScript + Vite |
-| Version | 0.14.0 (crate-pile smash checkpoints) |
+| Version | 0.15.0 (in-run power-ups) |
 | Kill gate | Passed 7 Dec 2026 ("it is fun", 90 fps on his phone) |
 
 ## Chase mode now (the default)
@@ -42,7 +42,7 @@
 ## Next steps
 
 Keval's plan (8 Dec 2026), one at a time (ROADMAP Phase 2). Done: checkpoint areas clear (v0.13.4), crate-pile
-smash (v0.14.0). Next: in-run power-ups (repair, boost, shield, -1 star), XP levels that set police skill, longer runs; then the
+smash (v0.14.0), power-ups (v0.15.0). Next: XP levels that set police skill, longer runs; then the
 garage turntable, graphics, worlds, slow-mo bust; sound last.
 
 ## Known gaps / risks

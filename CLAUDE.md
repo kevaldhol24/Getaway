@@ -52,7 +52,8 @@ Use the `session-end` skill for this. A session that doesn't update the docs lea
 
 - Three.js + TypeScript + Vite; Capacitor for Android. No engine switch mid-project.
 - Solo only. One mode in v1: Chase (checkpoints + growing pursuit) + garage between runs.
-- Nothing to pick during a run; every upgrade lives in the garage between runs.
+- Nothing to pick during a run (no pause, no cards); every upgrade lives in the garage between runs. Power-ups you
+  drive through and that work at once are fine (8 Dec 2026).
 - **Experiments are switches, not deletions.** Keval tries ideas he may revert: build them behind a Settings →
   Experiments switch (`src/core/Settings.ts`, passed into the run as `RunOptions`) so reverting is one tap or one
   default change. Current: game mode (chase), drift steering (on), rocks and trees (on), roof gun (off).
@@ -72,7 +73,7 @@ Use the `session-end` skill for this. A session that doesn't update the docs lea
 - **Sim apart from view.** Game rules live in plain TypeScript (`src/sim/`) stepped at a fixed 60 Hz, with no Three.js
   or DOM, so they run in Node for bot balancing. Views (`src/world/`, `src/ui/`) only read sim state.
 - **Sim layout:** `step.ts` only calls the parts in order. One file per part: `car.ts` (your car), `police/` (spawn,
-  drive, steer), `crashes.ts`, `checkpoints.ts`, `heat.ts`, `damage.ts`, `hazards.ts`, `helicopter.ts`, `heist.ts`,
+  drive, steer), `crashes.ts`, `checkpoints.ts`, `powerups.ts`, `heat.ts`, `damage.ts`, `hazards.ts`, `helicopter.ts`, `heist.ts`,
   `weapons.ts`; shared maths in `motion.ts`, shared rules in `common.ts`, hit shapes in `collide.ts`. A new mechanic
   gets its own file and one line in `step.ts`.
 - **Seeded randomness only** (`src/util/rng.ts`), so a run can be replayed from its seed.

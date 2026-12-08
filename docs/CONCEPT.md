@@ -59,6 +59,21 @@ music, and add our own ideas on top (checkpoint kinds, escalation, missions, car
   instead of pushing into you.
 - **They come from off screen**, mostly from behind and the sides.
 
+### Power-ups (v0.15.0)
+
+Once you're wanted, a power-up appears about every 10 s (two out at most), 60–110 m ahead on open ground, floating
+over a ring and a beam in its colour, with an edge arrow when off screen. Drive through it: it works at once, nothing
+pauses. Left behind (160 m), it's gone.
+
+| Power-up | Look | What it does |
+| --- | --- | --- |
+| Repair | Green kit, white cross | 35% of your health back. More likely when you're under half health; never at full |
+| Boost | Blue canister | Turbo meter full, and 3 s of turbo on its own without draining it |
+| Shield | Cyan gem; a bubble round the car | No damage for 5 s (blinks in the last 1.5 s) |
+| Star drop | Gold star, red bar | One star less (heat back to that star's start); far-off chasers over the new limit give up. From 2 stars, rarest |
+
+The HUD shows SHIELD / BOOST with seconds left above the turbo button.
+
 ### Escalation by stars
 
 | Stars | Reached at (≈) | New | Police at once |
@@ -114,8 +129,6 @@ gets its own decision row when it's built.
 
 - **Longer runs.** Bot runs and Keval's own runs both last about 1–2 minutes; the target is 3–6. Tune damage, police
   pressure and recovery (power-ups) together.
-- **In-run power-ups** to drive over: repair (health), boost (turbo), shield (blocks hits for a while), and a
-  wanted-level reducer (drops one star).
 - **Deeper XP and levels:** every run gives XP that fills a level bar. The player's level sets how smart the police
   are: new players face clumsy police while they learn; high levels get a real fight. At any level, more stars still
   mean more police hunting you down.

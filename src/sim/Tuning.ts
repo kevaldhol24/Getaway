@@ -87,6 +87,23 @@ export const CHASE = {
   damageMax: 18,
 };
 
+/**
+ * In-run power-ups (chase; Keval, 8 Dec 2026). Once you're wanted, one appears every ~`every` s (up to `maxOut` at
+ * once) `near`-`far` m ahead (within `spread` rad of where you're heading), on open ground; drive within `pickup` m
+ * to take it. Gone when more than `despawn` m away. Kinds by `weights`: repair x`hurtRepair` when health is under
+ * `hurtBelow` (never at full health); star drop only from `starFrom` stars.
+ * - repair: `repair` of max health back;
+ * - boost: a full turbo meter and `boostTime` s of turbo without holding the button or draining it;
+ * - shield: no damage for `shieldTime` s;
+ * - star: one star less (heat back to that star's start); chasers over the new limit further than `giveUpBeyond` m go.
+ */
+export const POWERUPS = {
+  maxOut: 2, every: 10, near: 60, far: 110, spread: 1.1, clear: 3, pickup: 3.2, reach: 1.5, despawn: 160,
+  weights: { repair: 3, boost: 3, shield: 2, star: 1 },
+  hurtBelow: 0.5, hurtRepair: 3, starFrom: 2,
+  repair: 0.35, boostTime: 3, shieldTime: 5, giveUpBeyond: 40,
+};
+
 /** Turbo (X / Space, or the on-screen button): faster while held, from a meter that refills when you let go. */
 export const TURBO = { boost: 1.45, accel: 2.2, drain: 0.55, recharge: 0.1, rechargePerLevel: 0.03 };
 

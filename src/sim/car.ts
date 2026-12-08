@@ -48,7 +48,11 @@ export function moveCar(run: Run, dt: number): void {
   } else car.heading += run.steer * turn * dt;
   let top = CAR.speed * model.speed * (1 + L.engine * GARAGE.car.engine.per) * (car.slowed > 0 ? DAMAGE.spikeSpeed : 1);
   let accel = CAR.accel * model.accel;
-  if (run.boost && run.turbo > 0) {
+  if (run.freeTurbo > 0) {
+    // Boost power-up: turbo on its own, and the meter stays full.
+    top *= TURBO.boost;
+    accel *= TURBO.accel;
+  } else if (run.boost && run.turbo > 0) {
     top *= TURBO.boost;
     accel *= TURBO.accel;
     run.turbo = Math.max(0, run.turbo - TURBO.drain * dt);

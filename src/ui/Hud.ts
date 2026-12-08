@@ -1,7 +1,7 @@
 import type { Checkpoint, Run, WeaponId, CarUpgradeId } from '../sim/state';
 import { missionText, type Mission } from '../sim/missions';
 import { BUST, CAR_IDS, CARS, GARAGE, HEAT } from '../sim/Tuning';
-import type { RunOptions } from '../sim/state';
+import type { PowerKind, RunOptions } from '../sim/state';
 import {
   CAR_INFO, CAR_ORDER, MAX_LEVEL, WEAPON_INFO, WEAPON_ORDER, carPrice, weaponPrice, weaponState, xpToNext, type Profile,
 } from '../sim/garage';
@@ -12,6 +12,9 @@ const SPEEDO_SCALE = 5.2;
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T;
 const time = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t) % 60).padStart(2, '0')}`;
 const pips = (n: number) => `<span class="pips">${Array.from({ length: MAX_LEVEL }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
+
+/** What an edge arrow points at: a chaser, loot, the checkpoint, or a power-up (by kind). */
+export type ArrowKind = 'police' | 'loot' | 'cp' | PowerKind;
 
 export type ScreenId = 'garage' | 'busted' | 'pause';
 
@@ -38,6 +41,8 @@ export class Hud {
   private flash = $('.flash');
   private arrows = $('.arrows');
   private perf = $('.perf');
+  private powers = $('.powers');
+  private powersText = '';
   private arrowEls: HTMLElement[] = [];
   private lastCombo = 0;
   private starCount = -1;
@@ -65,11 +70,13 @@ export class Hud {
     if (c) this.cpLabel.textContent = c.kind === 'drift' ? 'DRIFT!' : c.kind === 'smash' ? 'SMASH!' : 'CHECKPOINT';
     this.cpFill.style.width = `${(c?.fill ?? 0) * 100}%`;
     this.turbo.style.width = `${run.turbo * 100}%`;
+    const powers = (run.shield > 0 ? `<span class="shield">SHIELD ${Math.ceil(run.shield)}</span>` : '') + (run.freeTurbo > 0 ? `<span class="boost">BOOST ${Math.ceil(run.freeTurbo)}</span>` : '');
+    if (powers !== this.powersText) this.powers.innerHTML = this.powersText = powers;
     // Arcade speedometer: game m/s shown ×5.2 as km/h (top ~125, turbo ~180).
     const kmh = Math.round(Math.hypot(run.car.vx, run.car.vz) * SPEEDO_SCALE);
     this.speedNum.textContent = String(kmh);
     this.speedFill.style.width = `${Math.min(100, (kmh / 190) * 100)}%`;
-    this.speedo.classList.toggle('boost', run.boost && run.turbo > 0);
+    this.speedo.classList.toggle('boost', run.freeTurbo > 0 || (run.boost && run.turbo > 0));
     this.heat.classList.toggle('cool', cooling || run.stars === 0);
     this.clock.textContent = time(run.time);
     this.cash.textContent = `$${run.cash}`;
@@ -113,7 +120,7 @@ export class Hud {
   }
 
   /** Arrows at the screen edge pointing at things off screen. */
-  setArrows(list: { x: number; y: number; angle: number; kind: 'police' | 'loot' | 'cp' }[]): void {
+  setArrows(list: { x: number; y: number; angle: number; kind: ArrowKind }[]): void {
     while (this.arrowEls.length < list.length) {
       const el = document.createElement('div');
       el.className = 'arrow';
@@ -127,6 +134,7 @@ export class Hud {
       el.classList.toggle('loot', a.kind === 'loot');
       // Not 'cp': that class is the checkpoint bar's (hidden until you're inside a checkpoint).
       el.classList.toggle('goal', a.kind === 'cp');
+      for (const k of ['repair', 'boost', 'shield', 'star']) el.classList.toggle(`pu-${k}`, a.kind === k);
       el.style.transform = `translate(${a.x}px, ${a.y}px) rotate(${a.angle + Math.PI / 2}rad)`;
     });
   }

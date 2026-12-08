@@ -121,6 +121,10 @@ export interface Slick { x: number; z: number; r: number; life: number; age: num
 export interface Mine { x: number; z: number; arm: number }
 export interface Spike { x: number; z: number; angle: number; half: number; used: boolean }
 
+/** In-run power-ups (chase): repair, boost, shield, star drop. */
+export type PowerKind = 'repair' | 'boost' | 'shield' | 'star';
+export interface PowerUp { id: number; kind: PowerKind; x: number; z: number; taken: boolean }
+
 export type HitSource = 'obstacle' | 'ram' | 'roadblock' | 'spikes' | 'mine' | 'heli';
 
 
@@ -144,7 +148,10 @@ export type SimEvent =
   | { type: 'cpNew'; kind: CheckpointKind }
   | { type: 'cpMissed' }
   | { type: 'crate'; x: number; z: number }
-  | { type: 'busted'; by: 'damage' | 'cornered' };
+  | { type: 'busted'; by: 'damage' | 'cornered' }
+  /** A power-up taken; a hit the shield stopped. */
+  | { type: 'power'; kind: PowerKind; x: number; z: number }
+  | { type: 'blocked'; x: number; z: number };
 
 export interface Run {
   seed: number;
@@ -166,6 +173,11 @@ export interface Run {
   /** Chase mode: the current checkpoint and how many have been collected. */
   checkpoint: Checkpoint | null;
   checkpoints: number;
+  /** Chase mode: power-ups lying out, seconds to the next, and seconds left of a shield and of free turbo. */
+  powerups: PowerUp[];
+  powerTimer: number;
+  shield: number;
+  freeTurbo: number;
   police: Police[];
   nextId: number;
   spawnTimer: number;
@@ -230,6 +242,10 @@ export function newRun(seed: number, loadout: Loadout = EMPTY_LOADOUT, options: 
     turbo: 1,
     checkpoint: null,
     checkpoints: 0,
+    powerups: [],
+    powerTimer: 6,
+    shield: 0,
+    freeTurbo: 0,
     police: [],
     nextId: 1,
     spawnTimer: 2,

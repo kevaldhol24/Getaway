@@ -15,6 +15,7 @@ import type { Run } from './state';
 import { weapons } from './weapons';
 import { updateChunks } from './world';
 import { movePolice } from './police/drive';
+import { powerups } from './powerups';
 import { gone, keepPatrols, spawnPolice } from './police/spawn';
 
 /** Advances a run by one fixed step. Does nothing after the bust. */
@@ -45,6 +46,7 @@ export function step(run: Run, dt = STEP): void {
     cornered(run, dt);
   } else {
     checkpoints(run, dt);
+    powerups(run, dt);
     hazards(run, dt);
     helicopter(run, dt);
   }
