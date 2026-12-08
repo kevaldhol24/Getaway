@@ -13,6 +13,24 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-08: Refactor, concept around Chase, Keval's plan (v0.13.3)
+
+- Done: sim split from one 967-line `step.ts` into one file per part (see CLAUDE.md → Sim layout); main.ts split
+  (`ui/settingsMenu.ts`, `ui/news.ts`, `ui/edgeArrows.ts`); run-sim loadouts fixed (they had no car, so
+  `LOADOUT=oil|gun|mid|max` crashed); `npm run fingerprint` added. CONCEPT.md rewritten around Chase; ROADMAP Phase 2
+  replaced with Keval's plan; CLAUDE.md and README brought up to date.
+- Checked: fingerprint hash identical before and after (72 seeded runs), run-sim and drift-test output byte-identical
+  in every mode, build passes, garage → run → pause → resume → end run → results → settings clicked through in
+  headless Chrome with no errors.
+- Keval (8 Dec): his runs also last 1-2 min; prices later; concept around Chase only; Heist and weapons kept in code;
+  sound last; no unit tests. Feedback: checkpoint areas must be free of rocks; smash crates feel fiddly. Ideas:
+  power-ups (repair, boost, shield, -1 star), XP levels that set police skill, turntable garage, graphics, worlds,
+  slow-mo bust.
+- Unfinished / broken: Heist own-oil bug (STATUS → Known gaps). `View.ts` (508 lines) not split: the graphics pass will
+  rework it.
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.13.3)
+- Pick up here: ROADMAP Phase 2, "Checkpoint areas clear of rocks and trees", once Keval says go.
+
 ## 2026-12-07: Dev cash (v0.13.2)
 
 - Done: `?dev` → own save (`getaway.profile.dev`) topped up to $1,000,000 every time the garage shows.

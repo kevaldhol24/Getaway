@@ -12,12 +12,14 @@ import { CAR, STEP } from '../src/sim/Tuning';
 const runs = Number(process.argv[2] ?? 20);
 const skill = Number(process.argv[3] ?? 0.7);
 const MAX_TIME = Number(process.env.MAX_MIN ?? 12) * 60;
+/** Car upgrade levels, all at `n` (the car itself stays the starter). */
+const upgrades = (health: number, armour: number, engine: number, grip: number, turbo = 0) => ({ health, armour, engine, grip, turbo });
 const LOADOUTS: Record<string, Loadout> = {
   none: EMPTY_LOADOUT,
-  oil: { weapons: { oil: 1 }, car: { health: 0, armour: 0, engine: 0, grip: 0 } },
-  gun: { weapons: { gun: 1 }, car: { health: 1, armour: 0, engine: 0, grip: 0 } },
-  mid: { weapons: { oil: 3, mines: 2 }, car: { health: 2, armour: 2, engine: 1, grip: 1 } },
-  max: { weapons: { mines: 5, emp: 5 }, car: { health: 5, armour: 5, engine: 5, grip: 5 } },
+  oil: { ...EMPTY_LOADOUT, weapons: { oil: 1 } },
+  gun: { ...EMPTY_LOADOUT, weapons: { gun: 1 }, car: upgrades(1, 0, 0, 0) },
+  mid: { ...EMPTY_LOADOUT, weapons: { oil: 3, mines: 2 }, car: upgrades(2, 2, 1, 1, 1) },
+  max: { ...EMPTY_LOADOUT, weapons: { mines: 5, emp: 5 }, car: upgrades(5, 5, 5, 5, 5) },
 };
 const loadout = LOADOUTS[process.env.LOADOUT ?? 'none'];
 const options = { mode: (process.env.MODE ?? 'chase') as 'chase' | 'heist', obstacles: process.env.OBSTACLES !== '0', drift: process.env.DRIFT !== '0' };

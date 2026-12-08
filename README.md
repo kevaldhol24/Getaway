@@ -1,10 +1,9 @@
 # Getaway (working title)
 
-A solo police-chase game played like a survivor game: your car drives itself, you steer left and right, your weapons
-fire on their own, and every level-up offers 1 of 3 upgrades. Runs last 3–6 minutes. For Google Play and the web
-portals. By KDIT Labs.
+A top-down police chase for phones and web portals: drive to checkpoints, drift and turbo past police that keep
+coming, and spend your cash on cars and upgrades between runs. For Google Play and the web portals. By KDIT Labs.
 
-Status: concept approved, prototype next. See [`docs/STATUS.md`](docs/STATUS.md).
+Status: kill gate passed (7 Dec 2026), building v1 content. Play it: https://kevaldhol24.github.io/Getaway/. See [`docs/STATUS.md`](docs/STATUS.md).
 
 | Doc | What |
 | --- | --- |

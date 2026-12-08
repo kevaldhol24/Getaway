@@ -1,12 +1,15 @@
 import './ui/style.css';
 import { Input } from './core/Input';
 import { loadProfile, saveProfile } from './core/Profile';
-import { loadSettings, saveSettings, type Settings } from './core/Settings';
-import { bankRun, buyCar, buyWeapon, loadoutOf, newProfile, pickCar, refundAll, toggleEquip } from './sim/garage';
+import { loadSettings, type Settings } from './core/Settings';
+import { bankRun, buyCar, buyWeapon, loadoutOf, pickCar, toggleEquip } from './sim/garage';
 import { newRun, scoreOf, type CarUpgradeId, type Run, type WeaponId } from './sim/state';
 import { step } from './sim/step';
 import { SCORE, STEP, type CarId } from './sim/Tuning';
 import { Hud } from './ui/Hud';
+import { edgeArrows } from './ui/edgeArrows';
+import { announce } from './ui/news';
+import { settingsMenu } from './ui/settingsMenu';
 import { View } from './world/View';
 
 const gameEl = document.getElementById('game')!;
@@ -78,65 +81,20 @@ function endRun(): void {
   hud.busted(run, score, profile.best, levels, profile.level, unlocked.filter((id) => !hiddenWeapons().includes(id)), missions);
 }
 
-/** Chase mode: what the next checkpoint wants. */
-const CP_NEWS = {
-  park: 'Next: park in the green circle',
-  drift: 'Next: drift inside the pink zone',
-  smash: 'Next: smash the crates',
-  grab: 'Next: grab the cash bag, quick!',
-};
-
-/** Chase mode: what each new star brings (ESCALATION in Tuning.ts), told as it arrives. */
-const STAR_NEWS: Record<number, string> = {
-  1: 'Wanted! Police are coming',
-  2: 'More police!',
-  3: 'Interceptors and spike strips!',
-  4: 'Armoured vans and roadblocks!',
-  5: 'Maximum heat!',
-};
-
 // ---------- pause and settings ----------
 
-function openSettings(from: 'run' | 'garage'): void {
-  pauseEl.dataset.from = from;
-  pauseEl.querySelector('.pause-title')!.textContent = from === 'run' ? 'Paused' : 'Settings';
-  document.getElementById('btn-resume')!.textContent = from === 'run' ? 'Resume' : 'Close';
-  document.getElementById('btn-quit')!.style.display = from === 'run' ? '' : 'none';
-  // Resetting progress only from the garage, never mid-run.
-  (pauseEl.querySelector('.progress') as HTMLElement).style.display = from === 'garage' ? '' : 'none';
-  syncSettings();
-  hud.show('pause');
-}
+const menu = settingsMenu(settings, profile, hud);
 
 function pause(on: boolean): void {
   if (on && phase === 'playing') {
     phase = 'paused';
-    openSettings('run');
+    menu.open('run');
   } else if (!on && phase === 'paused') {
     phase = 'playing';
     hud.show(null);
     input.clearTouches();
   }
 }
-
-function syncSettings(): void {
-  document.querySelectorAll<HTMLElement>('.seg').forEach((seg) => {
-    const key = seg.dataset.key as keyof Settings;
-    seg.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.classList.toggle('on', String(settings[key]) === b.dataset.v));
-  });
-}
-document.querySelectorAll<HTMLElement>('.seg').forEach((seg) => {
-  const key = seg.dataset.key as keyof Settings;
-  seg.querySelectorAll<HTMLButtonElement>('button').forEach((b) =>
-    b.addEventListener('click', () => {
-      const v = b.dataset.v!;
-      const value = v === 'true' ? true : v === 'false' ? false : /^\d+$/.test(v) ? Number(v) : v;
-      (settings as unknown as Record<string, unknown>)[key] = value;
-      saveSettings(settings);
-      syncSettings();
-    }),
-  );
-});
 
 input.onKey = (code) => {
   if ((code === 'Space' || code === 'Enter') && phase === 'garage') start();
@@ -148,32 +106,8 @@ document.getElementById('btn-again')!.addEventListener('click', start);
 document.getElementById('btn-garage')!.addEventListener('click', showGarage);
 document.getElementById('btn-pause')!.addEventListener('click', () => pause(true));
 input.bindTurbo(document.getElementById('btn-turbo')!);
-document.getElementById('btn-settings')!.addEventListener('click', () => openSettings('garage'));
+document.getElementById('btn-settings')!.addEventListener('click', () => menu.open('garage'));
 document.getElementById('btn-resume')!.addEventListener('click', () => (pauseEl.dataset.from === 'garage' ? showGarage() : pause(false)));
-/** A button that needs a second tap within 3 s to act (so a stray tap can't wipe anything). */
-function confirmTap(id: string, act: () => string): void {
-  const b = document.getElementById(id) as HTMLButtonElement;
-  const label = b.textContent!;
-  let armed = 0;
-  b.addEventListener('click', () => {
-    if (!armed) {
-      b.textContent = 'Tap again to confirm';
-      armed = window.setTimeout(() => { armed = 0; b.textContent = label; }, 3000);
-      return;
-    }
-    clearTimeout(armed);
-    armed = 0;
-    b.textContent = act();
-    saveProfile(profile);
-    window.setTimeout(() => (b.textContent = label), 2000);
-  });
-}
-confirmTap('btn-refund', () => `Done: $${refundAll(profile)} back`);
-confirmTap('btn-wipe', () => {
-  Object.assign(profile, newProfile());
-  return 'Done: fresh start';
-});
-
 document.getElementById('btn-quit')!.addEventListener('click', () => {
   run.car.hp = 0;
   run.mode = 'busted';
@@ -182,45 +116,6 @@ document.getElementById('btn-quit')!.addEventListener('click', () => {
 document.addEventListener('visibilitychange', () => document.hidden && pause(true));
 
 // ---------- per-frame ----------
-
-/** Arrows at the screen edge for loot vans and nearby chasers out of view. */
-function edgeArrows(): void {
-  const w = innerWidth;
-  const h = innerHeight;
-  const cx = w / 2;
-  const cy = h / 2;
-  const list: { x: number; y: number; angle: number; kind: 'police' | 'loot' | 'cp' }[] = [];
-  const add = (x: number, z: number, kind: 'police' | 'loot' | 'cp') => {
-    const p = view.project(x, z, w, h);
-    if (p.on) return;
-    let dx = p.x - cx;
-    let dy = p.y - cy;
-    if (p.behind) { dx = -dx; dy = -dy; }
-    const m = 26;
-    const k = Math.min((w / 2 - m) / Math.abs(dx || 1e-3), (h / 2 - m) / Math.abs(dy || 1e-3));
-    list.push({ x: cx + dx * k, y: cy + dy * k, angle: Math.atan2(dy, dx), kind });
-  };
-  const car = run.car;
-  for (const p of run.police) if (p.role === 'chase' && p.wreck <= 0 && Math.hypot(p.x - car.x, p.z - car.z) < 75) add(p.x, p.z, 'police');
-  for (const l of run.loot) add(l.x, l.z, 'loot');
-  if (run.checkpoint) add(run.checkpoint.x, run.checkpoint.z, 'cp');
-  hud.setArrows(list);
-}
-
-function reactTo(run: Run): void {
-  for (const e of run.events) {
-    if (e.type === 'hit') hud.hit();
-    else if (e.type === 'rob') hud.toast(`Gold! +$${e.cash}`);
-    else if (e.type === 'checkpoint') hud.toast(`Checkpoint! +$${e.cash}`);
-    else if (e.type === 'cpNew') hud.toast(CP_NEWS[e.kind]);
-    else if (e.type === 'cpMissed') hud.toast('Too slow! The cash got away', 'bad');
-    else if (e.type === 'star' && e.up && run.options.mode === 'heist') hud.toast(`${'★'.repeat(e.stars)} Wanted`, 'bad');
-    else if (e.type === 'star' && e.up) hud.toast(STAR_NEWS[e.stars] ?? 'More police!', 'bad');
-    else if (e.type === 'heli') hud.toast('Helicopter! Dodge the red rings', 'bad');
-    else if (e.type === 'star' && e.stars === 0) hud.toast('Lost them!', 'cool');
-    else if (e.type === 'oil') hud.toast('Your own oil!', 'bad');
-  }
-}
 
 let fpsFrames = 0;
 let fpsTime = 0;
@@ -240,7 +135,7 @@ function frame(now: number): void {
       acc -= STEP;
     }
     if (steps >= 6) acc = 0;
-    reactTo(run);
+    announce(run, hud);
     if (run.mode === 'busted') endRun();
   }
 
@@ -248,7 +143,7 @@ function frame(now: number): void {
   run.events.length = 0;
   if (phase !== 'garage') {
     hud.update(run);
-    edgeArrows();
+    edgeArrows(run, view, hud);
   } else hud.setArrows([]);
   const held = input.held();
   touchHint.querySelector('.left')!.classList.toggle('on', phase === 'playing' && held.left);

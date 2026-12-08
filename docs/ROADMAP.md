@@ -33,7 +33,7 @@ Box cars, no art, no sound. Answers: is steering while your build grows fun for 
 - [x] Second playtest → revision 3: no in-run picks, boxed-in bust meter, physical rams, loyal guards, gold crates
 - [x] Experiments: gun off, drift steering, obstacles switch (Settings → Experiments)
 - [x] Chase mode: checkpoints, endless pursuit, drifting police, impact damage, turbo, car-only garage
-- [ ] Playtest Chase mode, then add our own elements on top
+- [x] Playtest Chase mode, then add our own elements on top
 
 ## Kill gate (after Keval plays 5+ runs on his phone)
 
@@ -47,22 +47,31 @@ Box cars, no art, no sound. Answers: is steering while your build grows fun for 
 
 All yes → Phase 2. Any no that a day of tuning can't fix → kill the game, record why in `DECISIONS.md`.
 
-## Phase 2: v1 content (~2 weeks)
+## Phase 2: v1 content (Chase mode)
 
-Chase mode (7 Dec 2026): [x] escalation by stars (vans, helicopter, spikes, roadblocks) [x] checkpoint kinds
-[x] missions [x] buyable cars. Still: pickups, sounds, zones.
+Done 7 Dec 2026: [x] escalation by stars (vans, helicopter, spikes, roadblocks) [x] checkpoint kinds [x] missions
+[x] buyable cars.
 
+Keval's plan (8 Dec 2026), one step at a time, in this order unless he says otherwise. Concept and content first;
+sound last. Details in `CONCEPT.md` → Planned.
 
-- [ ] Stars 4–5: SWAT vans, helicopters, tanks with telegraphed shots
-- [ ] All 8 weapons, all 7 boosts, card weighting, reroll
-- [ ] Zones: desert, jungle, snow (blend, cycle)
-- [ ] Pickups: health, crate, nitro
-- [ ] Garage: 6 permanent upgrades, 6 cars, prices from an economy sim
-- [ ] Art pass: chunky low-poly vehicles (code-made / Kenney CC0), enemy colours, warning colour
-- [ ] Audio pass: engine, sirens, crashes, chase music, garage music; `public/CREDITS.txt`
-- [ ] Menus: title, garage, settings (sound, shake, quality), pause, results
+- [x] Refactor: split the sim into small files, tidy main.ts; same gameplay (sim fingerprint unchanged) (v0.13.3)
+- [x] Concept doc rewritten around Chase mode
+- [ ] Checkpoint areas clear of rocks and trees
+- [ ] Smash checkpoints: simpler (Keval finds the crates fiddly)
+- [ ] In-run power-ups: repair, boost, shield, wanted-level reducer (-1 star)
+- [ ] XP and levels: every run fills a level bar; player level sets how smart the police are (learners get clumsy
+      police, high levels a real fight); stars still bring more police at any level
+- [ ] Longer runs (target 3-6 min; bots and Keval last ~1-2): tune with the power-ups and the level-based police
+- [ ] Economy: prices against earnings
+- [ ] Garage screen: the car on a rotating turntable, pick and upgrade cars there
+- [ ] Graphics pass: lighting, shadows, car models (within the phone budget, measured with `?stats`)
+- [ ] Worlds: snow, desert and more (own ground, obstacles, feel)
+- [ ] Slow motion when busted
+- [ ] Menus polish: title, settings (sound, shake, quality), pause, results
 - [ ] Save (and cloud backup) from Fart Rafting's kit
-- [ ] Telemetry: run length, bust cause, stars, upgrade picks
+- [ ] Telemetry: run length, bust cause, stars, checkpoint kinds
+- [ ] Audio pass (last): engine, sirens, crashes, chase music, garage music; `public/CREDITS.txt`
 
 ## Phase 3: Launch (~1 week)
 
@@ -71,9 +80,8 @@ Chase mode (7 Dec 2026): [x] escalation by stars (vans, helicopter, spikes, road
 - [ ] CrazyGames and Playgama builds, their QA tools
 - [ ] Store listing: name check, icon, screenshots, video, description
 - [ ] Privacy policy page
-- [ ] Deeper Play Store check for a police + survivor game (open question)
 - [ ] Release
 
 ## Later (only if v1 does well)
 
-Weapon evolutions, daily challenge, boss escape mode, more zones/cars/weapons, achievements, Play Games leaderboards.
+Daily challenge, more worlds and cars, achievements, Play Games leaderboards; Heist mode and weapons if Keval wants them back.

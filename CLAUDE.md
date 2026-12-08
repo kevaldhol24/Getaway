@@ -1,12 +1,11 @@
 # Getaway (working title)
 
-Solo top-down police-chase game with two modes (Settings → Experiments → Game mode). **Chase** (default, v0.6.0):
-modelled on how Super Retro Chase plays (not its look): reach checkpoints and stay inside to fill them, endless and
-growing pursuit by police who drift like you, impact-scaled damage, turbo, car upgrades. **Heist**: the car drives itself, the player steers left and right (drifting), grabs
-guarded gold crates, and GTA-style heat (0-5 stars) brings more, smarter, tougher police that ram you and can box you
-in. Weapons are unlocked, bought and upgraded in a garage between runs and fire on their own; nothing pops up during a
-run. Runs last 3–6 minutes. (Concept revision 3 + experiments, 6 Dec 2026: see `docs/CONCEPT.md`.) Built for
-Google Play (Android) and the web portals (CrazyGames, Playgama, Poki) by KDIT Labs.
+Solo top-down police-chase game. **Chase mode** is the game: drive to checkpoints (park, drift, smash, grab) while a
+pursuit that only grows (patrols, interceptors and spikes, vans and roadblocks, a helicopter) hunts you; police drift
+like you; impact damage; turbo; cars, upgrades and missions in a garage between runs. The spec is `docs/CONCEPT.md`
+(rewritten around Chase on 8 Dec 2026). The older Heist mode and garage weapons are still in the code behind Settings →
+Experiments, kept but not developed. Built for Google Play (Android) and the web portals (CrazyGames, Playgama, Poki)
+by KDIT Labs.
 
 **Who does what:** Keval (the owner) decides and playtests on his phone. He does not write game code and cannot
 install anything on his machine (no Node, no editors, no Android Studio). Claude builds, tests and ships everything
@@ -40,7 +39,8 @@ Use the `session-end` skill for this. A session that doesn't update the docs lea
 1. **One game at a time.** No new game or repo until this one ships or is killed.
 2. **Day-3 kill gate.** The prototype must pass `docs/ROADMAP.md` → Kill gate on Keval's phone. If it isn't fun after
    a day of tuning, it's killed with no regrets. Use the `kill-gate` skill.
-3. **Hook first, assets later.** The hook is heists + heat + the garage; it must be fun with box cars before any art.
+3. **Concept and content first, polish later, sound last** (Keval, 8 Dec 2026). Work through `docs/ROADMAP.md`
+   Phase 2 one step at a time.
 4. **Game-centric assets.** Code-made models or free CC0 packs (Kenney) first; Synty (repo
    `kevaldhol24/Game-assets`, private, licence forbids redistribution) only when the game needs it. Mixed sources are
    fine if they read well together.
@@ -51,14 +51,14 @@ Use the `session-end` skill for this. A session that doesn't update the docs lea
 ## Locked decisions (details and reasons in docs/DECISIONS.md)
 
 - Three.js + TypeScript + Vite; Capacitor for Android. No engine switch mid-project.
-- Solo only. One mode in v1: endless heist run + garage between runs.
+- Solo only. One mode in v1: Chase (checkpoints + growing pursuit) + garage between runs.
 - Nothing to pick during a run; every upgrade lives in the garage between runs.
 - **Experiments are switches, not deletions.** Keval tries ideas he may revert: build them behind a Settings →
   Experiments switch (`src/core/Settings.ts`, passed into the run as `RunOptions`) so reverting is one tap or one
   default change. Current: game mode (chase), drift steering (on), rocks and trees (on), roof gun (off).
 - **Clone the feel, never the look:** match other games' mechanics only, never their name, art, levels or music.
 - Your own mines and oil hurt you too.
-- Camera: high-angle top-down (~60° tilt), fixed north-up; final pick after the prototype's camera toggles.
+- Camera default: turns with the car, 45° tilt, far zoom, landscape (Keval's pick at the kill gate).
 - Not isometric, not voxel (that's Smashy Road).
 - Player weapons are cartoony and non-lethal (oil, spikes, goo, EMP); police vehicles spin out and pop into scrap; no
   people shown or hurt. Keeps an Everyone rating and portal-friendly.
@@ -70,7 +70,11 @@ Use the `session-end` skill for this. A session that doesn't update the docs lea
 ## Code rules
 
 - **Sim apart from view.** Game rules live in plain TypeScript (`src/sim/`) stepped at a fixed 60 Hz, with no Three.js
-  or DOM, so they run in Node for tests and bot balancing. Views (`src/world/`) only read sim state.
+  or DOM, so they run in Node for bot balancing. Views (`src/world/`, `src/ui/`) only read sim state.
+- **Sim layout:** `step.ts` only calls the parts in order. One file per part: `car.ts` (your car), `police/` (spawn,
+  drive, steer), `crashes.ts`, `checkpoints.ts`, `heat.ts`, `damage.ts`, `hazards.ts`, `helicopter.ts`, `heist.ts`,
+  `weapons.ts`; shared maths in `motion.ts`, shared rules in `common.ts`, hit shapes in `collide.ts`. A new mechanic
+  gets its own file and one line in `step.ts`.
 - **Seeded randomness only** (`src/util/rng.ts`), so a run can be replayed from its seed.
 - **Tunables in one place** (`src/sim/Tuning.ts`): speeds, damage, wanted-level timings, upgrade values, prices. No
   magic numbers scattered in the code.
@@ -91,6 +95,10 @@ Proven pieces (Android CI, portal layer, save, telemetry, touch controls, econom
 
 ## Testing and builds
 
+- **No unit tests** (Keval, 8 Dec 2026): he tests every build on his phone and PC and gives feedback; that loop is how
+  the game gets polished. Don't add test suites.
+- `npm run fingerprint` (`tools/fingerprint.ts`): one hash of 72 seeded runs. Run it before and after a refactor;
+  the same hash means the game plays exactly the same.
 - `npm run sim -- [runs] [skill]` (`tools/run-sim.ts`): bot runs in Node with the real sim; prints run length, stars,
   takedowns, cash, damage by source and how each run ended (damage or cornered). Use it whenever enemies, weapons or tuning change. `MAX_MIN=8` caps a run.
   `MODE=chase|heist`, `EVADE=1` (bot only runs from police). Baselines (6 Dec 2026): heist no gear ~1 min (the bot

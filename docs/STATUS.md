@@ -1,13 +1,13 @@
 # Status
 
-**Updated:** 8 Dec 2026
+**Updated:** 8 Dec 2026 (refactor)
 
 | Item | State |
 | --- | --- |
-| Stage | Kill gate passed (7 Dec). Phase 2: v1 content for Chase mode. Waiting for Keval's playtest of v0.13.2 (dev cash: `?dev`) |
+| Stage | Kill gate passed (7 Dec). Phase 2: v1 content for Chase mode, step by step (ROADMAP). Refactor done |
 | Live build | https://kevaldhol24.github.io/Getaway/ (add `?stats` for fps) |
 | Engine | Three.js + TypeScript + Vite |
-| Version | 0.13.2 |
+| Version | 0.13.3 (refactor only: plays the same as 0.13.2) |
 | Kill gate | Passed 7 Dec 2026 ("it is fun", 90 fps on his phone) |
 
 ## Chase mode now (the default)
@@ -41,14 +41,17 @@
 
 ## Next steps
 
-1. Keval plays v0.13.0: escalation, checkpoint kinds, missions, cars. Tune difficulty and prices from his feedback.
-2. Then (ROADMAP Phase 2): pickups (repair, turbo), sounds, more variety in the world (zones).
+Keval's plan (8 Dec 2026), one at a time (ROADMAP Phase 2): checkpoint areas clear of rocks, simpler smash
+checkpoints, in-run power-ups (repair, boost, shield, -1 star), XP levels that set police skill, longer runs; then the
+garage turntable, graphics, worlds, slow-mo bust; sound last.
 
 ## Known gaps / risks
 
-- Bot runs (they rob back-to-back and never lie low) last ~1.2 min with no gear, ~1.4 min with mid gear. A human who
-  paces heists should last longer; check against Keval's runs.
-- Progression is fast on purpose (all weapons unlocked in ~5 runs) so the prototype shows the garage quickly.
+- Runs are short: bots last ~1.2 min going for checkpoints, ~2.2 min only evading, and Keval's runs are about the
+  same (8 Dec). Target 3-6 min.
+- Heist mode: your own oil never spins you out (the check `car.spin <= -0.5` can't be true; spin never goes below 0).
+  Left alone because Heist isn't being developed.
+- Prices vs earnings unbalanced (a bot earns ~$30 a run + missions; Rhino costs $3,000). Later (Keval: "just numbers").
 - No sound, no art pass, no cloud save.
 
 ## Other KDIT games (context)

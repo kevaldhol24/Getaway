@@ -1,13 +1,14 @@
 {
   "name": "getaway",
   "private": true,
-  "version": "0.13.2",
+  "version": "0.13.3",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "sim": "tsx tools/run-sim.ts"
+    "sim": "tsx tools/run-sim.ts",
+    "fingerprint": "tsx tools/fingerprint.ts"
   },
   "dependencies": {
     "three": "^0.186.1"

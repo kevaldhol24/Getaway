@@ -20,7 +20,6 @@ export interface RunOptions {
 
 export const DEFAULT_OPTIONS: RunOptions = { mode: 'chase', obstacles: true, drift: true };
 
-/** A checkpoint (chase mode): stay inside its circle until `fill` reaches 1. */
 /**
  * A checkpoint (chase mode). `fill` 0..1; done at 1. Kinds: `park` (stay inside), `drift` (fills only while you drift
  * inside), `smash` (ram the crates inside: `crates`), `grab` (touch the cash bag before `timeLeft` runs out).

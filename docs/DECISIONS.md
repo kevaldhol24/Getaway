@@ -5,6 +5,11 @@ Keval and add a new row (don't delete the old one).
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 8 Dec 2026 | The concept is Chase mode only; CONCEPT.md rewritten around it. Heist mode and the garage weapons stay in the code (Experiments) but out of the spec | Keval: "update concept doc around chase game only"; he may still use Heist or weapons later, so the code stays |
+| 8 Dec 2026 | Order of work: refactor, then concept and content (checkpoints, power-ups, XP-based police skill, longer runs), then garage screen, graphics, worlds, slow-mo bust; sound last | Keval: get the concept and content right before polish; sound is the last thing |
+| 8 Dec 2026 | No unit tests; Keval's phone and PC playtests are the test loop. A sim fingerprint (`npm run fingerprint`) guards refactors | Keval doesn't want unit tests; a refactor still needs proof that gameplay didn't change |
+| 8 Dec 2026 | Sim split into one file per part (car, police spawn/drive/steer, crashes, checkpoints, heat, damage, hazards, helicopter, heist, weapons); main.ts split (settings menu, toasts, edge arrows) | `step.ts` was 967 lines; the coming features (power-ups, level-based police) need small files to add to |
+| 8 Dec 2026 | Prices and the economy wait; run length is the first tuning problem | Keval: prices are "just numbers"; his runs last 1-2 min like the bot's |
 | 7 Dec 2026 | `?dev` gives unlimited cash ($1,000,000 topped up in the garage) on a separate save (`getaway.profile.dev`) | Keval wants to try every car; a separate save keeps his real progress untouched |
 | 7 Dec 2026 | Slower chase stars (10/40/80/130/190, 10 heat a checkpoint, 0.4/s) and fewer police early (2 at 1 star, 3 at 2, up to 9 at 5) | Keval: 3 stars after 2 checkpoints was too fast, too many police at the first stars |
 | 7 Dec 2026 | Missions (3 at a time, cash, harder every 3) and 5 buyable cars with different handling; upgrades shared across cars | Step 3 of the agreed plan: reasons to play another run. Shared upgrades keep the garage simple |
