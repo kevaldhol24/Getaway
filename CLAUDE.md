@@ -105,6 +105,10 @@ Proven pieces (Android CI, portal layer, save, telemetry, touch controls, econom
   `MODE=chase|heist`, `EVADE=1` (bot only runs from police). `LEVEL=n` sets the player level (police skill). Baselines (v0.17.0,
   8 Dec 2026): chase going for checkpoints ~3.0 min at level 1, ~1.9 at level 12; only evading ~5.0 / ~3.1 min. EVADE starts the run wanted (it never goes for a checkpoint).
   `?dev` in the URL exposes `window.__run()` for headless checks (e.g. teleport the car next to a treasure).
+- `npm run economy -- [careers] [runs]` (`tools/economy-sim.ts`): whole careers with the real sim and garage (the
+  bot from `tools/bot.ts` drives, banks, levels up and buys). Prints when each car is bought and runs between
+  purchases. Run it whenever prices, cash, missions or XP change. v0.18.0: a purchase every ~1.5 runs (runs 1-20),
+  ~2.6 (21-40), ~6.7 (41-60); Zippy ~run 8, Brute ~21, Bolt ~50, everything ~run 60-70.
 - `npx tsx tools/drift-test.ts` (`DRIFT=0` for the old steering): slide angle, speed kept and recovery time of the
   drift. Run it whenever DRIFT or CAR changes. Keval's targets (v0.8.2): a full loop in 3-4 s, a wide circle, keeps
   enough speed to feel good (60% loss felt bad). v0.8.2: loop 3.5 s, ~20 m circle, drift speed ~19 of 24 m/s.

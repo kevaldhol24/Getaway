@@ -257,7 +257,7 @@ export const LOOT = {
  * at the time), per heist robbery, per takedown, per 10 s survived, and per new star reached in the run. XP for level
  * 2, and how much more each next level needs.
  */
-export const XP = { checkpoint: 10, checkpointPerStar: 2, rob: 10, takedown: 4, per10s: 2, perStar: 5, first: 40, more: 30 };
+export const XP = { checkpoint: 10, checkpointPerStar: 2, rob: 10, takedown: 4, per10s: 2, perStar: 5, first: 60, more: 75 };
 
 /**
  * Police skill by player level (chase; Keval, 8 Dec 2026): learners face clumsy police, high levels a real fight.
@@ -311,11 +311,11 @@ export const GARAGE = {
     emp: { unlock: 6, price: 650, upgrades: [380, 560, 800, 1100] },
   },
   car: {
-    health: { per: 15, prices: [80, 150, 240, 360, 520] },
-    armour: { per: 0.07, prices: [100, 180, 280, 420, 600] },
-    engine: { per: 0.04, prices: [90, 170, 270, 400, 580] },
-    grip: { per: 0.08, prices: [70, 130, 210, 320, 460] },
-    turbo: { per: 0.03, prices: [90, 160, 250, 370, 520] },
+    health: { per: 15, prices: [120, 260, 460, 760, 1150] },
+    armour: { per: 0.07, prices: [150, 300, 540, 880, 1300] },
+    engine: { per: 0.04, prices: [140, 290, 520, 840, 1280] },
+    grip: { per: 0.08, prices: [100, 220, 400, 660, 1000] },
+    turbo: { per: 0.03, prices: [120, 260, 460, 760, 1150] },
   },
 };
 
@@ -364,10 +364,10 @@ export const POLICE_AI = {
 export type CarId = 'getaway' | 'zippy' | 'brute' | 'bolt' | 'rhino';
 export const CARS: Record<CarId, { name: string; about: string; price: number; speed: number; accel: number; turn: number; hp: number; mass: number; look: { body: number; cabin: number; stripe?: number; length?: number; width?: number } }> = {
   getaway: { name: 'Getaway', about: 'All-rounder', price: 0, speed: 1, accel: 1, turn: 1, hp: 1, mass: 1, look: { body: 0xff8a1f, cabin: 0xffa54d, stripe: 0x2a2a2a } },
-  zippy: { name: 'Zippy', about: 'Quick off the line, turns tight, fragile', price: 400, speed: 0.98, accel: 1.3, turn: 1.15, hp: 0.8, mass: 0.85, look: { body: 0x8ee03a, cabin: 0xb6f07a, length: 3.2, width: 1.8 } },
-  brute: { name: 'Brute', about: 'Muscle car: fast and heavy, wide turns', price: 900, speed: 1.08, accel: 0.95, turn: 0.9, hp: 1.2, mass: 1.35, look: { body: 0xd8262b, cabin: 0xe85050, stripe: 0xf4f4f4, length: 4.0, width: 2.05 } },
-  bolt: { name: 'Bolt', about: 'Supercar: the fastest, light', price: 1800, speed: 1.16, accel: 1.15, turn: 1.05, hp: 0.85, mass: 0.95, look: { body: 0x8a4dff, cabin: 0x1d1f2a, stripe: 0x3fe0ff, length: 3.9, width: 2.0 } },
-  rhino: { name: 'Rhino', about: 'Armoured truck: slow, huge health, rams police aside', price: 3000, speed: 0.92, accel: 0.8, turn: 0.82, hp: 1.9, mass: 2.3, look: { body: 0x5b6b3a, cabin: 0x46542c, stripe: 0x2a2a2a, length: 4.4, width: 2.25 } },
+  zippy: { name: 'Zippy', about: 'Quick off the line, turns tight, fragile', price: 800, speed: 0.98, accel: 1.3, turn: 1.15, hp: 0.8, mass: 0.85, look: { body: 0x8ee03a, cabin: 0xb6f07a, length: 3.2, width: 1.8 } },
+  brute: { name: 'Brute', about: 'Muscle car: fast and heavy, wide turns', price: 2000, speed: 1.08, accel: 0.95, turn: 0.9, hp: 1.2, mass: 1.35, look: { body: 0xd8262b, cabin: 0xe85050, stripe: 0xf4f4f4, length: 4.0, width: 2.05 } },
+  bolt: { name: 'Bolt', about: 'Supercar: the fastest, light', price: 4000, speed: 1.16, accel: 1.15, turn: 1.05, hp: 0.85, mass: 0.95, look: { body: 0x8a4dff, cabin: 0x1d1f2a, stripe: 0x3fe0ff, length: 3.9, width: 2.0 } },
+  rhino: { name: 'Rhino', about: 'Armoured truck: slow, huge health, rams police aside', price: 6500, speed: 0.92, accel: 0.8, turn: 0.82, hp: 1.9, mass: 2.3, look: { body: 0x5b6b3a, cabin: 0x46542c, stripe: 0x2a2a2a, length: 4.4, width: 2.25 } },
 };
 export const CAR_IDS = Object.keys(CARS) as CarId[];
 

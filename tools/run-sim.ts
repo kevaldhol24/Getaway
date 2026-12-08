@@ -1,13 +1,12 @@
 /**
  * Bot runs in Node with the real sim: `npm run sim -- [runs] [skill]`, env `LOADOUT=none|oil|gun|mid|max` (garage
  * set-ups to compare), `OBSTACLES=0` (no rocks and trees), `DRIFT=0` (old grippy steering) and `MAX_MIN` (cap a run, default 12). Prints each run (length, stars, robberies, takedowns,
- * cash, damage by source) and medians. The bot drives to the nearest loot, robs it, and dodges what it sees.
+ * cash, damage by source) and medians. The bot (`bot.ts`) goes for checkpoints and dodges what it sees.
  * skill 0..1: how far ahead the bot looks and how often it decides.
  */
-import { EMPTY_LOADOUT, newRun, type Loadout, type Run } from '../src/sim/state';
+import { EMPTY_LOADOUT, newRun, type Loadout } from '../src/sim/state';
 import { step } from '../src/sim/step';
-import { nearObstacles } from '../src/sim/world';
-import { CAR, STEP } from '../src/sim/Tuning';
+import { makeBot } from './bot';
 
 const runs = Number(process.argv[2] ?? 20);
 const skill = Number(process.argv[3] ?? 0.7);
@@ -25,61 +24,16 @@ const LOADOUTS: Record<string, Loadout> = {
 const loadout = { ...LOADOUTS[process.env.LOADOUT ?? 'none'], level: Number(process.env.LEVEL ?? 1) };
 const options = { mode: (process.env.MODE ?? 'chase') as 'chase' | 'heist', obstacles: process.env.OBSTACLES !== '0', drift: process.env.DRIFT !== '0' };
 
-/** Scores where the car would be if it held `steer` for a moment: obstacles, police and mines bad, loot good. */
-function rate(run: Run, steer: number): number {
-  const car = run.car;
-  let h = car.heading;
-  let x = car.x;
-  let z = car.z;
-  const speed = Math.max(8, Math.hypot(car.vx, car.vz));
-  let score = 0;
-  const horizon = 0.6 + skill * 0.9;
-  const cp = run.checkpoint;
-  // A power-up close by beats the checkpoint (a player would grab it on the way).
-  const power = run.powerups.filter((u) => Math.hypot(u.x - x, u.z - z) < 45 && (u.x - x) * Math.cos(car.heading) + (u.z - z) * Math.sin(car.heading) > 5).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0];
-  const loot = process.env.EVADE ? undefined : power ?? cp ?? [...run.loot].sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0];
-  const d0 = loot ? Math.hypot(loot.x - x, loot.z - z) : 0;
-  for (let t = 0; t < horizon; t += 0.15) {
-    h += steer * CAR.turn * 0.15;
-    x += Math.cos(h) * speed * 0.15;
-    z += Math.sin(h) * speed * 0.15;
-    const w = 1 - t / (horizon + 0.2);
-    nearObstacles(run, x, z, 4, (o) => {
-      const d = Math.hypot(o.x - x, o.z - z) - o.r;
-      if (d < 2.5) score -= (2.5 - d) * 10 * w;
-    });
-    for (const p of run.police) {
-      if (p.wreck > 0) continue;
-      const d = Math.hypot(p.x - x, p.z - z);
-      if (d < 4) score -= (4 - d) * (p.role === 'block' ? 8 : 3) * w;
-      if (process.env.EVADE && d < 12) score -= (12 - d) * 0.6 * w;
-    }
-    for (const m of run.mines) if (m.arm <= 0 && Math.hypot(m.x - x, m.z - z) < 3) score -= 8 * w;
-    for (const s of run.spikes) if (!s.used && Math.hypot(s.x - x, s.z - z) < s.half + 1) score -= 6 * w;
-  }
-  if (loot) score += (d0 - Math.hypot(loot.x - x, loot.z - z)) * 0.8;
-  return score;
-}
-
 function play(seed: number) {
   const run = newRun(seed, loadout, options);
   // Evading only: never goes for a checkpoint, so start it wanted.
   if (process.env.EVADE && run.options.mode === 'chase') { run.alerted = true; run.heat = Number(process.env.HEAT ?? 10); }
-  let think = 0;
+  const drive = makeBot({ skill, evade: !!process.env.EVADE });
   const dmg: Record<string, number> = {};
   let selfWrecks = 0;
   const powers: Record<string, number> = {};
   while (run.mode !== 'busted' && run.time < MAX_TIME) {
-    if ((think -= STEP) <= 0) {
-      think = skill >= 1 ? 0 : 0.05 + (1 - skill) * 0.25;
-      let best = 0;
-      let bestScore = -Infinity;
-      for (const s of [-1, 0, 1]) {
-        const v = rate(run, s) + (s === 0 ? 0.3 : 0);
-        if (v > bestScore) { bestScore = v; best = s; }
-      }
-      run.steer = best;
-    }
+    drive(run);
     step(run);
     for (const e of run.events) {
       if (e.type === 'hit') dmg[e.source] = Math.round((dmg[e.source] ?? 0) + e.amount);

@@ -13,6 +13,18 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-08: Economy (v0.18.0)
+
+- Done: `tools/bot.ts` (the bot, shared), `tools/economy-sim.ts` (`npm run economy`): careers with the real sim and
+  garage; the bot buyer takes the cheapest upgrade, or saves for the next car once it costs <= 3 cheapest upgrades.
+  run-sim output unchanged by the bot move (checked byte for byte).
+- Old prices with v0.17 runs: everything by run ~24, Elite police by run ~10. New prices and XP curve (DECISIONS):
+  purchases every 1.5 / 2.6 / 6.7 runs in runs 1-20 / 21-40 / 41-60; Zippy ~8, Brute ~21, Bolt ~50, Rhino ~64;
+  everything ~60-70 runs; level 12 (Elite) ~run 40.
+- Note: Keval's save keeps what he owns; `?dev` still gives unlimited cash.
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.18.0)
+- Pick up here: ROADMAP Phase 2, garage screen with the car on a turntable.
+
 ## 2026-12-08: Longer runs (v0.17.0)
 
 - Measured: damage per run ~45% rocks, ~55% rams (level 1); a ram every ~5 s at ~8 damage (level 12). Cutting damage

@@ -64,7 +64,7 @@ sound last. Details in `CONCEPT.md` → Planned.
       police, high levels a real fight); stars still bring more police at any level
 - [x] (v0.17.0) Longer runs (target 3-6 min; bots and Keval last ~1-2): tune with the power-ups and the level-based police.
       Bot now ~3 min at level 1, ~1.9 at level 12; check against Keval's runs
-- [ ] Economy: prices against earnings
+- [x] (v0.18.0) Economy: prices against earnings (`npm run economy`)
 - [ ] Garage screen: the car on a rotating turntable, pick and upgrade cars there
 - [ ] Graphics pass: lighting, shadows, car models (within the phone budget, measured with `?stats`)
 - [ ] Worlds: snow, desert and more (own ground, obstacles, feel)

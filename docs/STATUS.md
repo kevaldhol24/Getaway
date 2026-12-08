@@ -7,7 +7,7 @@
 | Stage | Kill gate passed (7 Dec). Phase 2: v1 content for Chase mode, step by step (ROADMAP). Refactor done |
 | Live build | https://kevaldhol24.github.io/Getaway/ (add `?stats` for fps) |
 | Engine | Three.js + TypeScript + Vite |
-| Version | 0.17.0 (longer runs) |
+| Version | 0.18.0 (economy: prices and XP curve) |
 | Kill gate | Passed 7 Dec 2026 ("it is fun", 90 fps on his phone) |
 
 ## Chase mode now (the default)
@@ -42,15 +42,15 @@
 ## Next steps
 
 Keval's plan (8 Dec 2026), one at a time (ROADMAP Phase 2). Done: checkpoint areas clear (v0.13.4), crate-pile
-smash (v0.14.0), power-ups (v0.15.0), XP levels (v0.16.0), longer runs (v0.17.0).
-Next: economy (prices vs earnings), then the garage turntable, graphics, worlds, slow-mo bust; sound last.
+smash (v0.14.0), power-ups (v0.15.0), XP levels (v0.16.0), longer runs (v0.17.0),
+economy (v0.18.0). Next: the garage turntable, graphics, worlds, slow-mo bust; sound last.
 
 ## Known gaps / risks
 
 - Run length (v0.17.0): bot ~3 min at level 1, ~1.9 at level 12 going for checkpoints; check against Keval's runs.
 - Heist mode: your own oil never spins you out (the check `car.spin <= -0.5` can't be true; spin never goes below 0).
   Left alone because Heist isn't being developed.
-- Prices vs earnings unbalanced (a bot earns ~$30 a run + missions; Rhino costs $3,000). Later (Keval: "just numbers").
+- Economy set by the career sim (bot buyer); check the pace against Keval's own play.
 - No sound, no art pass, no cloud save.
 
 ## Other KDIT games (context)

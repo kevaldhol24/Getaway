@@ -118,18 +118,20 @@ A toast names what each new star brings.
 - **Results screen:** time, checkpoints, police wrecked, most wanted, best combo, cash banked, score, missions done.
 - **Missions:** three at a time (wreck N police, clear N checkpoints / drift zones / smash / grabs, reach N stars,
   survive N s, xN combo, bank $N in a run). Done ones pay and are replaced; harder every three done.
-- **Cars:** Getaway (start), Zippy $400, Brute $900, Bolt $1,800, Rhino $3,000, each with its own speed, acceleration,
-  turning, health and weight.
+- **Cars:** Getaway (start), Zippy $800, Brute $2,000, Bolt $4,000, Rhino $6,500, each with its own speed,
+  acceleration, turning, health and weight.
 - **Upgrades** (shared by all cars, 5 levels each): engine, tyres, turbo refill, max health, armour.
 - **Player level and XP (v0.16.0):** every run fills the level bar: 10 XP a checkpoint (+2 per star you have), 4 a
-  takedown, 2 per 10 s survived, 5 per new star reached. Level 2 at 40 XP, each next level 30 more. The results show
-  the XP earned.
+  takedown, 2 per 10 s survived, 5 per new star reached. Level 2 at 60 XP, each next level 75 more (police Elite
+  around run 40). The results show the XP earned.
 - **Police skill follows your level:** from level 1 (Rookie) to level 12 (Elite, the police as tuned before) they get
   faster (x0.9 → x1), turn better (x0.82 → x1), aim further ahead to cut you off (x0.35 → x1) and ram harder
   (x0.6 → x1 damage). Ranks: Rookie (levels 1–3), Trained (4–6), Veteran (7–9), Elite (10+), shown beside the level
   in the garage, and on the results when they go up. Stars still bring more police at every level.
 - Settings → Progress: reset purchases (full refund) or start over.
-- **Prices** are a first guess; balancing them against earnings comes later (Keval, 8 Dec: "just numbers").
+- **Pace (v0.18.0, set with `npm run economy`):** something new about every 1.5 runs at first, every 2–3 runs by runs
+  20–40, slower at the end; Zippy around run 8, Brute ~20, Bolt ~50, everything by ~60–70 runs (about 3 hours).
+  Upgrades cost $100–$1,300 a level. A run earns ~$300–500 plus missions (~$100 a run on average).
 
 ## Planned (Keval, 8 Dec 2026)
 
@@ -212,4 +214,3 @@ Online multiplayer; roads, cities and traffic; premium currency, loot boxes, gac
 ## Open questions
 
 - Final name ("Getaway" is a working title); check store names before launch.
-- Economy: prices against earnings (a bot earns ~$30 a run plus missions).
