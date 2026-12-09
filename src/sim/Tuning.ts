@@ -413,6 +413,14 @@ export const LAKES = {
  * and a little feel of its own: `grip` multiplies your tyres (snow slides), and how many rocks and trees a chunk gets
  * (`null` keeps WORLD's).
  */
+/**
+ * Pebbles (Experiment, Keval 9 Dec 2026; src/sim/pebbles.ts): small stones that bump the car but never hurt.
+ * Per chunk; model scale `size`; hit radius `radius` x scale; felt within `reach` m of the car's middle (about half
+ * its width); only above `from` m/s. At full speed and the biggest size a bump loses `slow` of your speed and turns
+ * the nose `kick` rad; then nothing for `cool` s.
+ */
+export const PEBBLES = { perChunk: [10, 16] as [number, number], size: [0.9, 1.6] as [number, number], radius: 0.35, reach: 0.95, from: 5, slow: 0.06, kick: 0.1, cool: 0.18 };
+
 export type WorldId = 'grass' | 'autumn' | 'desert' | 'snow';
 export const WORLD_ORDER: WorldId[] = ['grass', 'autumn', 'desert', 'snow'];
 export const WORLDS: Record<WorldId, { name: string; level: number; grip: number; rocks: [number, number] | null; trees: [number, number] | null; about: string }> = {

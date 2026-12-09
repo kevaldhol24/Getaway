@@ -76,6 +76,8 @@ class Pool {
   }
 }
 
+/** Seconds a pebble bump's hop lasts on screen. */
+const BUMP_TIME = 0.22;
 /** A particle: a spark or bit (falls), or dust and smoke (`puff`: floats, swells, then shrinks away). */
 interface Particle { x: number; y: number; z: number; vx: number; vy: number; vz: number; life: number; max: number; size: number; color: THREE.Color; spin: number; puff?: boolean }
 /** A piece of police car flying off on a takedown (Kenney debris model), tumbling, then lying on the ground. */
@@ -115,6 +117,10 @@ export class View {
   private camTarget = new THREE.Vector3();
   private camYaw = -Math.PI / 2;
   private shake = 0;
+  /** A pebble bump: seconds left of the jolt and how hard (the car bounces and rocks a little). */
+  private bumpT = 0;
+  private bumpK = 0;
+  private frameDt = 0;
   private speedZoom = 0.6;
   private pointer: THREE.Mesh;
   /** Busted cinematic, 0 to 1 (set by main): the camera closes in on the car and circles it slowly. */
@@ -312,6 +318,7 @@ export class View {
   /** Reacts to the sim's events (bursts, rings, shake), then draws the run. */
   render(run: Run, settings: Settings, dt: number): void {
     this.time += dt;
+    this.frameDt = dt;
     if ((run.options.world ?? 'grass') !== this.world) this.setWorld(run.options.world ?? 'grass');
     if ((settings.quality === 'low') !== this.low) this.setQuality(settings.quality === 'low');
     if (!!run.options.lakes !== this.lakesOn) {
@@ -362,6 +369,10 @@ export class View {
         // Sparks and bits where two cars (or a car and a rock) slam together.
         this.burst(e.x, e.z, 12, [0xffd34d, 0xff8a1f, 0xdddddd], 9);
         if (settings.shake) this.shake = Math.max(this.shake, 0.5);
+      } else if (e.type === 'bump') {
+        this.bumpT = BUMP_TIME;
+        this.bumpK = e.k;
+        if (settings.shake) this.shake = Math.max(this.shake, 0.12 * e.k);
       } else if (e.type === 'spikes') this.burst(e.x, e.z, 10, [0x333333, 0xffcc00], 6);
       else if (e.type === 'power') {
         this.rings.push({ x: e.x, z: e.z, r: 5, t: 0, max: 0.4, color: POWER_COLOUR[e.kind] });
@@ -479,6 +490,10 @@ export class View {
         // Low graphics: every other plant.
         let n = 0;
         plants(run, (i, x, z, rot, sz) => (!this.low || n++ % 2 === 0) && P[PLANT_SLOTS[i]].put(x, 0, z, rot, sz));
+        // Pebbles: drawn with the world's small-stone models (in its plant slots).
+        const look = WORLD_LOOKS[this.world];
+        for (const list of run.pebbles.values())
+          for (const pb of list) P[PLANT_SLOTS[look.plants.indexOf(look.pebbles[pb.kind % look.pebbles.length])]].put(pb.x, 0, pb.z, pb.rot, pb.s * look.pebbleScale);
         patches(run, (c, x, z, rot, sz) => P.patch.put(x, 0.015, z, rot, sz, 1, sz, this.patchColours[c]));
       }
       for (const k of ['rock', 'tree', 'treeShadow', 'patch', ...TREE_SLOTS, ...STONE_SLOTS, ...PLANT_SLOTS]) P[k].end();
@@ -488,10 +503,13 @@ export class View {
     const blink = car.invuln > 0 && Math.floor(this.time * 20) % 2 === 0;
     this.playerMesh.visible = !blink;
     // Drowning: the car sinks under the water.
-    this.playerMesh.position.set(car.x, car.y - run.sink * SINK_DEPTH, car.z);
+    // A pebble bump: a quick hop and rock (view only; the sim jolts the heading and speed).
+    this.bumpT = Math.max(0, this.bumpT - this.frameDt);
+    const bump = this.bumpT > 0 ? Math.sin((1 - this.bumpT / BUMP_TIME) * Math.PI) * this.bumpK : 0;
+    this.playerMesh.position.set(car.x, car.y + bump * 0.18 - run.sink * SINK_DEPTH, car.z);
     this.playerMesh.rotation.y = -car.heading;
     // Lean into turns a little; tumble a bit in the air after a big hit.
-    this.playerMesh.rotation.x = car.y > 0 ? Math.sin(this.time * 9) * 0.25 : run.steer * 0.06;
+    this.playerMesh.rotation.x = car.y > 0 ? Math.sin(this.time * 9) * 0.25 : run.steer * 0.06 + bump * 0.09;
     this.playerShadow.position.set(car.x, 0.04, car.z);
     this.playerShadow.visible = run.sink < 0.2;
     // Shield: blinks in its last 1.5 s so you know it's running out.

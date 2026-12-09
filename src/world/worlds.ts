@@ -3,7 +3,8 @@ import type { WorldId } from '../sim/Tuning';
 /**
  * How each world looks (its feel lives in WORLDS in Tuning.ts). Models are Kenney Nature Kit names; `paint` repaints
  * their materials by name (on top of the base paint in kenney.ts); `snowTop` whitens every face that looks up (snow on
- * trees and rocks). Up to 5 trees, 4 stones and 10 plants (the view's slots).
+ * trees and rocks). Up to 5 trees, 4 stones and 10 plants (the view's slots). Small stones are never scenery (weight
+ * 0): they're pebbles you feel (src/sim/pebbles.ts); a desert's short cactus is only ever a solid obstacle.
  */
 export interface WorldLook {
   sky: number;
@@ -21,6 +22,10 @@ export interface WorldLook {
   plants: string[];
   plantWeights: number[];
   plantsPerChunk: number;
+  /** Pebble models (each must be in `plants`, with weight 0 so it's never scenery): src/sim/pebbles.ts. */
+  pebbles: string[];
+  /** Drawn size of the pebble models (some kits' small rocks are near car size; pebbles must read as small). */
+  pebbleScale: number;
   paint: Record<string, number>;
   snowTop?: number;
   /** Dust kicked up by the wheels, and the colour of tyre marks. */
@@ -36,7 +41,7 @@ export const WORLD_LOOKS: Record<WorldId, WorldLook> = {
     trees: ['tree_default', 'tree_oak', 'tree_fat', 'tree_detailed', 'tree_pineRoundA'],
     stones: ['stone_largeB', 'stone_largeC', 'stone_largeD', 'stone_largeF'],
     plants: ['grass', 'grass_large', 'grass_leafs', 'plant_bush', 'plant_bushSmall', 'flower_redA', 'flower_yellowA', 'flower_purpleA', 'mushroom_redGroup', 'stone_smallA'],
-    plantWeights: [6, 4, 5, 2, 3, 2, 2, 2, 1, 1], plantsPerChunk: 34,
+    plantWeights: [6, 4, 5, 2, 3, 2, 2, 2, 1, 0], plantsPerChunk: 34, pebbles: ['stone_smallA'], pebbleScale: 1,
     paint: {}, dust: 0xd9c9a0, skid: 0x1d2a16,
   },
   autumn: {
@@ -46,7 +51,7 @@ export const WORLD_LOOKS: Record<WorldId, WorldLook> = {
     trees: ['tree_default_fall', 'tree_oak_fall', 'tree_fat_fall', 'tree_detailed_fall', 'tree_cone_fall'],
     stones: ['stone_largeB', 'stone_largeC', 'stone_largeD', 'stone_largeF'],
     plants: ['grass', 'grass_large', 'plant_bush', 'plant_bushSmall', 'mushroom_redGroup', 'stone_smallA', 'flower_yellowA'],
-    plantWeights: [5, 4, 3, 4, 2, 2, 2], plantsPerChunk: 30,
+    plantWeights: [5, 4, 3, 4, 2, 0, 2], plantsPerChunk: 30, pebbles: ['stone_smallA'], pebbleScale: 1,
     paint: { leafsFall: 0xe8772e, woodBirch: 0xe6dccb, grass: 0xc79a3e, leafsGreen: 0xb5622a }, dust: 0xd8b06a, skid: 0x3a2a12,
   },
   desert: {
@@ -56,7 +61,7 @@ export const WORLD_LOOKS: Record<WorldId, WorldLook> = {
     trees: ['cactus_tall', 'cactus_short', 'tree_palmTall', 'tree_palmBend', 'cactus_tall'],
     stones: ['rock_tallA', 'rock_largeA', 'rock_tallE', 'rock_largeC'],
     plants: ['plant_flatShort', 'cactus_short', 'rock_smallA', 'rock_smallFlatA', 'grass'],
-    plantWeights: [3, 1, 3, 3, 2], plantsPerChunk: 18,
+    plantWeights: [3, 0, 0, 0, 2], plantsPerChunk: 14, pebbles: ['rock_smallA', 'rock_smallFlatA'], pebbleScale: 0.5,
     paint: { leafsGreen: 0x5f9e4a, woodBark: 0x9a6a3e, dirt: 0xc46e3e, grass: 0xd9a35c }, dust: 0xf0d49c, skid: 0x7a5530,
   },
   snow: {
@@ -66,7 +71,7 @@ export const WORLD_LOOKS: Record<WorldId, WorldLook> = {
     trees: ['tree_pineDefaultA', 'tree_pineTallA', 'tree_pineRoundB', 'tree_pineSmallA', 'tree_pineTallA'],
     stones: ['stone_largeB', 'stone_largeC', 'stone_largeD', 'stone_largeF'],
     plants: ['plant_bushSmall', 'stone_smallA', 'rock_smallFlatA', 'grass'],
-    plantWeights: [3, 3, 3, 1], plantsPerChunk: 16,
+    plantWeights: [3, 0, 0, 1], plantsPerChunk: 10, pebbles: ['stone_smallA', 'rock_smallFlatA'], pebbleScale: 0.6,
     paint: { leafsDark: 0x2f6f55, woodBarkDark: 0x5e3f28, stone: 0xb9c4cd, grass: 0x6f9a7c, dirt: 0x8f9aa3 },
     snowTop: 0xf4f8fb, dust: 0xffffff, skid: 0x8fa6ba,
   },

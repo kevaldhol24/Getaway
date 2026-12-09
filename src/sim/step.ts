@@ -17,6 +17,7 @@ import { updateChunks } from './world';
 import { movePolice } from './police/drive';
 import { powerups } from './powerups';
 import { lakes } from './lakes';
+import { pebbles } from './pebbles';
 import { gone, keepPatrols, spawnPolice } from './police/spawn';
 
 /** Advances a run by one fixed step. Does nothing after the bust. */
@@ -29,6 +30,7 @@ export function step(run: Run, dt = STEP): void {
 
   const heist = run.options.mode === 'heist';
   moveCar(run, dt);
+  pebbles(run, dt);
   updateHeat(run, dt);
   spawnPolice(run, dt);
   if (heist) {

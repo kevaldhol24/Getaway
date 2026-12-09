@@ -13,6 +13,23 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-09: Pebble bumps (v0.31.0)
+
+- Done: Keval found it hard to tell which things on the map hit the car and which you drive through. Now every world
+  has three clear kinds: big rocks and trees are solid (crash, damage), small pebbles bump the car without hurting it
+  (a jolt to the heading, a small loss of speed by how fast you hit them, a hop and rock of the car, a light shake),
+  grass and bushes are soft. The small stones that used to be pass-through scenery are now the pebbles (drawn small
+  in every world, `pebbleScale`), and the desert's short cactus decoration is gone (cacti are solid only). Sim:
+  `src/sim/pebbles.ts` (own seed, kept off the start, rocks, water and the current checkpoint), `PEBBLES` in Tuning,
+  event `bump`. Switch: Settings → Experiments → Pebble bumps (on). `PEBBLES=1 npm run sim` plays them.
+- Checked: fingerprint unchanged (pebbles off in the sim's default options). Bots with pebbles: median run 3.26 min vs
+  3.02, same self-wrecks, so no balance change. Screenshots of all four worlds.
+- Decided: solid / bump / soft split for map things (DECISIONS).
+- Unfinished: hit strength is a first guess (`PEBBLES.slow` 0.06, `kick` 0.1); tune by Keval's feel. Police ignore
+  pebbles.
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.31.0)
+- Pick up here: Keval's verdict on pebble feel and density.
+
 ## 2026-12-09: No box puffs behind cars (v0.30.1)
 
 - Done: removed the square particle trails behind cars: wheel dust at speed, turbo exhaust and drift smoke (Keval:

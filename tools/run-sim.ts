@@ -22,7 +22,7 @@ const LOADOUTS: Record<string, Loadout> = {
 };
 /** `LEVEL=n`: the player level (sets how good the police are; POLICE_SKILL). Default 1. */
 const loadout = { ...LOADOUTS[process.env.LOADOUT ?? 'none'], level: Number(process.env.LEVEL ?? 1) };
-const options = { mode: (process.env.MODE ?? 'chase') as 'chase' | 'heist', obstacles: process.env.OBSTACLES !== '0', drift: process.env.DRIFT !== '0' };
+const options = { mode: (process.env.MODE ?? 'chase') as 'chase' | 'heist', obstacles: process.env.OBSTACLES !== '0', drift: process.env.DRIFT !== '0', pebbles: process.env.PEBBLES === '1' };
 
 function play(seed: number) {
   const run = newRun(seed, loadout, options);

@@ -23,6 +23,8 @@ export interface RunOptions {
   lakes: boolean;
   /** Which world the run is in (picked in the garage). */
   world: WorldId;
+  /** Pebbles (experiment): small stones that bump the car (src/sim/pebbles.ts). */
+  pebbles?: boolean;
 }
 
 export const DEFAULT_OPTIONS: RunOptions = { mode: 'chase', obstacles: true, drift: true, lakes: false, world: 'grass' };
@@ -84,6 +86,9 @@ export interface Car {
 
 /** What a police car is doing: patrolling (not after you), guarding loot, chasing you, or parked in a roadblock. */
 export type Role = 'patrol' | 'guard' | 'chase' | 'block';
+
+/** A pebble: a small stone you can drive over (it jolts the car). `kind` picks the world's model. */
+export interface Pebble { x: number; z: number; r: number; s: number; rot: number; kind: number }
 
 export interface Police {
   id: number;
@@ -161,7 +166,9 @@ export type SimEvent =
   | { type: 'busted'; by: BustCause }
   /** A power-up taken; a hit the shield stopped. */
   | { type: 'power'; kind: PowerKind; x: number; z: number }
-  | { type: 'blocked'; x: number; z: number };
+  | { type: 'blocked'; x: number; z: number }
+  /** Your car went over a pebble (`k` how hard, 0..1). */
+  | { type: 'bump'; x: number; z: number; k: number };
 
 export interface Run {
   seed: number;
@@ -207,6 +214,10 @@ export interface Run {
   /** Checkpoints done this run, by kind (for missions). */
   kindsDone: Record<CheckpointKind, number>;
   obstacles: Map<string, Obstacle[]>;
+  /** Pebbles by chunk (same keys as `obstacles`), the checkpoint they were last cleared for, and the bump cooldown. */
+  pebbles: Map<string, Pebble[]>;
+  pebbleCheck: Checkpoint | null;
+  bumpCool: number;
   /** Goes up whenever chunks are added or dropped (the view rebuilds its obstacles then). */
   chunkVersion: number;
   loot: LootSite[];
@@ -273,6 +284,9 @@ export function newRun(seed: number, loadout: Loadout = EMPTY_LOADOUT, options: 
     lastKind: null,
     kindsDone: { park: 0, drift: 0, smash: 0, grab: 0 },
     obstacles: new Map(),
+    pebbles: new Map(),
+    pebbleCheck: null,
+    bumpCool: 0,
     chunkVersion: 0,
     loot: [],
     lootTimer: 0,

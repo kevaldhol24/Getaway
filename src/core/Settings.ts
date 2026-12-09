@@ -16,12 +16,14 @@ export interface Settings {
   gun: boolean;
   /** Lakes: water on the map that drowns you (experiment, 8 Dec 2026). */
   lakes: boolean;
+  /** Pebbles: small stones that bump the car but never hurt (experiment, 9 Dec 2026). */
+  pebbles: boolean;
   /** Kenney Car Kit models for all vehicles, or the old code-made toy cars. */
   models: 'kenney' | 'classic';
 }
 
 const KEY = 'getaway.settings';
-export const DEFAULTS: Settings = { tilt: 45, rotate: true, zoom: 'far', shake: true, stats: false, share: true, quality: 'high', mode: 'chase', drift: true, obstacles: true, gun: false, lakes: true, models: 'kenney' };
+export const DEFAULTS: Settings = { tilt: 45, rotate: true, zoom: 'far', shake: true, stats: false, share: true, quality: 'high', mode: 'chase', drift: true, obstacles: true, gun: false, lakes: true, pebbles: true, models: 'kenney' };
 
 export function loadSettings(): Settings {
   try {

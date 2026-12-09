@@ -76,6 +76,7 @@ sound last. Details in `CONCEPT.md` → Planned.
   - [x] (v0.23.0) Crash debris from the kit when police pop (6 parts, tumble, bounce, lie 4 s); cones on roadblocks
   - [x] (v0.24.0) Kenney Nature Kit trees and boulders, ground plants and dirt patches, warmer light
   - [x] Effects (dust, skid marks, turbo exhaust; Graphics High/Low), v0.29.0. Phone frame rate still to measure
+- [x] (v0.31.0) Pebble bumps: small stones jolt the car without damage, so solid vs drive-through is clear
 - [x] (v0.28.0) Worlds: Green Hills, Autumn Woods, Red Desert, Snow Peaks, unlocked by level (own ground, obstacles, feel)
 - [x] (v0.26.0) Experiment: hills with jumps and lakes. Hills dropped (v0.27.0)
 - [x] (v0.27.0) Lakes that drown you (and police); nothing spawns in water. Waiting for Keval's verdict
