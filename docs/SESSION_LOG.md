@@ -13,6 +13,13 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-09: No box puffs behind cars (v0.30.1)
+
+- Done: removed the square particle trails behind cars: wheel dust at speed, turbo exhaust and drift smoke (Keval:
+  "remove the boxes effect when car run or boost"). Skid marks stay. Sparks and debris on hits stay.
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.30.1)
+- Pick up here: if Keval wants dust back, it needs a round soft sprite, not cubes.
+
 ## 2026-12-09: Three-step garage, new garage backdrop (v0.30.0)
 
 - Done: the garage is now three steps (Keval picked option C of three mock-ups, "like a hill-climb game's garage in

@@ -5,6 +5,7 @@ Keval and add a new row (don't delete the old one).
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 9 Dec 2026 | No particle trails behind cars (wheel dust, turbo exhaust, drift smoke removed); skid marks only | Keval disliked the box-shaped puffs |
 | 9 Dec 2026 | Garage in three steps, Car → Tune-up → World, each a carousel with one big card (option C of three mock-ups), Drive on every step; grid backdrop replaced by a garage wall with neon tubes. Replaces the v0.20 single-screen garage | Keval: "like a hill-climb game but in our theme", picked C; "the grid I don't like". Drive on every step keeps a quick restart one tap away |
 | 9 Dec 2026 | Live-ops like Fart Rafting: a separate Cloudflare Worker `getaway-ops` (copied and adapted, not shared) with anonymous telemetry, an admin page and live tuning. Telemetry is on by default with Settings → "Share anonymous play stats" to turn it off; no names, accounts or IPs kept | Keval: "same as we did on Toot Rapids, an admin view where we can see and adjust things". A random install id is enough for retention and funnels |
 | 9 Dec 2026 | Live tuning changes only listed knobs (`KNOBS` in src/net/config.ts) within safe ranges, and the game applies a new config only between runs; the bots never apply one | A bad number can't break the game; runs stay replayable from their seed; the fingerprint keeps measuring the built-in tuning |

@@ -78,9 +78,6 @@ class Pool {
 
 /** A particle: a spark or bit (falls), or dust and smoke (`puff`: floats, swells, then shrinks away). */
 interface Particle { x: number; y: number; z: number; vx: number; vy: number; vz: number; life: number; max: number; size: number; color: THREE.Color; spin: number; puff?: boolean }
-/** Effects: wheel dust from this share of top speed (puffs a second at full speed); turbo exhaust puffs a second. */
-const DUST = { from: 0.55, rate: 26, size: 0.55 };
-const EXHAUST = { rate: 40, colours: [0x22e6ff, 0xff2bd6, 0xffffff] };
 /** A piece of police car flying off on a takedown (Kenney debris model), tumbling, then lying on the ground. */
 interface Debris { kind: DebrisModel; x: number; y: number; z: number; vx: number; vy: number; vz: number; rx: number; ry: number; rz: number; spin: number; life: number }
 interface Ring { x: number; z: number; r: number; t: number; max: number; color: number }
@@ -103,10 +100,6 @@ export class View {
   private debris: Debris[] = [];
   /** Graphics quality (Settings): low = no dust or exhaust, fewer plants, lower resolution. */
   private low = false;
-  private dustColour = new THREE.Color(0xd9c9a0);
-  private dustTimer = 0;
-  private exhaustTimer = 0;
-  private exhaustColours = EXHAUST.colours.map((c) => new THREE.Color(c));
   private patchColours = WORLD_LOOKS.grass.patches.map((c) => new THREE.Color(c));
   /** The world being drawn (its look: sky, ground, trees), and the sky light it tints. */
   private world: WorldId = 'grass';
@@ -330,7 +323,6 @@ export class View {
     this.updateCamera(run, settings, dt);
     this.drawWorld(run);
     this.drawSkids(run, dt);
-    this.drawDust(run, dt);
     this.drawEffects(dt);
     this.drawDebris(dt);
     this.renderer.render(this.scene, this.camera);
@@ -619,7 +611,7 @@ export class View {
     P.end();
   }
 
-  /** Tyre marks (and smoke in a hard slide) at a car's rear wheels while it slides sideways. */
+  /** Tyre marks at a car's rear wheels while it slides sideways. (No box puffs behind cars: Keval, 9 Dec 2026.) */
   private skidMarks(c: { x: number; z: number; heading: number; vx: number; vz: number }, minSlip: number): void {
     const speed = Math.hypot(c.vx, c.vz);
     if (speed < 5) return;
@@ -628,10 +620,6 @@ export class View {
     if (slip < minSlip) return;
     const fx = Math.cos(c.heading), fz = Math.sin(c.heading);
     for (const side of [-0.85, 0.85]) this.skids.push({ x: c.x - fx * 1.1 - fz * side, z: c.z - fz * 1.1 + fx * side, rot: -travel, t: 0 });
-    if (slip > 0.38 && Math.random() < 0.35) {
-      const side = Math.random() < 0.5 ? -0.85 : 0.85;
-      this.particles.push({ x: c.x - fx * 1.3 - fz * side, y: 0.4, z: c.z - fz * 1.3 + fx * side, vx: -c.vx * 0.1, vy: 1.2, vz: -c.vz * 0.1, life: 0.8, max: 0.8, size: 0.8, color: this.dustColour, spin: 1, puff: true });
-    }
   }
 
   private drawEffects(dt: number): void {
@@ -696,37 +684,7 @@ export class View {
     return { x: sx, y: sy, behind, on: !behind && sx > 0 && sx < w && sy > 0 && sy < h };
   }
 
-  /**
-   * Wheel dust at speed (the world's colour: dust, sand, snow spray) and turbo exhaust (neon sparks) behind your car.
-   * Off on low graphics.
-   */
-  private drawDust(run: Run, dt: number): void {
-    if (this.low || dt <= 0) return;
-    const c = run.car;
-    if (c.y > 0 || run.sink > 0) return;
-    const speed = Math.hypot(c.vx, c.vz);
-    const fx = Math.cos(c.heading), fz = Math.sin(c.heading);
-    const k = (speed / CAR.speed - DUST.from) / (1 - DUST.from);
-    if (k > 0) {
-      this.dustTimer -= dt * DUST.rate * Math.min(1.5, k);
-      while (this.dustTimer < 0) {
-        this.dustTimer += 1;
-        const side = Math.random() < 0.5 ? -0.85 : 0.85;
-        this.particles.push({ x: c.x - fx * 1.5 - fz * side, y: 0.3, z: c.z - fz * 1.5 + fx * side, vx: -c.vx * 0.15 + (Math.random() - 0.5) * 2, vy: 0.8 + Math.random(), vz: -c.vz * 0.15 + (Math.random() - 0.5) * 2, life: 0.9, max: 0.9, size: DUST.size * (0.7 + Math.random() * 0.6), color: this.dustColour, spin: Math.random() * 4, puff: true });
-      }
-    }
-    if (run.freeTurbo > 0 || (run.boost && run.turbo > 0)) {
-      this.exhaustTimer -= dt * EXHAUST.rate;
-      while (this.exhaustTimer < 0) {
-        this.exhaustTimer += 1;
-        const col = this.exhaustColours[Math.floor(Math.random() * this.exhaustColours.length)];
-        this.particles.push({ x: c.x - fx * 2.1, y: 0.5, z: c.z - fz * 2.1, vx: -fx * 6 + (Math.random() - 0.5) * 3, vy: 0.5 + Math.random(), vz: -fz * 6 + (Math.random() - 0.5) * 3, life: 0.35, max: 0.35, size: 0.35, color: col, spin: Math.random() * 6, puff: true });
-      }
-    }
-    if (this.particles.length > 380) this.particles.splice(0, this.particles.length - 380);
-  }
-
-  /** Graphics quality: resolution, and (through `low`) dust, exhaust and plants. */
+  /** Graphics quality: resolution, and (through `low`) plants. */
   private setQuality(low: boolean): void {
     this.low = low;
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, low ? 1 : 2));
@@ -751,7 +709,6 @@ export class View {
     this.lakeTex = grassTexture(look.ground);
     this.lakeGround.setLook(this.lakeTex, look.shore, look.water);
     this.patchColours = look.patches.map((c) => new THREE.Color(c));
-    this.dustColour.setHex(look.dust);
     (this.pools.skid.mesh.material as THREE.MeshBasicMaterial).color.setHex(look.skid);
     this.natureModels();
     this.chunkVersion = -1;
