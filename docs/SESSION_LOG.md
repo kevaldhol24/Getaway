@@ -13,6 +13,25 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-09: Three-step garage, new garage backdrop (v0.30.0)
+
+- Done: the garage is now three steps (Keval picked option C of three mock-ups, "like a hill-climb game's garage in
+  our theme"): 1 Car, 2 Tune-up, 3 World. Each step is a carousel: one big card in the middle, its neighbours either
+  side (tap them, the arrows, swipe, or arrow keys). Car: the live 3D car shows through the big card's clear middle;
+  side cards use car pictures rendered once by the Showroom; stats; Driving this / Select / Buy. Tune-up: one part
+  per card with its level, what the next level gives ("+8% top speed → +12%") and Upgrade (Heist weapons join the
+  list in Heist mode). World: picture cards (`public/worlds/*.jpg`, clean in-game shots); the world in the middle is
+  the one you drive in once unlocked, else "Unlocks at level N". Drive is on every step, Next walks you on, Missions
+  is a panel from the Car step. Card buttons now slant with the card so their sides run along its border (Keval: the
+  buttons weren't aligned with the border). The garage layout is drawn for 844 × 390 and zooms up on bigger screens.
+  Backdrop: the grid is gone (Keval didn't like it): a garage back wall with a roller door and a light strip, a cyan
+  and a pink neon tube, and a dark polished floor with a pool of light and the tubes' glow streaking across it.
+- Decided: option C garage; no grid (see DECISIONS).
+- Unfinished: the car step's big card is a fixed window: on very tall or narrow screens the 3D car may sit a little
+  off it. World pictures need retaking when a world's look changes.
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.30.0)
+- Pick up here: Keval's verdict on the garage; ops Worker still waits on the Cloudflare secrets.
+
 ## 2026-12-09: Loading screen, effects, telemetry and the admin page (v0.29.0)
 
 - Done: a loading screen (title, siren bar, progress while the models load, a random tip). Police now steer round

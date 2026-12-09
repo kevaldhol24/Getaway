@@ -1,6 +1,7 @@
-/* Garage (UI step 2, Neon Street, v0.20.0). Landscape phone first. The 3D turntable (world/Showroom.ts) is drawn on
-   the canvas behind; this layer puts the panels round it: level and cash on top, missions left, stats right, upgrade
-   cards and Drive along the bottom. The stage in the middle takes drags (spin) and flicks (next car). */
+/* Garage (Neon Street; three steps since v0.30.0, Keval's option C). Landscape phone first. The 3D turntable
+   (world/Showroom.ts) is drawn on the canvas behind. Level and cash on top, the step bar (Car, Tune-up, World) under
+   it, a carousel of cards in the middle (the big one in the middle, its neighbours either side), Missions / Back,
+   Next and Drive along the bottom. Cards are slanted; their buttons slant with them so the edges line up. */
 
 #garage { display: block; background: radial-gradient(ellipse at 50% 45%, transparent 40%, rgba(5, 3, 18, 0.55)); padding: 0; font-family: var(--display); font-style: italic; }
 #garage.hidden { display: none; }
@@ -20,83 +21,96 @@
 .g-best { color: var(--gold); text-shadow: 0 0 8px rgba(255, 227, 92, 0.6); font-size: 15px !important; padding: 6px 12px !important; }
 .g-right .icon.round .ico { width: 22px; height: 22px; }
 
-/* The middle: car name and blurb on top, arrows either side, owned-cars dots and Select/Buy under the car. */
-.g-stage { position: absolute; inset: 0; z-index: 0; touch-action: none; }
-.g-car { position: absolute; left: 0; right: 0; top: max(58px, 15vh); text-align: center; pointer-events: none; }
-.g-name { font-size: 34px; letter-spacing: 4px; text-transform: uppercase; color: #fff; text-shadow: 0 0 10px var(--pink), 0 0 22px var(--pink); line-height: 1; }
-.g-about { margin-top: 4px; font: 600 13px system-ui, sans-serif; color: rgba(255, 255, 255, 0.75); text-shadow: 0 1px 3px #000; }
-.g-nav { position: absolute; z-index: 2; top: 46%; transform: translateY(-50%); width: 48px; height: 64px; border: 0; background: none; color: var(--neon); font: 54px/1 var(--display); text-shadow: 0 0 10px var(--neon); padding: 0; }
-.g-nav.prev { left: calc(50% - min(200px, 25vw)); }
-.g-nav.next { right: calc(50% - min(200px, 25vw)); }
+/* Step bar. */
+.g-steps { position: absolute; left: 0; right: 0; top: calc(max(10px, env(safe-area-inset-top)) + 40px); display: flex; justify-content: center; align-items: center; gap: 8px; z-index: 2; }
+.g-steps button { padding: 5px 16px; font: 13px var(--display); font-style: italic; letter-spacing: 1px; text-transform: uppercase; color: rgba(255, 255, 255, 0.75); background: var(--glass); border: 1.5px solid var(--glass-rim); transform: skewX(var(--slant)); }
+.g-steps button.on { color: #07051a; background: var(--neon); border-color: var(--neon); box-shadow: 0 0 14px rgba(34, 230, 255, 0.7); }
+.g-steps button.done { color: var(--lime); }
+.g-steps button.done::before { content: '✓ '; }
+.g-steps i { color: var(--neon); font-style: normal; }
+
+/* The carousel. On Tune-up and World the turntable dims behind. */
+.g-stage { position: absolute; inset: 0; z-index: 0; touch-action: none; transition: background 0.2s; }
+#garage[data-step='tune'] .g-stage, #garage[data-step='world'] .g-stage { background: rgba(7, 5, 26, 0.6); }
+.g-row { position: absolute; left: 0; right: 0; top: calc(max(10px, env(safe-area-inset-top)) + 76px); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 74px); display: flex; justify-content: center; align-items: center; gap: clamp(10px, 2vw, 22px); pointer-events: none; }
+.g-row > * { pointer-events: auto; }
+.g-side { opacity: 0.62; cursor: pointer; transition: opacity 0.15s; }
+.g-side:hover { opacity: 0.85; }
+.g-nav { position: absolute; z-index: 2; top: 48%; transform: translateY(-50%); width: 44px; height: 64px; border: 0; background: none; color: var(--neon); font: 50px/1 var(--display); text-shadow: 0 0 10px var(--neon); padding: 0; }
+.g-nav.prev { left: max(8px, calc(50% - 400px), env(safe-area-inset-left)); }
+.g-nav.next { right: max(8px, calc(50% - 400px), env(safe-area-inset-right)); }
 .g-nav:active { transform: translateY(-50%) scale(0.85); }
-.g-dots { position: absolute; left: 0; right: 0; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 146px); display: flex; justify-content: center; gap: 6px; pointer-events: none; }
-.g-dots i { width: 14px; height: 5px; transform: skewX(-20deg); background: rgba(255, 255, 255, 0.18); }
-.g-dots i.own { background: rgba(34, 230, 255, 0.45); }
-.g-dots i.on { background: var(--pink); box-shadow: 0 0 8px var(--pink); }
-.g-pick { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 104px); width: 190px; text-align: center; }
-.g-pick button { margin: 0; padding: 8px; font-size: 18px; }
-.g-pick .primary:disabled { background: rgba(255, 255, 255, 0.12); box-shadow: none; color: rgba(255, 255, 255, 0.55); }
-.g-driving { display: inline-block; padding: 6px 16px; font-size: 15px; letter-spacing: 3px; color: var(--lime); border: 1.5px solid var(--lime); transform: skewX(var(--slant)); background: rgba(0, 40, 24, 0.6); box-shadow: 0 0 10px rgba(0, 255, 157, 0.35); text-shadow: 0 0 8px var(--lime); }
+.g-dots { position: absolute; left: 0; right: 0; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 62px); display: flex; justify-content: center; gap: 6px; pointer-events: none; }
+.g-dots i { width: 8px; height: 6px; transform: skewX(var(--slant)); background: rgba(255, 255, 255, 0.28); }
+.g-dots i.on { width: 20px; background: var(--neon); box-shadow: 0 0 8px var(--neon); }
 
-/* Side panels: glass with a pink edge, like the mockup. */
-.g-panel { position: absolute; top: calc(max(10px, env(safe-area-inset-top)) + 58px); width: min(200px, 24vw); padding: 10px 12px; background: var(--glass); border: 1.5px solid var(--glass-rim); border-left: 3px solid var(--pink); box-shadow: var(--glow); z-index: 1; }
-.g-missions { left: max(14px, env(safe-area-inset-left)); }
-.g-stats { right: max(14px, env(safe-area-inset-right)); }
-.g-mission { margin-top: 7px; }
-.g-mrow, .g-srow { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; line-height: 1.15; color: #fff; }
-.g-mrow b { font-weight: 400; color: var(--gold); white-space: nowrap; }
-.g-srow { margin-top: 6px; }
-.g-mbar, .g-sbar { height: 6px; margin-top: 3px; background: rgba(255, 255, 255, 0.08); transform: skewX(-20deg); overflow: hidden; }
-.g-mbar div { height: 100%; background: var(--neon); box-shadow: 0 0 6px var(--neon); }
-.g-sbar { height: 8px; }
-.g-sbar div { height: 100%; background: linear-gradient(90deg, var(--pink), var(--neon)); }
-
-/* First runs: a one-line how-to above the cards. */
-.g-tip { position: absolute; left: max(14px, env(safe-area-inset-left)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 104px); width: min(220px, 26vw); margin: 0; font: 600 12px/1.3 system-ui, sans-serif; color: rgba(255, 255, 255, 0.8); text-shadow: 0 1px 3px #000; z-index: 1; }
-
-/* Bottom: upgrade cards (scroll sideways if they don't fit) and the big Drive button. */
-.g-bottom { position: absolute; left: max(14px, env(safe-area-inset-left)); right: max(14px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); display: flex; align-items: flex-end; gap: 14px; z-index: 1; }
-.g-cards { flex: 1; min-width: 0; display: flex; gap: 8px; overflow-x: auto; padding: 4px 6px 4px 4px; scrollbar-width: none; }
-.g-cards::-webkit-scrollbar { display: none; }
-.g-card { flex: none; width: 112px; height: 92px; padding: 7px 8px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 2px; text-align: center; color: #fff; font-family: var(--display); font-style: italic; background: var(--glass); border: 1.5px solid var(--glass-rim); box-shadow: var(--glow); transform: skewX(var(--slant)); }
-.g-card > * { transform: skewX(calc(-1 * var(--slant))); }
-.g-card:active:not(:disabled) { transform: skewX(var(--slant)) scale(0.95); }
-.g-card:disabled { opacity: 0.55; }
-.g-card.on { border-color: var(--pink); }
-.g-card.locked { opacity: 0.45; }
-.g-cname { font-size: 13px; letter-spacing: 0.5px; }
-.g-cabout { font: 600 9.5px/1.15 system-ui, sans-serif; color: rgba(255, 255, 255, 0.65); font-style: normal; }
-.g-price { font-size: 16px; color: var(--gold); text-shadow: 0 0 8px rgba(255, 227, 92, 0.6); }
-.g-price.max { color: var(--lime); font-size: 13px; letter-spacing: 2px; text-shadow: 0 0 8px rgba(0, 255, 157, 0.6); }
-.pips { display: inline-flex; gap: 3px; }
-.pips i { width: 11px; height: 5px; display: block; transform: skewX(-20deg); background: rgba(255, 255, 255, 0.28); }
+/* Cards: slanted glass. Text is set upright; buttons, pictures and bars keep the slant so they sit square in it. */
+.g-card { width: clamp(150px, 20vw, 190px); padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 4px; color: #fff; background: var(--glass); border: 1.5px solid var(--glass-rim); box-shadow: var(--glow); transform: skewX(var(--slant)); }
+.g-card > .g-head, .g-card > .g-about, .g-card > .g-change, .g-card > .g-icon { transform: skewX(calc(-1 * var(--slant))); }
+.g-mid { width: clamp(220px, 30vw, 290px); border-color: var(--neon); box-shadow: 0 0 22px rgba(34, 230, 255, 0.55), inset 0 0 12px rgba(34, 230, 255, 0.15); }
+.g-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.g-head b { font-weight: 400; font-size: 15px; letter-spacing: 0.5px; white-space: nowrap; }
+.g-mid .g-head b { font-size: 20px; }
+.g-head em { font-size: 11px; color: var(--neon); white-space: nowrap; }
+.g-head em.own { color: var(--lime); }
+.g-head em.lock { color: rgba(255, 255, 255, 0.6); }
+.g-about { font: 600 10px/1.25 system-ui, sans-serif; font-style: normal; color: rgba(255, 255, 255, 0.72); min-height: 13px; }
+.g-mid .g-about { font-size: 11px; }
+.g-side .g-about { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-change { font-size: 12px; color: var(--cash); line-height: 1.3; }
+.g-change b { font-weight: 400; color: #fff; text-shadow: 0 0 6px var(--cash); }
+.g-icon { display: flex; justify-content: center; padding: 4px 0; }
+.g-icon svg { width: 38px; height: 38px; }
+.g-mid .g-icon svg { width: 58px; height: 58px; }
+.g-pic { height: clamp(56px, 18vh, 90px); display: flex; justify-content: center; align-items: center; }
+.g-pic img { height: 100%; }
+.dim { filter: grayscale(0.85) brightness(0.55); }
+/* The big car card: its middle is clear, so the live car on the turntable shows through. */
+.g-carmid { background: linear-gradient(to bottom, var(--glass) 0 24%, rgba(8, 6, 24, 0.12) 34% 58%, var(--glass) 70%); }
+.g-hole { height: clamp(64px, 19vh, 120px); }
+.g-stats { display: flex; flex-direction: column; gap: 2px; }
+.g-stat { display: grid; grid-template-columns: 62px 1fr; align-items: center; gap: 6px; font-size: 10px; }
+.g-stat i { height: 6px; background: rgba(255, 255, 255, 0.12); display: block; }
+.g-stat b { display: block; height: 100%; background: linear-gradient(90deg, var(--pink), var(--neon)); }
+.g-world img { width: 100%; height: clamp(60px, 17vh, 84px); object-fit: cover; display: block; }
+.g-world.g-mid img { height: clamp(100px, 32vh, 150px); }
+.pips { display: flex; gap: 3px; }
+.pips i { width: 14px; height: 6px; display: block; background: rgba(255, 255, 255, 0.2); }
 .pips i.on { background: var(--neon); box-shadow: 0 0 6px var(--neon); }
-.g-acts { display: flex; gap: 4px; }
-.g-mini { border: 1.5px solid var(--glass-rim); background: rgba(34, 230, 255, 0.08); color: #fff; font: 11px var(--display); font-style: italic; padding: 3px 6px; }
-.g-mini.on { border-color: var(--pink); color: var(--pink); }
-.g-mini.buy { color: var(--gold); }
-.g-mini:disabled { opacity: 0.5; }
-.g-drive { flex: none; width: 190px; height: 74px; margin: 0 4px 2px 0; font-size: 32px; text-transform: uppercase; }
 
-/* World picker above Drive: tap for the next unlocked world; the next locked one and its level show under it. */
-.g-go { flex: none; display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
-.g-world { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 8px; padding: 5px 12px; margin-right: 4px; color: #fff; font-family: var(--display); font-style: italic; text-align: left; background: var(--glass); border: 1.5px solid var(--glass-rim); box-shadow: var(--glow); transform: skewX(var(--slant)); }
-.g-world > * { transform: skewX(calc(-1 * var(--slant))); }
-.g-world:active { transform: skewX(var(--slant)) scale(0.96); }
-.g-wlabel { font-size: 10px; letter-spacing: 2px; color: var(--neon); text-transform: uppercase; }
-.g-wname { font-weight: 400; font-size: 16px; white-space: nowrap; }
-.g-wname::after { content: ' ›'; color: var(--neon); }
-.g-wnext { grid-column: 1 / 3; font: 600 10px/1.2 system-ui, sans-serif; font-style: normal; color: rgba(255, 255, 255, 0.6); }
-.g-wnext:empty { display: none; }
+/* Card buttons: full width, slanted with the card (no slant of their own), so their sides run along the border. */
+.g-cta { width: 100%; margin-top: 4px; padding: 6px 4px; border: 0; font: 15px var(--display); font-style: italic; letter-spacing: 1px; text-transform: uppercase; color: #07051a; background: var(--gold); box-shadow: 0 0 10px rgba(255, 227, 92, 0.4); }
+.g-mid .g-cta { padding: 8px 4px; font-size: 17px; }
+.g-cta.ok { background: var(--lime); box-shadow: 0 0 10px rgba(0, 255, 157, 0.45); }
+.g-cta.go { background: var(--neon); box-shadow: 0 0 10px rgba(34, 230, 255, 0.5); }
+.g-cta:disabled, .g-cta.no { background: rgba(255, 255, 255, 0.14); color: rgba(255, 255, 255, 0.55); box-shadow: none; }
+.g-mid .g-cta:active:not(:disabled) { filter: brightness(1.2); }
+
+/* Missions (from the Car step's bottom-left button). */
+.g-missions { position: absolute; left: max(14px, env(safe-area-inset-left)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 58px); width: min(280px, 40vw); padding: 10px 12px; background: rgba(8, 6, 24, 0.94); border: 1.5px solid var(--glass-rim); border-left: 3px solid var(--pink); box-shadow: var(--glow); z-index: 5; }
+.g-missions.hidden { display: none; }
+.g-missions .secondary { margin-top: 10px; padding: 6px; font-size: 14px; }
+.g-mission { margin-top: 7px; }
+.g-mrow { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; line-height: 1.15; color: #fff; }
+.g-mrow b { font-weight: 400; color: var(--gold); white-space: nowrap; }
+.g-mbar { height: 6px; margin-top: 3px; background: rgba(255, 255, 255, 0.08); transform: skewX(-20deg); overflow: hidden; }
+.g-mbar div { height: 100%; background: var(--neon); box-shadow: 0 0 6px var(--neon); }
+
+/* First runs: a one-line how-to, bottom middle, on wide screens only. */
+.g-tip { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 18px); width: 280px; margin: 0; text-align: center; font: 600 11px/1.3 system-ui, sans-serif; color: rgba(255, 255, 255, 0.7); z-index: 1; }
+@media (max-width: 1000px) { .g-tip { display: none !important; } }
+
+/* Bottom: Missions / Back left; Next and the big Drive right (Drive on every step). */
+.g-bottom { position: absolute; left: max(14px, env(safe-area-inset-left)); right: max(14px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); display: flex; align-items: flex-end; gap: 12px; z-index: 2; pointer-events: none; }
+.g-bottom > * { pointer-events: auto; }
+.g-gap { flex: 1; pointer-events: none; }
+.g-btn { padding: 9px 18px; margin-bottom: 4px; font: 14px var(--display); font-style: italic; letter-spacing: 1px; text-transform: uppercase; color: #fff; background: var(--glass); border: 1.5px solid var(--glass-rim); box-shadow: var(--glow); transform: skewX(var(--slant)); }
+.g-btn.g-next { color: var(--neon); }
+.g-btn:active { transform: skewX(var(--slant)) scale(0.95); }
+.g-drive { flex: none; width: 190px; height: 64px; margin: 0 4px 0 0; font-size: 30px; text-transform: uppercase; }
 
 /* Short landscape phones: tighter. */
 @media (max-height: 380px) {
-  .g-name { font-size: 28px; }
-  .g-card { height: 84px; }
-  .g-drive { height: 58px; }
-  .g-world { padding: 3px 10px; }
-  .g-wname { font-size: 14px; }
-  .g-pick { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 102px); }
-  .g-dots { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 146px); }
-  .g-tip { display: none !important; }
+  .g-drive { height: 54px; font-size: 26px; width: 170px; }
+  .g-steps button { padding: 4px 12px; font-size: 12px; }
 }

@@ -9,7 +9,7 @@ import { loadSettings, type Settings } from './core/Settings';
 import { bankRun, buyCar, nextWorld, worldOpen, buyWeapon, loadoutOf, pickCar, toggleEquip, xpToNext } from './sim/garage';
 import { newRun, scoreOf, type CarUpgradeId, type Run, type WeaponId } from './sim/state';
 import { step } from './sim/step';
-import { SCORE, STEP, type CarId } from './sim/Tuning';
+import { SCORE, STEP, type CarId, type WorldId } from './sim/Tuning';
 import { Hud } from './ui/Hud';
 import { GarageScreen } from './ui/garageScreen';
 import { fillResults } from './ui/resultsScreen';
@@ -81,7 +81,7 @@ function showGarage(fresh = true): void {
     if (a.kind === 'weapon') buyWeapon(profile, a.id as WeaponId);
     else if (a.kind === 'equip') toggleEquip(profile, a.id as WeaponId);
     else if (a.kind === 'pick') pickCar(profile, a.id as CarId);
-    else if (a.kind === 'world') profile.world = nextWorld(profile);
+    else if (a.kind === 'world') profile.world = a.id && worldOpen(profile, a.id as WorldId) ? (a.id as WorldId) : nextWorld(profile);
     else buyCar(profile, a.id as CarUpgradeId);
     if (profile.cash < cash) tel.log('spend', `${a.kind === 'pick' ? 'car' : a.kind === 'car' ? 'upgrade' : a.kind}:${a.id}`, cash - profile.cash);
     if (a.kind === 'world') tel.log('world', profile.world);

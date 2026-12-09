@@ -62,23 +62,21 @@
     <div class="g-level"><div class="g-badge"><span class="lvlnum">1</span></div><div><div class="xpbar"><div class="fill"></div></div><div class="lvl">Level 1</div></div></div>
     <div class="g-right"><span class="pill g-best"></span><span class="pill money"><i class="ico" data-icon="cash"></i><b class="g-cash">0</b></span><button class="icon round" id="btn-settings" aria-label="Settings"><i class="ico" data-icon="gear"></i></button></div>
   </div>
+  <nav class="g-steps"><button data-step="car">1 Car</button><i>›</i><button data-step="tune">2 Tune-up</button><i>›</i><button data-step="world">3 World</button></nav>
   <div class="g-stage" id="g-stage">
-    <div class="g-car"><div class="g-name"></div><div class="g-about"></div></div>
-    <button class="g-nav prev" aria-label="Previous car">‹</button>
-    <button class="g-nav next" aria-label="Next car">›</button>
+    <button class="g-nav prev" aria-label="Previous">‹</button>
+    <div class="g-row" id="g-row"></div>
+    <button class="g-nav next" aria-label="Next">›</button>
     <div class="g-dots"></div>
-    <div class="g-pick"></div>
   </div>
-  <div class="g-panel g-missions"><h3>Missions</h3><div id="g-missions"></div></div>
-  <div class="g-panel g-stats" id="g-stats"></div>
-  <p class="g-tip chase-tip">Reach the checkpoints (green arrow) and stay in the circle. Drift to shake the police. Hold Turbo for speed.</p>
+  <div class="g-missions hidden" id="g-missions-panel"><h3>Missions</h3><div id="g-missions"></div><button class="secondary small" id="btn-missions-close">Close</button></div>
+  <p class="g-tip chase-tip">Reach the checkpoints and stay in the circle. Drift to shake the police. Hold Turbo for speed.</p>
   <p class="g-tip heist-tip">Grab the gold crates. Lose the police to cool down. Don't get boxed in.</p>
   <div class="g-bottom">
-    <div class="g-cards" id="g-cards"></div>
-    <div class="g-go">
-      <button class="g-world" id="btn-world"><span class="g-wlabel">World</span><b class="g-wname"></b><span class="g-wnext"></span></button>
-      <button class="primary g-drive" id="btn-drive">Drive</button>
-    </div>
+    <button class="g-btn g-back" id="btn-gback"><span>Missions</span></button>
+    <span class="g-gap"></span>
+    <button class="g-btn g-next" id="btn-gnext"><span>Next ›</span></button>
+    <button class="primary g-drive" id="btn-drive">Drive</button>
   </div>
 </div>
 
