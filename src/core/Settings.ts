@@ -5,6 +5,10 @@ export interface Settings {
   zoom: 'near' | 'mid' | 'far';
   shake: boolean;
   stats: boolean;
+  /** Send anonymous play statistics to the ops Worker (src/core/Telemetry.ts). */
+  share: boolean;
+  /** Graphics: 'high' (sharp, dust and plants) or 'low' (for slower phones: lower resolution, fewer effects). */
+  quality: 'high' | 'low';
   /** Experiments (Settings → Experiments): apply from the next run. */
   mode: 'chase' | 'heist';
   drift: boolean;
@@ -17,7 +21,7 @@ export interface Settings {
 }
 
 const KEY = 'getaway.settings';
-export const DEFAULTS: Settings = { tilt: 45, rotate: true, zoom: 'far', shake: true, stats: false, mode: 'chase', drift: true, obstacles: true, gun: false, lakes: true, models: 'kenney' };
+export const DEFAULTS: Settings = { tilt: 45, rotate: true, zoom: 'far', shake: true, stats: false, share: true, quality: 'high', mode: 'chase', drift: true, obstacles: true, gun: false, lakes: true, models: 'kenney' };
 
 export function loadSettings(): Settings {
   try {

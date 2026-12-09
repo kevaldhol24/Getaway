@@ -19,6 +19,8 @@ import { announce } from './ui/news';
 import { settingsMenu } from './ui/settingsMenu';
 import { View } from './world/View';
 import { loadKenney } from './world/kenney';
+import { LiveConfig } from './core/LiveConfig';
+import { Telemetry } from './core/Telemetry';
 
 const gameEl = document.getElementById('game')!;
 const view = new View(gameEl);
@@ -27,6 +29,9 @@ const showroom = new Showroom();
 const garage = new GarageScreen(showroom, () => settings.models === 'kenney');
 const input = new Input(gameEl);
 const settings: Settings = loadSettings();
+/** Live tuning from the admin page (applied now, and between runs when a new one comes), and play statistics. */
+const live = new LiveConfig();
+const tel = new Telemetry(() => settings.share);
 /**
  * `?dev` in the URL: unlimited cash to try every car and upgrade. It uses its own save, so the real one (and its cash)
  * is untouched; open the game without `?dev` to get back to it.
@@ -34,6 +39,7 @@ const settings: Settings = loadSettings();
 const DEV = new URLSearchParams(location.search).has('dev');
 const DEV_CASH = 1_000_000;
 const profile = loadProfile(DEV);
+tel.state = () => ({ lvl: profile.level, cash: profile.cash, config: live.version });
 const touchHint = document.getElementById('touch-hint')!;
 const pauseEl = document.getElementById('pause')!;
 
@@ -45,6 +51,10 @@ let wreckT = 0;
 let acc = 0;
 let last = performance.now();
 let firstRun = true;
+/** The run was left from the pause menu (for the statistics), and its frame times (ms, for the frame rate report). */
+let quitting = false;
+const frameMs: number[] = [];
+const MAX_FRAMES = 20_000;
 
 const resize = () => {
   view.resize(innerWidth, innerHeight);
@@ -67,11 +77,14 @@ function showGarage(fresh = true): void {
   profile.equipped = profile.equipped.filter((id) => !hidden.includes(id));
   if (DEV) profile.cash = Math.max(profile.cash, DEV_CASH);
   garage.fill(profile, hidden, settings.mode, (a) => {
+    const cash = profile.cash;
     if (a.kind === 'weapon') buyWeapon(profile, a.id as WeaponId);
     else if (a.kind === 'equip') toggleEquip(profile, a.id as WeaponId);
     else if (a.kind === 'pick') pickCar(profile, a.id as CarId);
     else if (a.kind === 'world') profile.world = nextWorld(profile);
     else buyCar(profile, a.id as CarUpgradeId);
+    if (profile.cash < cash) tel.log('spend', `${a.kind === 'pick' ? 'car' : a.kind === 'car' ? 'upgrade' : a.kind}:${a.id}`, cash - profile.cash);
+    if (a.kind === 'world') tel.log('world', profile.world);
     saveProfile(profile);
     showGarage(false);
   }, fresh);
@@ -86,6 +99,8 @@ function start(): void {
     profile.carId = garage.viewedCar();
     saveProfile(profile);
   }
+  // A config published since the last run takes effect now, never mid-run.
+  live.beforeRun();
   const loadout = loadoutOf(profile);
   for (const id of hiddenWeapons()) delete loadout.weapons[id];
   run = newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0, loadout, { mode: settings.mode, obstacles: settings.obstacles, drift: settings.drift, lakes: settings.lakes, world: worldOpen(profile, profile.world) ? profile.world : 'grass' });
@@ -94,6 +109,9 @@ function start(): void {
   phase = 'playing';
   hud.show(null);
   acc = 0;
+  quitting = false;
+  frameMs.length = 0;
+  tel.log('run_start', run.options.world ?? 'grass', undefined, undefined, { car: loadout.carId, level: profile.level });
   if (firstRun) {
     firstRun = false;
     touchHint.classList.add('intro');
@@ -106,14 +124,33 @@ function endRun(): void {
   phase = 'wrecked';
   wreckT = 0;
   const score = scoreOf(run, SCORE.perSecond, SCORE.perTakedown, SCORE.perCash);
+  const levelBefore = profile.level;
   const { levels, unlocked, worlds, missions } = bankRun(profile, run, score);
   saveProfile(profile);
+  logRunEnd(score, levelBefore, missions.map((m) => m.reward));
   fillResults(run, {
     score, best: profile.best, levels, level: profile.level, xp: profile.xp, xpNext: xpToNext(profile.level),
     unlocked: unlocked.filter((id) => !hiddenWeapons().includes(id)), worlds, missions,
   });
   const takedowns = `${run.takedowns} takedown${run.takedowns === 1 ? '' : 's'}`;
   hud.wrecked(run.bustedBy ?? 'damage', `${Math.floor(run.time / 60)}:${String(Math.floor(run.time) % 60).padStart(2, '0')}  ·  ${takedowns}`);
+}
+
+/** Play statistics for a finished run: how it went, what it paid, and the frame rate over it. */
+function logRunEnd(score: number, levelBefore: number, rewards: number[]): void {
+  const world = run.options.world ?? 'grass';
+  tel.log('run_end', quitting ? 'quit' : run.bustedBy ?? 'damage', run.time, run.checkpoints, {
+    stars: run.maxStars, takedowns: run.takedowns, cash: run.cash, score, world, car: run.loadout.carId, level: levelBefore, combo: run.bestCombo,
+  });
+  tel.log('earn', 'run', run.cash, undefined, { xp: run.xp });
+  for (const r of rewards) tel.log('earn', 'mission', r);
+  for (let l = levelBefore + 1; l <= profile.level; l++) tel.log('level_up', undefined, l);
+  if (frameMs.length > 30) {
+    const sorted = [...frameMs].sort((a, b) => a - b);
+    const avg = frameMs.reduce((a, b) => a + b, 0) / frameMs.length;
+    const at = (q: number) => Math.round(sorted[Math.floor(q * (sorted.length - 1))]);
+    tel.log('perf', settings.quality, 1000 / avg, undefined, { p50: at(0.5), p95: at(0.95), long: frameMs.filter((m) => m > 50).length, world });
+  }
 }
 
 /** After the cinematic (or a tap), the score card. */
@@ -129,7 +166,7 @@ addEventListener('pointerdown', () => phase === 'wrecked' && wreckT > WRECK.skip
 
 // ---------- pause and settings ----------
 
-const menu = settingsMenu(settings, profile, hud);
+const menu = settingsMenu(settings, profile, hud, (key, value) => tel.log('setting', key, undefined, undefined, { to: String(value) }));
 
 function pause(on: boolean): void {
   if (on && phase === 'playing') {
@@ -157,6 +194,7 @@ for (const id of ['btn-turbo-l', 'btn-turbo-r']) input.bindTurbo(document.getEle
 document.getElementById('btn-settings')!.addEventListener('click', () => menu.open('garage'));
 document.getElementById('btn-resume')!.addEventListener('click', () => (pauseEl.dataset.from === 'garage' ? showGarage(false) : pause(false)));
 document.getElementById('btn-quit')!.addEventListener('click', () => {
+  quitting = true;
   run.car.hp = 0;
   run.mode = 'busted';
   endRun();
@@ -188,6 +226,11 @@ function frame(now: number): void {
     }
     if (steps >= 6) acc = 0;
     announce(run, hud);
+    for (const e of run.events) {
+      if (e.type === 'checkpoint') tel.log('cp', run.lastKind ?? '?', run.time, run.stars);
+      else if (e.type === 'power') tel.log('power', e.kind);
+    }
+    if (frameMs.length < MAX_FRAMES) frameMs.push(dt * 1000);
     if (run.mode === 'busted') endRun();
   }
 
@@ -224,6 +267,20 @@ function frame(now: number): void {
   requestAnimationFrame(frame);
 }
 
+/** What the device is like, for the Tech tab (no names, no account): touch, screen, graphics chip, memory, cores. */
+function deviceInfo(): Record<string, string | number | boolean | null> {
+  let gpu: string | null = null;
+  try {
+    const gl = view.renderer.getContext();
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    gpu = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)).slice(0, 80);
+  } catch {
+    /* unknown */
+  }
+  const nav = navigator as Navigator & { deviceMemory?: number };
+  return { touch: matchMedia('(pointer: coarse)').matches, w: screen.width, h: screen.height, dpr: devicePixelRatio, gpu, mem: nav.deviceMemory ?? null, cores: navigator.hardwareConcurrency ?? null, quality: settings.quality };
+}
+
 // Dev hook for headless checks (?dev): window.__run() is the current run.
 if (new URLSearchParams(location.search).has('dev')) (window as unknown as { __run: () => Run }).__run = () => run;
 
@@ -231,6 +288,14 @@ if (new URLSearchParams(location.search).has('dev')) (window as unknown as { __r
 step(run);
 run.events.length = 0;
 // Load the Kenney models first (a second or so); the game falls back to its own models if they fail.
-await loadKenney();
+const loading = document.getElementById('loading')!;
+const loadFill = loading.querySelector<HTMLElement>('.l-fill')!;
+const TIPS = ['Drift through corners to shake the police.', 'Lure the police into lakes. Just don\'t follow them in.', 'Hold Turbo with one thumb, steer with the other.', 'Takedowns pay. Rocks don\'t.', 'New worlds unlock as you level up.'];
+loading.querySelector('.l-tip')!.textContent = TIPS[Math.floor(Math.random() * TIPS.length)];
+await loadKenney((k) => (loadFill.style.width = `${10 + k * 90}%`));
 showGarage();
+tel.log('load', 'boot', performance.now());
+tel.log('start', undefined, undefined, undefined, deviceInfo());
+loading.classList.add('done');
+setTimeout(() => loading.remove(), 500);
 requestAnimationFrame(frame);

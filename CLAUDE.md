@@ -125,6 +125,13 @@ Proven pieces (Android CI, portal layer, save, telemetry, touch controls, econom
   `.github/workflows/pages.yml` on every push to `main` (about a minute). So `main` must always build and run. Later,
   **Android builds** come from GitHub Actions. Use the `playtest-build` skill to hand him a build. Never tell him to run a command.
 
+## Live-ops (v0.29.0)
+
+- `server/` is the ops Worker (`getaway-ops`, Cloudflare): telemetry in (`/events`), live tuning out (`/config`), the
+  admin page (`/admin`, password = ADMIN_KEY secret). Deploy = push to the `deploy/ops` branch. Details: `server/README.md`.
+- Live tuning only touches the knobs listed in `src/net/config.ts` (`KNOBS`, with safe ranges) and only between runs.
+  A new balance number worth adjusting without a build gets a line there. New events go in `src/net/telemetry.ts`.
+
 ## Git
 
 - Repo: https://github.com/kevaldhol24/Getaway, default branch `main`.

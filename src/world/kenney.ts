@@ -38,13 +38,16 @@ const natureBaked = new Map<string, THREE.BufferGeometry>();
 let palette: ImageData | null = null;
 
 /** Loads every model once at start-up. Never throws: on failure the game keeps its code-made models. */
-export async function loadKenney(): Promise<boolean> {
+export async function loadKenney(progress: (done: number) => void = () => {}): Promise<boolean> {
   try {
     const loader = new GLTFLoader();
     const pal = (palette = await loadPalette(`${DIR}Textures/colormap.png`));
+    const total = KENNEY_MODELS.length + WORLD_MODELS.length;
+    let done = 0;
+    const tick = () => progress(++done / total);
     await Promise.all([
-      ...KENNEY_MODELS.map(async (name) => raw.set(name, bake((await loader.loadAsync(`${DIR}${name}.glb`)).scene, pal, true))),
-      ...WORLD_MODELS.map(async (name) => natureScenes.set(name, (await loader.loadAsync(`${NATURE_DIR}${name}.glb`)).scene)),
+      ...KENNEY_MODELS.map(async (name) => raw.set(name, bake((await loader.loadAsync(`${DIR}${name}.glb`)).scene, pal, true)) && tick()),
+      ...WORLD_MODELS.map(async (name) => natureScenes.set(name, (await loader.loadAsync(`${NATURE_DIR}${name}.glb`)).scene) && tick()),
     ]);
     return true;
   } catch (e) {

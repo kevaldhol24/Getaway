@@ -4,6 +4,10 @@ import { SHAPE } from '../collide';
 import { angleTo, fwdX, fwdZ } from '../motion';
 import type { Police, Run } from '../state';
 import { nearObstacles } from '../world';
+import { inWater } from '../lakes';
+
+/** Lakes: how often (m) police check for water along a way they might take. */
+const WATER_STEP = 3;
 
 /**
  * The heading nearest `aim` that's clear of rocks and trees for the next moment's drive (a strip the car's width plus
@@ -13,7 +17,8 @@ export function clearWay(run: Run, p: Police, aim: number, speed: number): { hea
   const look = AI.lookBase + speed * AI.lookTime;
   const rocks: { x: number; z: number; r: number }[] = [];
   nearObstacles(run, p.x, p.z, look + 3, (o) => rocks.push(o));
-  if (!rocks.length) return { heading: aim, room: Infinity, dodging: false };
+  const lakes = !!run.options.lakes;
+  if (!rocks.length && !lakes) return { heading: aim, room: Infinity, dodging: false };
   const half = SHAPE[p.kind].r + AI.margin;
   /** How far the car can go along heading h before a rock (Infinity: clear past `look`). */
   const free = (h: number) => {
@@ -26,6 +31,10 @@ export function clearWay(run: Run, p: Police, aim: number, speed: number): { hea
       const side = Math.abs(ox * -fz + oz * fx);
       if (side < o.r + half) first = Math.min(first, Math.max(0, ahead - Math.sqrt((o.r + half) ** 2 - side * side)));
     }
+    // Lakes: water ahead counts like a rock (they'd drown).
+    if (lakes)
+      for (let d = WATER_STEP; d < Math.min(first, look); d += WATER_STEP)
+        if (inWater(run, p.x + fx * d, p.z + fz * d)) return d;
     return first;
   };
   let best = aim, bestCost = Infinity, roomiest = aim, most = -1;

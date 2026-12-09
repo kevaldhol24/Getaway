@@ -10,7 +10,7 @@ export type SettingsFrom = 'run' | 'garage';
  * The settings / pause screen (`#pause` in index.html): the segmented switches (`.seg[data-key]`) write straight into
  * `settings` and save it; the Progress buttons reset purchases or wipe the save. Returns `open`, which shows it.
  */
-export function settingsMenu(settings: Settings, profile: Profile, hud: Hud): { open: (from: SettingsFrom) => void } {
+export function settingsMenu(settings: Settings, profile: Profile, hud: Hud, onChange: (key: string, value: unknown) => void = () => {}): { open: (from: SettingsFrom) => void } {
   const pauseEl = document.getElementById('pause')!;
 
   const sync = () =>
@@ -27,6 +27,7 @@ export function settingsMenu(settings: Settings, profile: Profile, hud: Hud): { 
         const value = v === 'true' ? true : v === 'false' ? false : /^\d+$/.test(v) ? Number(v) : v;
         (settings as unknown as Record<string, unknown>)[key] = value;
         saveSettings(settings);
+        onChange(key, value);
         sync();
       }),
     );

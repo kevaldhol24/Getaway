@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Getaway · Admin</title>
+<style>
+  :root { --bg: #0d0f1a; --panel: #161a2b; --line: #262b45; --ink: #eef1ff; --dim: #8a91b8; --pink: #ff3d8b; --cyan: #3fe0ff; --bar: #3fb8e0; --good: #46d98a; --bad: #ff5a5a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  header { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--bg); z-index: 2; }
+  h1 { margin: 0 12px 0 0; font-size: 18px; letter-spacing: 2px; font-weight: 900; font-style: italic; }
+  h1 b { color: var(--pink); }
+  nav { display: flex; gap: 4px; flex-wrap: wrap; }
+  nav button, .btn { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font: inherit; cursor: pointer; }
+  nav button.on { border-color: var(--cyan); color: var(--cyan); }
+  .btn.go { background: var(--pink); border-color: var(--pink); color: #fff; font-weight: 700; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  select { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 6px; font: inherit; }
+  .filters { margin-left: auto; display: flex; gap: 6px; }
+  main { padding: 16px; max-width: 1200px; margin: 0 auto; }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .card h3 { margin: 0 0 8px; font-size: 13px; color: var(--dim); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+  .tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); margin-bottom: 12px; }
+  .tile .v { font-size: 28px; font-weight: 800; }
+  .tile .s { color: var(--dim); font-size: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--dim); font-weight: 600; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .bars { display: flex; align-items: flex-end; gap: 2px; height: 120px; border-bottom: 1px solid var(--line); }
+  .bars div { flex: 1; background: var(--bar); border-radius: 4px 4px 0 0; min-height: 1px; position: relative; }
+  .bars div:hover { background: var(--cyan); }
+  .bars div:hover::after { content: attr(data-tip); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); background: #000; color: #fff; padding: 3px 6px; border-radius: 4px; white-space: nowrap; font-size: 12px; margin-bottom: 4px; z-index: 3; }
+  .axis { display: flex; justify-content: space-between; color: var(--dim); font-size: 11px; margin-top: 2px; }
+  .hbar { display: grid; grid-template-columns: 120px 1fr 60px; gap: 8px; align-items: center; margin: 3px 0; font-size: 13px; }
+  .hbar i { display: block; height: 12px; background: var(--bar); border-radius: 0 4px 4px 0; }
+  .hbar span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  .empty { color: var(--dim); font-style: italic; }
+  #login { max-width: 360px; margin: 80px auto; }
+  #login input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; margin: 8px 0; }
+  .err { color: var(--bad); }
+  .ok { color: var(--good); }
+  .knob { display: grid; grid-template-columns: 1fr 280px 110px; gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--line); }
+  .knob .lbl small { display: block; color: var(--dim); font-size: 11px; font-family: ui-monospace, monospace; }
+  .knob input { width: 100%; padding: 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 13px ui-monospace, monospace; }
+  .knob.changed input { border-color: var(--pink); }
+  .knob .def { color: var(--dim); font-size: 11px; font-family: ui-monospace, monospace; text-align: right; cursor: pointer; }
+  .bar-actions { position: sticky; bottom: 0; background: var(--bg); padding: 10px 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; border-top: 1px solid var(--line); }
+  .bar-actions input { flex: 1; min-width: 200px; padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: inherit; }
+  ul.problems { margin: 6px 0; padding-left: 18px; color: var(--bad); }
+  .note { color: var(--dim); font-size: 12px; margin: 0 0 12px; }
+</style>
+</head>
+<body>
+<div id="login" class="card">
+  <h1>GET<b>AWAY</b> admin</h1>
+  <p class="note">Enter the admin key (the ADMIN_KEY repository secret).</p>
+  <input id="key" type="password" autocomplete="current-password" placeholder="Admin key">
+  <button class="btn go" id="signin">Sign in</button>
+  <p id="login-err" class="err"></p>
+</div>
+<div id="app" hidden>
+  <header>
+    <h1>GET<b>AWAY</b></h1>
+    <nav id="tabs"></nav>
+    <div class="filters">
+      <select id="days"><option value="1">Today</option><option value="7" selected>7 days</option><option value="30">30 days</option><option value="120">120 days</option></select>
+      <select id="plat"><option value="live">Real players</option><option value="all">Everyone</option><option value="dev">Test play only</option></select>
+    </div>
+  </header>
+  <main id="main"></main>
+</div>
+<script>
+const TABS = ['Overview', 'Runs', 'Economy', 'Tech', 'Tuning', 'History'];
+let key = sessionStorage.getItem('getaway.admin') || '';
+let tab = location.hash.slice(1) || 'Overview';
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const fmt = (n, d = 0) => (n == null || isNaN(n) ? '–' : Number(n).toLocaleString(undefined, { maximumFractionDigits: d, minimumFractionDigits: d }));
+const pct = (a, b) => (b ? `${Math.round((100 * a) / b)}%` : '–');
+const mmss = (s) => (s == null ? '–' : `${Math.floor(s / 60)}:${String(Math.round(s) % 60).padStart(2, '0')}`);
+
+async function api(path, opts = {}) {
+  const res = await fetch(`/admin/api/${path}`, { ...opts, headers: { 'x-admin-key': key, 'content-type': 'application/json' } });
+  const body = await res.json().catch(() => ({}));
+  if (res.status === 401 || res.status === 429 || res.status === 503) {
+    signOut(body.error === 'locked' ? `Too many wrong keys. Try again after ${new Date(body.until).toLocaleTimeString()}.` : body.error === 'off' ? 'The admin page is off: the ADMIN_KEY secret is not set (16+ characters).' : 'Wrong key.');
+    throw new Error(body.error);
+  }
+  return { ok: res.ok, body };
+}
+function signOut(msg) {
+  key = '';
+  sessionStorage.removeItem('getaway.admin');
+  $('#app').hidden = true;
+  $('#login').hidden = false;
+  $('#login-err').textContent = msg || '';
+}
+$('#signin').onclick = async () => {
+  key = $('#key').value.trim();
+  try {
+    await api('ping');
+    sessionStorage.setItem('getaway.admin', key);
+    boot();
+  } catch {}
+};
+$('#key').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#signin').click(); });
+
+function boot() {
+  $('#login').hidden = true;
+  $('#app').hidden = false;
+  $('#tabs').innerHTML = TABS.map((t) => `<button data-t="${t}">${t}</button>`).join('');
+  $('#tabs').onclick = (e) => e.target.dataset.t && show(e.target.dataset.t);
+  $('#days').onchange = $('#plat').onchange = () => show(tab);
+  show(TABS.includes(tab) ? tab : 'Overview');
+}
+
+// ---------- little chart pieces ----------
+/** Column chart over days (one series: no legend). rows: [{day, value}] */
+function columns(rows, label, f = (v) => fmt(v)) {
+  if (!rows.length) return `<p class="empty">No data yet.</p>`;
+  const max = Math.max(1, ...rows.map((r) => r.value));
+  return `<div class="bars">${rows.map((r) => `<div style="height:${(100 * r.value) / max}%" data-tip="${esc(r.day)}: ${esc(f(r.value))} ${esc(label)}"></div>`).join('')}</div>
+    <div class="axis"><span>${esc(rows[0].day)}</span><span>max ${esc(f(max))}</span><span>${esc(rows[rows.length - 1].day)}</span></div>`;
+}
+/** Horizontal bars, label → value. */
+function hbars(rows, f = (v) => fmt(v)) {
+  if (!rows.length) return `<p class="empty">No data yet.</p>`;
+  const max = Math.max(1, ...rows.map((r) => r.value));
+  return rows.map((r) => `<div class="hbar" title="${esc(r.label)}: ${esc(f(r.value))}"><span>${esc(r.label)}</span><i style="width:${(100 * r.value) / max}%"></i><span>${esc(f(r.value))}</span></div>`).join('');
+}
+/** A table: cols [[title, key, format?, numeric?]]. */
+function table(rows, cols) {
+  if (!rows.length) return `<p class="empty">No data yet.</p>`;
+  return `<table><tr>${cols.map(([t, , , n]) => `<th class="${n === false ? '' : 'n'}">${esc(t)}</th>`).join('')}</tr>${rows
+    .map((r) => `<tr>${cols.map(([, k, f, n]) => `<td class="${n === false ? '' : 'n'}">${esc(f ? f(r[k], r) : r[k])}</td>`).join('')}</tr>`)
+    .join('')}</table>`;
+}
+const card = (title, html, wide) => `<div class="card"${wide ? ' style="grid-column:1/-1"' : ''}><h3>${esc(title)}</h3>${html}</div>`;
+const tile = (v, s) => `<div class="card tile"><div class="v">${v}</div><div class="s">${esc(s)}</div></div>`;
+/** Fills missing days with 0 so the columns line up with the calendar. */
+function byDay(rows, k) {
+  const days = Number($('#days').value);
+  const m = new Map(rows.map((r) => [r.day, Number(r[k]) || 0]));
+  const out = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
+    out.push({ day: d, value: m.get(d) || 0 });
+  }
+  return out;
+}
+
+async function stats(what) {
+  return (await api(`stats?what=${what}&days=${$('#days').value}&p=${$('#plat').value}`)).body;
+}
+
+async function show(t) {
+  tab = t;
+  location.hash = t;
+  document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
+  $('#main').innerHTML = '<p class="empty">Loading…</p>';
+  try {
+    $('#main').innerHTML = await VIEWS[t]();
+    if (t === 'Tuning') wireTuning();
+    if (t === 'History') wireHistory();
+  } catch (e) {
+    if (key) $('#main').innerHTML = `<p class="err">Couldn't load: ${esc(e.message)}</p>`;
+  }
+}
+
+const CAUSE = { damage: 'Wrecked', cornered: 'Busted (boxed in)', drowned: 'Drowned', quit: 'Quit' };
+
+const VIEWS = {
+  async Overview() {
+    const s = await stats('overview');
+    const f = s.funnel;
+    const today = s.active.length ? s.active[s.active.length - 1].n : 0;
+    const playSecs = s.play.reduce((a, r) => a + r.secs, 0);
+    const players = new Set(s.play.map((r) => r.players)).size ? Math.max(...s.play.map((r) => r.players), 1) : 1;
+    const runs = s.runs.reduce((a, r) => a + r.n, 0);
+    const avgRun = runs ? s.runs.reduce((a, r) => a + r.secs * r.n, 0) / runs : null;
+    return `<div class="tiles">
+        ${tile(fmt(s.installs), 'players ever')}
+        ${tile(fmt(today), 'active on the last day')}
+        ${tile(fmt(runs), 'runs in range')}
+        ${tile(mmss(avgRun), 'average run')}
+        ${tile(fmt(playSecs / 60 / Math.max(1, s.play.length) / players, 1), 'minutes a player a day')}
+      </div>
+      <div class="grid">
+        ${card('Active players a day', columns(byDay(s.active, 'n'), 'players'))}
+        ${card('New players a day', columns(byDay(s.fresh, 'n'), 'new'))}
+        ${card('Runs a day', columns(byDay(s.runs, 'n'), 'runs'))}
+        ${card('New players: first steps', f.n ? hbars([
+          { label: 'Opened the game', value: f.n },
+          { label: 'Started a run', value: f.started },
+          { label: 'Finished a run', value: f.finished },
+          { label: 'Played 3 runs', value: f.third },
+          { label: 'Came back', value: f.returned },
+        ], (v) => `${fmt(v)} (${pct(v, f.n)})`) + `<p class="note">Typical wait from opening to the first run: ${f.toFirst == null ? '–' : f.toFirst + ' s'}</p>` : '<p class="empty">No new players in range.</p>')}
+        ${card('Came back (by first day)', table(s.cohorts, [['First day', 'day', null, false], ['New', 'n'], ['Next day', 'd1', (v, r) => pct(v, r.n)], ['Day 7', 'd7', (v, r) => pct(v, r.n)]]))}
+        ${card('Versions', table(s.versions, [['Version', 'v', null, false], ['Players', 'players']]))}
+        ${card('Platforms', table(s.platforms, [['Platform', 'p', null, false], ['Sessions', 'n'], ['Players', 'players']]))}
+        ${card('Free-plan budget (events stored a day)', columns(byDay(s.used, 'n'), `of ${s.cap}`))}
+      </div>`;
+  },
+  async Runs() {
+    const s = await stats('runs');
+    const total = s.ends.reduce((a, r) => a + r.n, 0);
+    return `<div class="tiles">
+        ${tile(fmt(s.started), 'runs started')}
+        ${tile(fmt(s.finished), 'runs ended')}
+        ${tile(fmt(Math.max(0, s.started - s.finished)), 'closed mid-run')}
+      </div>
+      <div class="grid">
+        ${card('How runs end', hbars(s.ends.map((r) => ({ label: CAUSE[r.k] || r.k, value: r.n })), (v) => `${fmt(v)} (${pct(v, total)})`))}
+        ${card('Run length (30 s steps)', columns(s.lengths.map((r) => ({ day: `${mmss(r.bucket * 30)}${r.bucket >= 20 ? '+' : ''}`, value: r.n })), 'runs'))}
+        ${card('By ending', table(s.ends, [['Ending', 'k', (v) => CAUSE[v] || v, false], ['Runs', 'n'], ['Length', 'secs', mmss], ['Checkpoints', 'cps', (v) => fmt(v, 1)], ['Stars', 'stars', (v) => fmt(v, 1)], ['Takedowns', 'tds', (v) => fmt(v, 1)], ['Cash', 'cash']]), true)}
+        ${card('By world', table(s.worlds, [['World', 'world', null, false], ['Runs', 'n'], ['Players', 'players'], ['Length', 'secs', mmss], ['Checkpoints', 'cps', (v) => fmt(v, 1)], ['Stars', 'stars', (v) => fmt(v, 1)], ['Drowned', 'drowned', (v) => pct(v, 1)]]), true)}
+        ${card('By player level (police skill rises with it)', table(s.levels, [['Levels', 'band', (v) => `${v * 3 + 1}-${v * 3 + 3}`, false], ['Runs', 'n'], ['Length', 'secs', mmss], ['Checkpoints', 'cps', (v) => fmt(v, 1)], ['Stars', 'stars', (v) => fmt(v, 1)]]))}
+        ${card('By car', table(s.cars, [['Car', 'car', null, false], ['Runs', 'n'], ['Players', 'players'], ['Length', 'secs', mmss], ['Takedowns', 'tds', (v) => fmt(v, 1)]]))}
+        ${card('Highest stars reached', hbars(s.maxStars.map((r) => ({ label: `${r.stars} ★`, value: r.n }))))}
+        ${card('Checkpoints cleared', table(s.cps, [['Kind', 'k', null, false], ['Cleared', 'n'], ['Seconds in', 'at', mmss], ['Stars then', 'stars', (v) => fmt(v, 1)]]))}
+        ${card('Power-ups taken', hbars(s.powers.map((r) => ({ label: r.k, value: r.n }))))}
+      </div>`;
+  },
+  async Economy() {
+    const s = await stats('economy');
+    const w = s.wallet;
+    return `<div class="tiles">
+        ${tile('$' + fmt(w.p50), 'typical cash held')}
+        ${tile('$' + fmt(w.p90), 'richest 1 in 10 hold')}
+        ${tile(fmt(w.players), 'players in range')}
+      </div>
+      <div class="grid">
+        ${card('Cash earned a day', columns(byDay(s.byDay, 'earned'), 'cash'))}
+        ${card('Cash spent a day', columns(byDay(s.byDay, 'spent'), 'cash'))}
+        ${card('Earned from', table(s.earn, [['From', 'k', null, false], ['Times', 'n'], ['Cash', 'cash'], ['XP', 'xp']]))}
+        ${card('Cars bought (runs before buying)', table(s.firstBuys, [['Car', 'k', (v) => v.replace('car:', ''), false], ['Bought', 'n'], ['Runs before', 'runsBefore', (v) => fmt(v, 1)]]))}
+        ${card('Spent on', table(s.spend, [['What', 'k', null, false], ['Times', 'n'], ['Cash', 'cash']]), true)}
+        ${card('Player levels now', columns(s.levels.map((r) => ({ day: `level ${r.lvl}`, value: r.n })), 'players'))}
+        ${card('Level-ups reached', table(s.ups, [['Level', 'lvl'], ['Players', 'n']]))}
+        ${card('Worlds picked', table(s.worlds, [['World', 'k', null, false], ['Picks', 'n'], ['Players', 'players']]))}
+      </div>`;
+  },
+  async Tech() {
+    const s = await stats('tech');
+    return `<div class="grid">
+        ${card('Frame rate over runs', table(s.perf, [['Graphics', 'k', null, false], ['Runs', 'n'], ['Avg fps', 'fps', (v) => fmt(v, 1)], ['Under 30', 'slow'], ['p50 ms', 'p50', (v) => fmt(v, 1)], ['p95 ms', 'p95', (v) => fmt(v, 1)], ['Frames > 50 ms', 'long']]), true)}
+        ${card('Graphics chips', table(s.gpus, [['Chip', 'gpu', null, false], ['Players', 'players'], ['Avg fps', 'fps', (v) => fmt(v, 1)], ['p95 ms', 'p95', (v) => fmt(v, 1)], ['Memory GB', 'mem', (v) => fmt(v, 1)]]), true)}
+        ${card('Load times (ms)', table(s.loads, [['What', 'k', null, false], ['Count', 'n'], ['Typical', 'p50'], ['Slow 1 in 10', 'p90']]))}
+        ${card('Devices', table(s.devices, [['Touch', 'touch', (v) => (v ? 'Phone / tablet' : 'Mouse / keys'), false], ['Players', 'players']]))}
+        ${card('Settings changed', table(s.settings, [['Setting', 'k', null, false], ['To', 'val', null, false], ['Times', 'n'], ['Players', 'players']]))}
+        ${card('Errors', table(s.errors, [['Message', 'k', null, false], ['Times', 'n'], ['Players', 'players'], ['Version', 'v', null, false], ['Where', 'at', (v, r) => `${v || ''} ${r.stack || ''}`, false]]), true)}
+      </div>`;
+  },
+  async Tuning() {
+    const { body } = await api('config');
+    cfg = body;
+    const live = body.config?.values || {};
+    const groups = [...new Set(body.knobs.map((k) => k.group))];
+    const show = (v) => (Array.isArray(v) ? v.join(', ') : String(v));
+    return `<p class="note">Live tuning for every player, no new build needed. The game picks it up within 15 minutes (or on its next start) and uses it from the next run. Pink = different from the game's built-in value; tap a grey default to put it back. ${body.config ? `In use: <b>v${body.config.v}</b> ${esc(body.config.note || '')}` : 'In use: the built-in tuning.'}</p>
+      ${groups.map((g) => card(g, body.knobs.filter((k) => k.group === g).map((k) => {
+        const def = body.defaults[k.path];
+        const cur = k.path in live ? live[k.path] : def;
+        return `<div class="knob" data-path="${esc(k.path)}"><div class="lbl">${esc(k.label)}<small>${esc(k.path)} · ${k.min}–${k.max}</small></div>
+          <input value="${esc(show(cur))}" data-def="${esc(show(def))}"><div class="def" title="Built-in value: tap to use it">${esc(show(def))}</div></div>`;
+      }).join(''), true)).join('<div style="height:12px"></div>')}
+      <div class="bar-actions"><input id="note" placeholder="What this change is for (shown in History)"><button class="btn" id="check">Check</button><button class="btn go" id="publish">Publish to players</button><span id="msg"></span></div>
+      <div id="problems"></div>`;
+  },
+  async History() {
+    const { body } = await api('config');
+    cfg = body;
+    return card('Published tuning', `<p class="note">Every publish is a version. Going back publishes that version again as a new one.</p>` + table(
+      [...body.history, { v: 0, at: null, note: "The game's built-in tuning", n: 0 }],
+      [['Version', 'v', (v) => (v ? 'v' + v : 'built-in'), false], ['When', 'at', (v) => (v ? new Date(v).toLocaleString() : '–'), false], ['Note', 'note', null, false], ['Changed settings', 'n'], ['', 'v', () => '', false]],
+    ), true) + `<div id="hist-btns"></div>`;
+  },
+};
+
+let cfg = null;
+/** The values that differ from the built-in ones (a config holds only those). */
+function collect() {
+  const values = {};
+  const bad = [];
+  document.querySelectorAll('.knob').forEach((el) => {
+    const input = el.querySelector('input');
+    const raw = input.value.trim();
+    if (raw === input.dataset.def) return;
+    const path = el.dataset.path;
+    const isList = Array.isArray(cfg.defaults[path]);
+    const parsed = isList ? raw.split(',').map((x) => Number(x.trim())) : Number(raw);
+    if ((isList ? parsed : [parsed]).some((x) => !Number.isFinite(x)) || raw === '') bad.push(`${path}: not a number`);
+    else values[path] = parsed;
+  });
+  return { values, bad };
+}
+function wireTuning() {
+  const mark = () => document.querySelectorAll('.knob').forEach((el) => {
+    const i = el.querySelector('input');
+    el.classList.toggle('changed', i.value.trim() !== i.dataset.def);
+  });
+  mark();
+  document.querySelectorAll('.knob input').forEach((i) => (i.oninput = mark));
+  document.querySelectorAll('.knob .def').forEach((d) => (d.onclick = () => { const i = d.parentElement.querySelector('input'); i.value = i.dataset.def; mark(); }));
+  const report = (problems, ok) => {
+    $('#problems').innerHTML = problems.length ? `<ul class="problems">${problems.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : '';
+    $('#msg').innerHTML = ok ? `<span class="ok">${esc(ok)}</span>` : '';
+  };
+  $('#check').onclick = async () => {
+    const { values, bad } = collect();
+    if (bad.length) return report(bad);
+    const { body } = await api('check', { method: 'POST', body: JSON.stringify({ config: { values } }) });
+    report(body.problems, body.problems.length ? '' : `Looks fine: ${Object.keys(values).length} changed.`);
+  };
+  $('#publish').onclick = async () => {
+    const { values, bad } = collect();
+    if (bad.length) return report(bad);
+    if (!confirm(`Publish ${Object.keys(values).length} changed setting(s) to every player?`)) return;
+    const { ok, body } = await api('config', { method: 'POST', body: JSON.stringify({ config: { values }, note: $('#note').value }) });
+    if (!ok) return report(body.problems || ['Not published.']);
+    report([], `Published v${body.v}.`);
+    setTimeout(() => show('Tuning'), 1200);
+  };
+}
+function wireHistory() {
+  // A "Go back" button in the last cell of each row.
+  document.querySelectorAll('#main table tr').forEach((tr, i) => {
+    if (!i) return;
+    const cell = tr.lastElementChild;
+    const ver = tr.firstElementChild.textContent;
+    const n = ver === 'built-in' ? 0 : Number(ver.slice(1));
+    const b = document.createElement('button');
+    b.className = 'btn';
+    b.textContent = 'Go back to this';
+    b.onclick = async () => {
+      if (!confirm(`Publish ${ver} again for every player?`)) return;
+      await api('rollback', { method: 'POST', body: JSON.stringify({ v: n }) });
+      show('History');
+    };
+    cell.appendChild(b);
+  });
+}
+
+if (key) api('ping').then(boot).catch(() => {});
+</script>
+</body>
+</html>

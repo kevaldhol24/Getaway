@@ -1,5 +1,5 @@
 /** How each police car drives: patrols, guards, heist chasers, chase-mode drifting chasers, and their crashes into rocks. */
-import { CAR, CHASE, CRASH, CRASH_PHYSICS as CP, DRIFT, KIND_CHASE, PATROL, PHYSICS, POLICE, POLICE_AI as AI, POLICE_SKILL } from '../Tuning';
+import { CAR, CHASE, CRASH, CRASH_PHYSICS as CP, DRIFT, KIND_CHASE, PATROL, PHYSICS, POLICE, POLICE_AI as AI, POLICE_SKILL, WORLDS } from '../Tuning';
 import { SHAPE, contactCircle, fall, resolve, skid } from '../collide';
 import { chaseMode, policeMass, skilled, wanted } from '../common';
 import { takedown } from '../damage';
@@ -130,7 +130,8 @@ function chaseDrive(run: Run, p: Police, dist: number, dt: number): void {
   if (way.room < speed * AI.brakeTime) top = Math.min(top, Math.max(AI.crawl, way.room / AI.brakeTime));
   // Dodging a rock: they stop drifting and grip, like a driver who's seen it coming.
   if (way.dodging) top *= AI.dodgeShare;
-  slide(p, top, t.accel, way.dodging ? AI.dodgeGrip : CHASE.policeGrip, dt);
+  // Snow and sand: police slide like you do (the world's grip).
+  slide(p, top, t.accel, (way.dodging ? AI.dodgeGrip : CHASE.policeGrip) * WORLDS[run.options.world ?? 'grass'].grip, dt);
   // Brakes on hard when a rock is that close (slide alone only eases off).
   if (way.room < speed * AI.brakeTime) slowDown(p, AI.brake, dt);
 }

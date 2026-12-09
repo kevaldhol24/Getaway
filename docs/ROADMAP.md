@@ -74,15 +74,15 @@ sound last. Details in `CONCEPT.md` → Planned.
   - [x] (v0.22.0) Kenney Car Kit cars, police, vans and crates (repainted), switch in Experiments
   - [x] (v0.23.0) Crash debris from the kit when police pop (6 parts, tumble, bounce, lie 4 s); cones on roadblocks
   - [x] (v0.24.0) Kenney Nature Kit trees and boulders, ground plants and dirt patches, warmer light
-  - [ ] Effects (dust, skid marks), measured on the phone
+  - [x] Effects (dust, skid marks, turbo exhaust; Graphics High/Low), v0.29.0. Phone frame rate still to measure
 - [x] (v0.28.0) Worlds: Green Hills, Autumn Woods, Red Desert, Snow Peaks, unlocked by level (own ground, obstacles, feel)
 - [x] (v0.26.0) Experiment: hills with jumps and lakes. Hills dropped (v0.27.0)
 - [x] (v0.27.0) Lakes that drown you (and police); nothing spawns in water. Waiting for Keval's verdict
 - [x] (v0.25.0) Slow motion when busted (grey, zoom in, WRECKED/BUSTED, then the score card)
 - [x] (v0.25.0) HUD clear in the middle, two turbo buttons, siren edge glow for police
-- [ ] Menus polish: title, settings (sound, shake, quality), pause, results
+- [ ] Menus polish: title, settings (sound, shake, quality), pause, results (loading screen and quality setting done v0.29.0)
 - [ ] Save (and cloud backup) from Fart Rafting's kit
-- [ ] Telemetry: run length, bust cause, stars, checkpoint kinds
+- [x] Telemetry: run length, bust cause, stars, checkpoint kinds (v0.29.0), plus an admin page with live tuning (`server/`). Deploy needs the Cloudflare secrets
 - [ ] Audio pass (last): engine, sirens, crashes, chase music, garage music; `public/CREDITS.txt`
 
 ## Phase 3: Launch (~1 week)

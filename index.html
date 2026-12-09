@@ -10,8 +10,20 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<style>
+/* Loading screen: inline so it shows before the game's script and styles arrive. Removed by main.ts once ready. */
+#loading { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: radial-gradient(ellipse at 50% 40%, #1d1450, #0a0720 70%); color: #fff; font-family: 'Arial Black', system-ui, sans-serif; transition: opacity 0.4s; }
+#loading.done { opacity: 0; pointer-events: none; }
+#loading .l-title { font-style: italic; font-size: min(15vw, 84px); letter-spacing: 6px; transform: skewX(-12deg); text-shadow: 0 0 12px #ff2bd6, 0 0 30px #ff2bd6; }
+#loading .l-siren { width: min(60vw, 320px); height: 6px; border-radius: 3px; background: linear-gradient(90deg, #ff2b4a 0 50%, #2a7bff 50% 100%); box-shadow: 0 0 18px #ff2b4a, 0 0 18px #2a7bff; animation: l-siren 0.5s steps(1) infinite; }
+@keyframes l-siren { 50% { background: linear-gradient(90deg, #2a7bff 0 50%, #ff2b4a 50% 100%); } }
+#loading .l-bar { width: min(60vw, 320px); height: 10px; border: 1.5px solid rgba(34, 230, 255, 0.6); transform: skewX(-20deg); overflow: hidden; }
+#loading .l-fill { height: 100%; width: 8%; background: #22e6ff; box-shadow: 0 0 12px #22e6ff; transition: width 0.2s; }
+#loading .l-tip { font: 600 13px system-ui, sans-serif; color: rgba(255, 255, 255, 0.7); max-width: 80vw; text-align: center; min-height: 1.3em; }
+</style>
 </head>
 <body>
+<div id="loading"><div class="l-title">GETAWAY</div><div class="l-siren"></div><div class="l-bar"><div class="l-fill"></div></div><div class="l-tip">Loading the getaway car…</div></div>
 <div id="game"></div>
 <div id="touch-hint"><div class="half left"><span>Hold to turn left</span></div><div class="half right"><span>Hold to turn right</span></div></div>
 <div id="hud" class="hidden">
@@ -92,8 +104,10 @@
       <div class="row"><span>Camera tilt</span><div class="seg" data-key="tilt"><button data-v="90">Top</button><button data-v="60">60°</button><button data-v="45">45°</button></div></div>
       <div class="row"><span>Camera turns with car</span><div class="seg" data-key="rotate"><button data-v="false">Off</button><button data-v="true">On</button></div></div>
       <div class="row"><span>Zoom</span><div class="seg" data-key="zoom"><button data-v="near">Near</button><button data-v="mid">Mid</button><button data-v="far">Far</button></div></div>
+      <div class="row"><span>Graphics</span><div class="seg" data-key="quality"><button data-v="high">High</button><button data-v="low">Low</button></div></div>
       <div class="row"><span>Screen shake</span><div class="seg" data-key="shake"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
       <div class="row"><span>Performance stats</span><div class="seg" data-key="stats"><button data-v="false">Off</button><button data-v="true">On</button></div></div>
+      <div class="row"><span>Share anonymous play stats</span><div class="seg" data-key="share"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
       <h3 class="wide">Experiments <span class="slots">(from the next run)</span></h3>
       <div class="row"><span>Game mode</span><div class="seg" data-key="mode"><button data-v="chase">Chase</button><button data-v="heist">Heist</button></div></div>
       <div class="row"><span>Drift steering</span><div class="seg" data-key="drift"><button data-v="true">On</button><button data-v="false">Off</button></div></div>

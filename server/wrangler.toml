@@ -1,0 +1,19 @@
+# Getaway ops: anonymous play statistics (/events), the live tuning (/config) and the admin page (/admin).
+# Deployed by .github/workflows/ops-deploy.yml on a push to the `deploy/ops` branch (see server/README.md).
+name = "getaway-ops"
+main = "src/index.ts"
+compatibility_date = "2025-09-01"
+
+# One SQLite object keeps the statistics, the published configs and the admin sign-in lockout.
+[[durable_objects.bindings]]
+name = "OPS"
+class_name = "Ops"
+
+# SQLite-backed Durable Objects are available on the Workers free plan.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Ops"]
+
+[vars]
+# Comma-separated origins allowed to send statistics, e.g. "https://kevaldhol24.github.io". Empty = any.
+ORIGINS = ""

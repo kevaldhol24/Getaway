@@ -13,6 +13,33 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-09: Loading screen, effects, telemetry and the admin page (v0.29.0)
+
+- Done: a loading screen (title, siren bar, progress while the models load, a random tip). Police now steer round
+  lakes (water ahead counts like a rock: bot police splashes ~50 → 1) and slide on snow and sand like you (police
+  grip x the world's grip). Effects: wheel dust at speed in the world's colour, turbo exhaust puffs, drift smoke and
+  skid marks coloured per world. Settings → Graphics High/Low (Low: lower resolution, half the plants).
+  Telemetry (copied and adapted from Fart Rafting): anonymous events queue on the device and go in batches to a new
+  Cloudflare Worker `getaway-ops` (`server/`): sessions, load time, runs (world, car, level, how it ended, length,
+  checkpoints, stars, takedowns, cash), checkpoints by kind, power-ups, cash earned and spent, level-ups, world picks,
+  frame rate per run, setting changes, script errors. Settings → "Share anonymous play stats" turns it off.
+  Admin page at `/admin` on the Worker (password = ADMIN_KEY secret): Overview (players, new players, runs, first-run
+  funnel, return rate, versions, free-plan budget), Runs (endings, lengths, by world / level / car, stars,
+  checkpoints, power-ups), Economy (earned, spent, cars bought and runs before, wallets, levels, worlds), Tech
+  (frame rate by quality and chip, load times, settings, errors), Tuning (71 live knobs: chase, power-ups, turbo, XP,
+  missions, prices, worlds, lakes; check and publish) and History (roll back to any version or to built-in).
+  The game fetches the live tuning at start and every 15 min and applies it only between runs (`src/net/config.ts`,
+  `src/core/LiveConfig.ts`). Fingerprint unchanged.
+- Checked: the Worker under `wrangler dev` with fake players (all four stats tabs, publish, refusing a bad value,
+  wrong key), every admin tab screenshotted, and the built game against it (config fetched and stored, events sent).
+- Decided: telemetry and live tuning on by default with an off switch; live tuning only between runs; tunables
+  listed with safe ranges (see DECISIONS).
+- Unfinished: the Worker isn't deployed: it needs the repository secrets CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
+  and ADMIN_KEY, then a push to `deploy/ops`. Until then the game's requests fail quietly. No privacy policy page yet
+  (needed before the store). Dust and frame rate not measured on the phone.
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.29.0)
+- Pick up here: once Keval adds the secrets, push to `deploy/ops`, check https://getaway-ops.keval-dhol08.workers.dev/admin.
+
 ## 2026-12-08: Four worlds, unlocked by level (v0.28.0)
 
 - Done: worlds picked in the garage (a World button above Drive cycles the unlocked ones; it shows the next locked
