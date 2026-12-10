@@ -78,6 +78,7 @@ sound last. Details in `CONCEPT.md` → Planned.
   - [x] (v0.24.0) Kenney Nature Kit trees and boulders, ground plants and dirt patches, warmer light
   - [x] Effects (dust, skid marks, turbo exhaust; Graphics High/Low), v0.29.0. Phone frame rate still to measure
   - [x] (v0.33.0) Drift smoke and turbo flame back as soft camera-facing sprites (one draw call each); Keval: ~60 fps on high
+  - [x] (v0.41.0) Handbrake experiment (hold both sides), behind `?exp`
   - [x] (v0.40.0) Trial worlds Sunny Beach and Junkyard (jump ramps), behind `?exp`
   - [x] (v0.39.1) Frozen Lake really slides; arrow visible on ice and snow
   - [x] (v0.39.0) Trial worlds: Frozen Lake (ice) and Volcano (lava), behind `?exp`

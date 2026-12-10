@@ -25,6 +25,8 @@ export interface RunOptions {
   world: WorldId;
   /** Pebbles (experiment): small stones that bump the car (src/sim/pebbles.ts). */
   pebbles?: boolean;
+  /** Handbrake (experiment): holding both sides slows the car (`Run.brake`). */
+  handbrake?: boolean;
 }
 
 export const DEFAULT_OPTIONS: RunOptions = { mode: 'chase', obstacles: true, drift: true, lakes: false, world: 'grass' };
@@ -194,6 +196,8 @@ export interface Run {
   steer: number;
   /** Turbo held this step, and the turbo meter (0..1). */
   boost: boolean;
+  /** Handbrake held (both sides / S): only used when `options.handbrake`. */
+  brake: boolean;
   turbo: number;
   /** Chase mode: the current checkpoint and how many have been collected. */
   checkpoint: Checkpoint | null;
@@ -272,6 +276,7 @@ export function newRun(seed: number, loadout: Loadout = EMPTY_LOADOUT, options: 
     car,
     steer: 0,
     boost: false,
+    brake: false,
     turbo: 1,
     checkpoint: null,
     checkpoints: 0,

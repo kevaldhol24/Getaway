@@ -1,5 +1,5 @@
 /** The player's car: steering (grippy or drift), turbo, engine, and bumping into rocks and trees. */
-import { CAR, CARS, CHASE, CRASH_PHYSICS as CP, DAMAGE, DRIFT, DRIFT_REWARD, GARAGE, TURBO, WORLDS } from './Tuning';
+import { CAR, CARS, CHASE, CRASH_PHYSICS as CP, DAMAGE, DRIFT, DRIFT_REWARD, GARAGE, HANDBRAKE, TURBO, WORLDS } from './Tuning';
 import { contactCircle, fall, resolve } from './collide';
 import { carShape, chaseMode, impact } from './common';
 import { hurt } from './damage';
@@ -51,7 +51,9 @@ export function moveCar(run: Run, dt: number): void {
   } else car.heading += run.steer * turn * dt;
   let top = CAR.speed * model.speed * (1 + L.engine * GARAGE.car.engine.per) * (car.slowed > 0 ? DAMAGE.spikeSpeed : 1);
   let accel = CAR.accel * model.accel;
-  if (run.freeTurbo > 0) {
+  const braking = !!run.options.handbrake && run.brake;
+  if (braking) top *= HANDBRAKE.speed; // no turbo while braking
+  else if (run.freeTurbo > 0) {
     // Boost power-up: turbo on its own, and the meter stays full.
     top *= TURBO.boost;
     accel *= TURBO.accel;

@@ -26,6 +26,11 @@ export const CAR = {
  * - speed is kept through the slide (`slideDrag` small), so drifting is never a punishment.
  */
 /** Drift: `turn` x CAR.turn = 1.8 rad/s, a full loop in ~3.5 s (~20 m circle at ~19 m/s). */
+/**
+ * Handbrake (experiment, Keval 10 Dec 2026): hold both sides of the screen (or S / down) and the car slows towards
+ * `speed` x its top speed, never to a stop (the chase must keep moving). It slows at the engine's braking rate.
+ */
+export const HANDBRAKE = { speed: 0.5 };
 export const DRIFT = { turn: 0.72, turnIn: 6, turnOut: 9, grip: 2.8, recover: 9, slideDrag: 0.2 };
 /**
  * Drifting costs speed: at a full slide (`fullAt` rad, ~17°) top speed drops by `DRIFT.slideDrag` (20%), less in a

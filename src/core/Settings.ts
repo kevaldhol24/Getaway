@@ -18,6 +18,8 @@ export interface Settings {
   lakes: boolean;
   /** Pebbles: small stones that bump the car but never hurt (experiment, 9 Dec 2026). */
   pebbles: boolean;
+  /** Handbrake: hold both sides of the screen to slow down (experiment, 10 Dec 2026). */
+  handbrake: boolean;
   /** Worlds on trial in the garage (EXPERIMENT_WORLDS in Tuning.ts; experiment). */
   trialWorlds: boolean;
   /** Kenney Car Kit models for all vehicles, or the old code-made toy cars. */
@@ -25,7 +27,7 @@ export interface Settings {
 }
 
 const KEY = 'getaway.settings';
-export const DEFAULTS: Settings = { tilt: 45, rotate: true, zoom: 'far', shake: true, stats: false, share: true, quality: 'high', mode: 'chase', drift: true, obstacles: true, gun: false, lakes: true, pebbles: true, trialWorlds: false, models: 'kenney' };
+export const DEFAULTS: Settings = { tilt: 45, rotate: true, zoom: 'far', shake: true, stats: false, share: true, quality: 'high', mode: 'chase', drift: true, obstacles: true, gun: false, lakes: true, pebbles: true, handbrake: false, trialWorlds: false, models: 'kenney' };
 
 /**
  * Experiments locked for release (Keval, 10 Dec 2026): Chase, drift steering, lakes, pebbles, rocks and trees, new car
@@ -33,7 +35,7 @@ export const DEFAULTS: Settings = { tilt: 45, rotate: true, zoom: 'far', shake: 
  * the tab back and lets the saved switches through again, for trying something new (the code paths are all kept).
  */
 export const EXPERIMENTS_OPEN = typeof location !== 'undefined' && new URLSearchParams(location.search).has('exp');
-const LOCKED: Pick<Settings, 'mode' | 'drift' | 'obstacles' | 'gun' | 'lakes' | 'pebbles' | 'trialWorlds' | 'models'> = { mode: 'chase', drift: true, obstacles: true, gun: false, lakes: true, pebbles: true, trialWorlds: false, models: 'kenney' };
+const LOCKED: Pick<Settings, 'mode' | 'drift' | 'obstacles' | 'gun' | 'lakes' | 'pebbles' | 'handbrake' | 'trialWorlds' | 'models'> = { mode: 'chase', drift: true, obstacles: true, gun: false, lakes: true, pebbles: true, handbrake: false, trialWorlds: false, models: 'kenney' };
 
 export function loadSettings(): Settings {
   try {
