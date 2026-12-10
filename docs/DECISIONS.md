@@ -5,6 +5,7 @@ Keval and add a new row (don't delete the old one).
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 10 Dec 2026 | Car upgrades are per car (replaces one shared set). Price = base price x the car's `tune` factor (0.35 Getaway ... 0.8 Comet). Old saves copy the shared levels to every owned car | Keval: each vehicle should have its own upgrades; factors keep the total affordable (something to buy every 1-2 runs) |
 | 10 Dec 2026 | Four more cars from the Kenney Car Kit: Cabbie (taxi, $450), Mule (pickup, $1,300), Hauler (delivery truck, $3,000), Comet (racer, $9,000); nine in all, shown in price order | Keval asked for more cars and left the pick to Claude: a cheap early unlock, two tough mid-game choices and a new top-end goal |
 | 10 Dec 2026 | Experiments locked for release: Chase, drift on, lakes on, pebbles on, new car models, roof gun off. The tab is hidden; `?exp` brings it back. Heist and garage weapons stay in the code, unreachable | Keval's picks after playtesting; one game, one mode for players |
 | 10 Dec 2026 | Drift smoke and turbo flame return as soft camera-facing sprites (pooled, one draw call each, halved on Low), replacing the removed box puffs | Keval: effects were cut for frame rate, now ~60 fps on High; wants them back |

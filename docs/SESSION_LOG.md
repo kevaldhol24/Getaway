@@ -13,6 +13,20 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-10: Upgrades per car (v0.36.0)
+
+- Done: Keval: upgrades were shared by every car; now each car keeps its own levels (`Profile.upgrades`, `partsOf`).
+  Upgrade prices are the old ones times the car's `tune` factor (Getaway 0.35 ... Comet 0.8), so cheap cars are cheap
+  to tune. Old saves: every owned car gets the levels you had. Tune-up names the car ("ZIPPY · ENGINE · LV 2/5").
+  Economy sim, 4 careers x 130 runs: something to buy every ~1.1-2 runs throughout. A bot that maxes each car before
+  the next: Cabbie ~4, Zippy ~10, Mule ~22, Brute ~39, Hauler ~66, Bolt ~91, Rhino/Comet after 130. A bot that buys the
+  next car sooner (`SAVE=8`): Cabbie ~2, Zippy ~6, Mule ~11, Brute ~21, Hauler ~40, Bolt ~61, Rhino ~101, Comet ~127.
+  `tools/economy-sim.ts` gained `SAVE=n`. Sim untouched (fingerprint unaffected).
+- Decided: per-car upgrades with price factors (DECISIONS).
+- Unfinished / broken: Rhino and Comet now come late (~100+ runs); lower their prices if that feels too slow.
+- Build: PR on branch claude/project-thread-9j3x02, live once merged.
+- Pick up here: Keval's verdict on the pace; ops Worker when the secrets arrive.
+
 ## 2026-12-10: Four new cars (v0.35.0)
 
 - Done: Keval asked for more Kenney cars ("based on your thoughts"). Added four from the Car Kit we already had

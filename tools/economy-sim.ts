@@ -2,10 +2,10 @@
  * Economy simulation: `npm run economy -- [careers] [runs]`. Plays whole careers with the real sim and garage: the bot
  * (`bot.ts`) drives each run with the car and upgrades it owns, the run is banked (cash, missions, XP, level, so the
  * police get better), then it buys the cheapest thing it can afford (next level of an upgrade, or the next car, which
- * it then drives; it saves for a car once the car costs no more than 3 of the cheapest upgrades) until it can't. Prints when each car was bought, how many runs went by between purchases, and cash
+ * it then drives; it saves for a car once the car costs no more than 3 (`SAVE=n`) of the cheapest upgrades) until it can't. Prints when each car was bought, how many runs went by between purchases, and cash
  * per run as the career goes on. Concept target: something new every 2-3 runs, no grind wall on cars.
  */
-import { bankRun, carPrice, CAR_ORDER, buyCar, loadoutOf, newProfile, pickCar, type Profile } from '../src/sim/garage';
+import { bankRun, carPrice, CAR_ORDER, buyCar, loadoutOf, newProfile, partsOf, pickCar, type Profile } from '../src/sim/garage';
 import { newRun, scoreOf, type CarUpgradeId } from '../src/sim/state';
 import { step } from '../src/sim/step';
 import { CAR_IDS, CARS, SCORE, type CarId } from '../src/sim/Tuning';
@@ -14,6 +14,8 @@ import { makeBot } from './bot';
 const careers = Number(process.argv[2] ?? 3);
 const runsPer = Number(process.argv[3] ?? 80);
 const MAX_TIME = 12 * 60;
+/** The bot saves for the next car once it costs no more than this many of the cheapest upgrades (`SAVE=n`). */
+const SAVE_FOR_CAR = Number(process.env.SAVE ?? 3);
 
 type Item = { kind: 'car'; id: CarId; price: number } | { kind: 'upgrade'; id: CarUpgradeId; price: number };
 
@@ -27,7 +29,7 @@ function options(p: Profile): Item[] {
   const car = CAR_IDS.filter((id) => !p.cars.includes(id)).sort((a, b) => CARS[a].price - CARS[b].price)[0];
   out.sort((a, b) => a.price - b.price);
   // Like a player: once the next car costs no more than 3 of the cheapest upgrades, save for the car instead.
-  if (car && (!out.length || CARS[car].price <= out[0].price * 3)) return [{ kind: 'car', id: car, price: CARS[car].price }];
+  if (car && (!out.length || CARS[car].price <= out[0].price * SAVE_FOR_CAR)) return [{ kind: 'car', id: car, price: CARS[car].price }];
   return out;
 }
 
@@ -53,7 +55,7 @@ function career(c: number) {
         bought.push(CARS[next.id].name);
       } else {
         buyCar(p, next.id);
-        bought.push(`${next.id} ${p.car[next.id]}`);
+        bought.push(`${next.id} ${partsOf(p)[next.id]}`);
       }
     }
     if (!allAt && !options(p).length) allAt = i;
