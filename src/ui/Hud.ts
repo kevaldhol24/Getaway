@@ -208,14 +208,15 @@ export class Hud {
   }
 
   /** The busted cinematic: grey world, big word (null ends it). */
-  wrecked(by: BustCause | null, sub = ''): void {
+  wrecked(by: BustCause | null, sub = '', lava = false): void {
     const el = $('#wrecked');
     document.body.classList.toggle('wrecked', by !== null);
     el.classList.toggle('hidden', by === null);
     $('#hud').classList.toggle('hidden', by !== null);
     if (by === null) return;
     el.dataset.by = by;
-    $('#wrecked .w-text').textContent = by === 'cornered' ? 'Busted' : by === 'drowned' ? 'Drowned' : 'Wrecked';
+    el.classList.toggle('lava', lava);
+    $('#wrecked .w-text').textContent = by === 'cornered' ? 'Busted' : by === 'drowned' ? (lava ? 'Burned' : 'Drowned') : 'Wrecked';
     $('#wrecked .w-sub').textContent = sub;
     // Restart the slam animation each time.
     el.classList.add('hidden');

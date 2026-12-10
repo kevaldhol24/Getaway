@@ -31,8 +31,9 @@ export interface Results {
  */
 export function fillResults(run: Run, r: Results): void {
   const chase = run.options.mode === 'chase';
-  $('#busted .r-title').textContent = run.bustedBy === 'cornered' ? 'Busted' : run.bustedBy === 'drowned' ? 'Drowned' : chase ? 'Wrecked' : 'Busted';
-  $('#busted .r-cause').textContent = run.bustedBy === 'cornered' ? 'Boxed in by police' : run.bustedBy === 'drowned' ? 'Drove into water' : 'Too much damage';
+  const lava = !!WORLDS[run.options.world ?? 'grass'].lava;
+  $('#busted .r-title').textContent = run.bustedBy === 'cornered' ? 'Busted' : run.bustedBy === 'drowned' ? (lava ? 'Burned' : 'Drowned') : chase ? 'Wrecked' : 'Busted';
+  $('#busted .r-cause').textContent = run.bustedBy === 'cornered' ? 'Boxed in by police' : run.bustedBy === 'drowned' ? (lava ? 'Drove into lava' : 'Drove into water') : 'Too much damage';
 
   const tile = (label: string, value: string) => `<div class="r-tile"><span>${label}</span><b>${value}</b></div>`;
   const stars = Array.from({ length: 5 }, (_, i) => `<i class="${i < run.maxStars ? 'on' : ''}">${ICONS.star}</i>`).join('');

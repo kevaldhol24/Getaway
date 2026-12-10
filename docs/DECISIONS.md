@@ -5,6 +5,7 @@ Keval and add a new row (don't delete the old one).
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 10 Dec 2026 | Frozen Lake (all ice) and Volcano (lava lakes) as trial worlds behind Experiments → Trial worlds | Keval wants more worlds; both reuse existing rules (grip, lakes) so each plays differently at low cost |
 | 10 Dec 2026 | Turning camera holds its angle while your car is spun out or airborne, then swings back gently (max 1.6 rad/s for 1.2 s) | Keval: the camera spinning with the car after a hit looked bad |
 | 10 Dec 2026 | The Moon is kept as world 5 (replaces "experiment, off"), unlocking at level 14, the last world | Keval tried it: "this is good, we'll move forward with this" |
 | 10 Dec 2026 | Moon world as an experiment (off for players, `?exp` to try): low gravity and stronger crash lift for every car, craters, a police lander instead of the helicopter, no lakes | Keval's idea: cars and police floating after a good crash; a world that plays differently, not just looks different |
