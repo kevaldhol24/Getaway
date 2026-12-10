@@ -57,7 +57,7 @@ Use the `session-end` skill for this. A session that doesn't update the docs lea
 - **Experiments are switches, not deletions.** Keval tries ideas he may revert: build them behind a Settings →
   Experiments switch (`src/core/Settings.ts`, passed into the run as `RunOptions`) so reverting is one tap or one
   default change. **Locked for release (10 Dec 2026):** chase, drift on, rocks and trees on, lakes on, pebbles on, new
-  car models, roof gun off, trial worlds off (`LOCKED` in `src/core/Settings.ts`); the Experiments tab only shows with `?exp` in the URL,
+  car models, roof gun off, trial worlds off (none on trial since v0.42.0), handbrake off (`LOCKED` in `src/core/Settings.ts`); the Experiments tab only shows with `?exp` in the URL,
   which also lets saved switches through. A new experiment goes there and is tried with `?exp`.
 - **Clone the feel, never the look:** match other games' mechanics only, never their name, art, levels or music.
 - Your own mines and oil hurt you too.
