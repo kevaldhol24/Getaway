@@ -5,6 +5,8 @@ Keval and add a new row (don't delete the old one).
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 10 Dec 2026 | Turning camera holds its angle while your car is spun out or airborne, then swings back gently (max 1.6 rad/s for 1.2 s) | Keval: the camera spinning with the car after a hit looked bad |
+| 10 Dec 2026 | The Moon is kept as world 5 (replaces "experiment, off"), unlocking at level 14, the last world | Keval tried it: "this is good, we'll move forward with this" |
 | 10 Dec 2026 | Moon world as an experiment (off for players, `?exp` to try): low gravity and stronger crash lift for every car, craters, a police lander instead of the helicopter, no lakes | Keval's idea: cars and police floating after a good crash; a world that plays differently, not just looks different |
 | 10 Dec 2026 | Car upgrades are per car (replaces one shared set). Price = base price x the car's `tune` factor (0.35 Getaway ... 0.8 Comet). Old saves copy the shared levels to every owned car | Keval: each vehicle should have its own upgrades; factors keep the total affordable (something to buy every 1-2 runs) |
 | 10 Dec 2026 | Four more cars from the Kenney Car Kit: Cabbie (taxi, $450), Mule (pickup, $1,300), Hauler (delivery truck, $3,000), Comet (racer, $9,000); nine in all, shown in price order | Keval asked for more cars and left the pick to Claude: a cheap early unlock, two tough mid-game choices and a new top-end goal |
