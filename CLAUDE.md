@@ -57,7 +57,7 @@ Use the `session-end` skill for this. A session that doesn't update the docs lea
 - **Experiments are switches, not deletions.** Keval tries ideas he may revert: build them behind a Settings →
   Experiments switch (`src/core/Settings.ts`, passed into the run as `RunOptions`) so reverting is one tap or one
   default change. **Locked for release (10 Dec 2026):** chase, drift on, rocks and trees on, lakes on, pebbles on, new
-  car models, roof gun off (`LOCKED` in `src/core/Settings.ts`); the Experiments tab only shows with `?exp` in the URL,
+  car models, roof gun off, Moon world off (on trial) (`LOCKED` in `src/core/Settings.ts`); the Experiments tab only shows with `?exp` in the URL,
   which also lets saved switches through. A new experiment goes there and is tried with `?exp`.
 - **Clone the feel, never the look:** match other games' mechanics only, never their name, art, levels or music.
 - Your own mines and oil hurt you too.
@@ -113,7 +113,7 @@ Proven pieces (Android CI, portal layer, save, telemetry, touch controls, econom
   the same hash means the game plays exactly the same.
 - `npm run sim -- [runs] [skill]` (`tools/run-sim.ts`): bot runs in Node with the real sim; prints run length, stars,
   takedowns, cash, damage by source and how each run ended (damage or cornered). Use it whenever enemies, weapons or tuning change. `MAX_MIN=8` caps a run.
-  `MODE=chase|heist`, `EVADE=1` (bot only runs from police). `LEVEL=n` sets the player level (police skill). Baselines (v0.17.0,
+  `MODE=chase|heist`, `WORLD=moon` etc. (prints air time), `EVADE=1` (bot only runs from police). `LEVEL=n` sets the player level (police skill). Baselines (v0.17.0,
   8 Dec 2026): chase going for checkpoints ~3.0 min at level 1, ~1.9 at level 12; only evading ~5.0 / ~3.1 min. EVADE starts the run wanted (it never goes for a checkpoint).
   `?dev` in the URL exposes `window.__run()` for headless checks (e.g. teleport the car next to a treasure).
 - `npm run economy -- [careers] [runs]` (`tools/economy-sim.ts`): whole careers with the real sim and garage (the

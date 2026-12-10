@@ -36,7 +36,7 @@ export function announce(run: Run, hud: Hud): void {
     else if (e.type === 'cpMissed') hud.toast('Too slow! The cash got away', 'bad');
     else if (e.type === 'star' && e.up && run.options.mode === 'heist') hud.toast(`${'★'.repeat(e.stars)} Wanted`, 'bad');
     else if (e.type === 'star' && e.up) hud.toast(STAR_NEWS[e.stars] ?? 'More police!', 'bad');
-    else if (e.type === 'heli') hud.toast('Helicopter! Dodge the red rings', 'bad');
+    else if (e.type === 'heli') hud.toast(`${run.options.world === 'moon' ? 'Lander' : 'Helicopter'}! Dodge the red rings`, 'bad');
     else if (e.type === 'star' && e.stars === 0) hud.toast('Lost them!', 'cool');
     else if (e.type === 'oil') hud.toast('Your own oil!', 'bad');
     else if (e.type === 'power') hud.toast(POWER_NEWS[e.kind], 'cool');

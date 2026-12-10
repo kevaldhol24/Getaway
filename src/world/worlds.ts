@@ -28,6 +28,8 @@ export interface WorldLook {
   pebbleScale: number;
   paint: Record<string, number>;
   snowTop?: number;
+  /** Draw the ground patches as craters (a dark floor inside a light rim). */
+  craters?: boolean;
   /** Dust kicked up by the wheels, and the colour of tyre marks. */
   dust: number;
   skid: number;
@@ -74,6 +76,19 @@ export const WORLD_LOOKS: Record<WorldId, WorldLook> = {
     plantWeights: [3, 0, 0, 1], plantsPerChunk: 10, pebbles: ['stone_smallA', 'rock_smallFlatA'], pebbleScale: 1,
     paint: { leafsDark: 0x2f6f55, woodBarkDark: 0x5e3f28, stone: 0xb9c4cd, grass: 0x6f9a7c, dirt: 0x8f9aa3 },
     snowTop: 0xf4f8fb, dust: 0xffffff, skid: 0x8fa6ba,
+  },
+  // The Moon (experiment, 10 Dec 2026): grey dust under a black sky, grey boulders, craters for patches (`craters`),
+  // no plants, no trees. Lakes are off there (WORLDS.moon.water).
+  moon: {
+    sky: 0x07080d, skyLight: 0xe9edff, groundLight: 0x4a4c55,
+    ground: { base: '#a2a2a8', light: 'rgba(200,200,206,0.16)', dark: 'rgba(120,120,128,0.18)', spots: 'rgba(90,90,98,0.18)', speck: 'rgba(70,70,78,0.3)' },
+    patches: [0xc4c4ca, 0xbcbcc2, 0xb2b2b8], water: 0x000000, shore: 0x8a8a90,
+    trees: ['stone_largeB', 'stone_largeC', 'stone_largeD', 'stone_largeF', 'rock_largeA'],
+    stones: ['stone_largeB', 'stone_largeC', 'stone_largeD', 'rock_largeA'],
+    plants: ['stone_smallA', 'rock_smallFlatA'],
+    plantWeights: [0, 0], plantsPerChunk: 0, pebbles: ['stone_smallA', 'rock_smallFlatA'], pebbleScale: 1,
+    paint: { stone: 0x9d9ea6, stoneDark: 0x7c7d85, dirt: 0x8f9098, grass: 0x8a8b93, _defaultMat: 0x8f9098 },
+    craters: true, dust: 0xc8c8ce, skid: 0x5a5b63,
   },
 };
 

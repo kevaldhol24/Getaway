@@ -10,7 +10,7 @@ import { loadSettings, type Settings } from './core/Settings';
 import { bankRun, buyCar, nextWorld, worldOpen, buyWeapon, loadoutOf, pickCar, toggleEquip, xpToNext } from './sim/garage';
 import { newRun, scoreOf, type CarUpgradeId, type Run, type WeaponId } from './sim/state';
 import { step } from './sim/step';
-import { SCORE, STEP, type CarId, type WorldId } from './sim/Tuning';
+import { SCORE, STEP, WORLDS, WORLD_ORDER, openExperimentWorlds, type CarId, type WorldId } from './sim/Tuning';
 import { Hud } from './ui/Hud';
 import { GarageScreen } from './ui/garageScreen';
 import { fillResults } from './ui/resultsScreen';
@@ -30,6 +30,7 @@ const showroom = new Showroom();
 const garage = new GarageScreen(showroom, () => settings.models === 'kenney');
 const input = new Input(gameEl);
 const settings: Settings = loadSettings();
+openExperimentWorlds(settings.moon);
 /** Live tuning from the admin page (applied now, and between runs when a new one comes), and play statistics. */
 const live = new LiveConfig();
 const tel = new Telemetry(() => settings.share);
@@ -105,7 +106,8 @@ function start(): void {
   live.beforeRun();
   const loadout = loadoutOf(profile);
   for (const id of hiddenWeapons()) delete loadout.weapons[id];
-  run = newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0, loadout, { mode: settings.mode, obstacles: settings.obstacles, drift: settings.drift, lakes: settings.lakes, pebbles: settings.pebbles, world: worldOpen(profile, profile.world) ? profile.world : 'grass' });
+  const world = worldOpen(profile, profile.world) && WORLD_ORDER.includes(profile.world) ? profile.world : 'grass';
+  run = newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0, loadout, { mode: settings.mode, obstacles: settings.obstacles, drift: settings.drift, lakes: settings.lakes && WORLDS[world].water, pebbles: settings.pebbles, world });
   view.reset(loadout.carId, settings.models === 'kenney');
   input.clearTouches();
   phase = 'playing';
@@ -168,7 +170,10 @@ addEventListener('pointerdown', () => phase === 'wrecked' && wreckT > WRECK.skip
 
 // ---------- pause and settings ----------
 
-const menu = settingsMenu(settings, profile, hud, (key, value) => tel.log('setting', key, undefined, undefined, { to: String(value) }));
+const menu = settingsMenu(settings, profile, hud, (key, value) => {
+  if (key === 'moon') openExperimentWorlds(settings.moon);
+  tel.log('setting', key, undefined, undefined, { to: String(value) });
+});
 
 function pause(on: boolean): void {
   if (on && phase === 'playing') {

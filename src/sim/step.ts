@@ -14,6 +14,7 @@ import { helicopter } from './helicopter';
 import type { Run } from './state';
 import { weapons } from './weapons';
 import { updateChunks } from './world';
+import { worldPhysics } from './collide';
 import { movePolice } from './police/drive';
 import { powerups } from './powerups';
 import { lakes } from './lakes';
@@ -23,6 +24,7 @@ import { gone, keepPatrols, spawnPolice } from './police/spawn';
 /** Advances a run by one fixed step. Does nothing after the bust. */
 export function step(run: Run, dt = STEP): void {
   if (run.mode !== 'playing') return;
+  worldPhysics(run.options.world);
   const before = Math.floor(run.time / 10);
   run.time += dt;
   if (Math.floor(run.time / 10) > before) run.xp += XP.per10s;

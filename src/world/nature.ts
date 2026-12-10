@@ -1,5 +1,6 @@
 import { inWater } from '../sim/lakes';
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Obstacle, Run } from '../sim/state';
 import { WORLD, type WorldId } from '../sim/Tuning';
 import { cellSeed, mulberry32 } from '../util/rng';
@@ -75,6 +76,21 @@ export function patchGeometry(): THREE.BufferGeometry {
     pts.push(new THREE.Vector2(Math.cos(a) * r, Math.sin(a) * r));
   }
   return new THREE.ShapeGeometry(new THREE.Shape(pts)).rotateX(-Math.PI / 2);
+}
+
+/**
+ * A crater (the Moon's ground patches), 1 m across like `patchGeometry`: a dark floor inside a light rim, as vertex
+ * colours that multiply the patch colour (so the material needs `vertexColors` while it's used).
+ */
+export function craterGeometry(): THREE.BufferGeometry {
+  const floor = new THREE.CircleGeometry(0.4, 20);
+  const rim = new THREE.RingGeometry(0.4, 0.5, 20);
+  const shade = (g: THREE.BufferGeometry, k: number) => {
+    const n = g.getAttribute('position').count;
+    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(k), 3));
+    return g;
+  };
+  return mergeGeometries([shade(floor, 0.62), shade(rim, 1)])!.rotateX(-Math.PI / 2);
 }
 
 /** The ground patches of every chunk: [colour index, x, z, turn, size in m]. */
