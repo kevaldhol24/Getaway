@@ -73,6 +73,6 @@ export function edgeArrows(run: Run, view: View, hud: Hud, time: number): void {
   if (c && d > c.r && run.mode === 'playing') {
     const a = Math.atan2(c.z - car.z, c.x - car.x);
     const p = view.project(car.x + Math.cos(a) * DIST_AT, car.z + Math.sin(a) * DIST_AT, w, h);
-    hud.setGoalDist(p.x, p.y, `${Math.round(d)} m`);
+    hud.setGoalDist(p.x, p.y, `${c.kind.toUpperCase()} · ${Math.round(d)} m`);
   } else hud.setGoalDist(0, 0, null);
 }

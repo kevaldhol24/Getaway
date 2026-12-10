@@ -80,7 +80,7 @@ Use the `session-end` skill for this. A session that doesn't update the docs lea
 - **Sim apart from view.** Game rules live in plain TypeScript (`src/sim/`) stepped at a fixed 60 Hz, with no Three.js
   or DOM, so they run in Node for bot balancing. Views (`src/world/`, `src/ui/`) only read sim state.
 - **Sim layout:** `step.ts` only calls the parts in order. One file per part: `car.ts` (your car), `police/` (spawn,
-  drive, steer), `crashes.ts`, `checkpoints.ts`, `powerups.ts`, `ramps.ts`, `heat.ts`, `damage.ts`, `hazards.ts`, `helicopter.ts`, `heist.ts`,
+  drive, steer), `crashes.ts`, `checkpoints.ts`, `powerups.ts`, `ramps.ts`, `air.ts`, `heat.ts`, `damage.ts`, `hazards.ts`, `helicopter.ts`, `heist.ts`,
   `weapons.ts`; shared maths in `motion.ts`, shared rules in `common.ts`, hit shapes in `collide.ts`. A new mechanic
   gets its own file and one line in `step.ts`.
 - **Seeded randomness only** (`src/util/rng.ts`), so a run can be replayed from its seed.

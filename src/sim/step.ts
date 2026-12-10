@@ -20,6 +20,7 @@ import { powerups } from './powerups';
 import { lakes } from './lakes';
 import { pebbles } from './pebbles';
 import { ramps } from './ramps';
+import { airBonus } from './air';
 import { gone, keepPatrols, spawnPolice } from './police/spawn';
 
 /** Advances a run by one fixed step. Does nothing after the bust. */
@@ -35,6 +36,7 @@ export function step(run: Run, dt = STEP): void {
   moveCar(run, dt);
   pebbles(run, dt);
   ramps(run);
+  airBonus(run, dt);
   updateHeat(run, dt);
   spawnPolice(run, dt);
   if (heist) {

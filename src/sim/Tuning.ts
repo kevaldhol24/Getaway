@@ -440,6 +440,11 @@ export const PEBBLES = { perChunk: [4, 7] as [number, number], size: [0.3, 0.5] 
  * flies ~15 m and turbo ~25 m. Police take them too. Placed per chunk on their own seed, clear of rocks and water.
  */
 export const RAMPS = { length: 6, width: 4.4, height: 1.1, from: 8, perSpeed: 0.32, max: 10 };
+/**
+ * Air bonus (Keval 10 Dec 2026): every flight of your car (a ramp jump or thrown by a crash) of at least `min` s pays
+ * `perSec` cash per second in the air, at most `max` per flight, when it lands.
+ */
+export const AIR = { min: 0.6, perSec: 6, max: 12 };
 
 export type WorldId = 'grass' | 'autumn' | 'desert' | 'snow' | 'moon' | 'ice' | 'volcano' | 'beach' | 'junkyard';
 /** The worlds in the garage, in order. Experiment worlds join only when switched on (`openExperimentWorlds`). */
@@ -455,18 +460,18 @@ export const EXPERIMENT_WORLDS: WorldId[] = [];
  * `lava`: its lakes are lava (same rule as water: drive in and you're out; only the look and the words change).
  * `lakes`: how common water is there (LAKES.above; lower = more water). `ramps`: jump ramps per chunk (RAMPS).
  */
-export const WORLDS: Record<WorldId, { name: string; level: number; grip: number; rocks: [number, number] | null; trees: [number, number] | null; gravity: number; lift: number; water: boolean; lava?: boolean; /** Sideways tyre grip only (1 = normal): below 1 the car keeps sliding but still turns. */ slide?: number; lakes?: number; ramps?: [number, number]; about: string }> = {
-  grass: { name: 'Green Hills', level: 1, grip: 1, rocks: null, trees: null, gravity: 1, lift: 1, water: true, about: 'Grass, trees and lakes.' },
-  autumn: { name: 'Autumn Woods', level: 3, grip: 1, rocks: [1, 3], trees: [6, 10], gravity: 1, lift: 1, water: true, about: 'Orange woods, more trees to weave through.' },
-  desert: { name: 'Red Desert', level: 6, grip: 0.92, rocks: [5, 8], trees: [2, 4], gravity: 1, lift: 1, water: true, about: 'Sand, cacti and big red rocks.' },
-  snow: { name: 'Snow Peaks', level: 10, grip: 0.75, rocks: [2, 5], trees: [4, 8], gravity: 1, lift: 1, water: true, about: 'Snow and pines. Slippery: drifts go wide.' },
+export const WORLDS: Record<WorldId, { name: string; level: number; /** Cash to buy it once its level is reached (Keval 10 Dec 2026: reach it, then buy it). */ price: number; grip: number; rocks: [number, number] | null; trees: [number, number] | null; gravity: number; lift: number; water: boolean; lava?: boolean; /** Sideways tyre grip only (1 = normal): below 1 the car keeps sliding but still turns. */ slide?: number; lakes?: number; ramps?: [number, number]; about: string }> = {
+  grass: { name: 'Green Hills', level: 1, price: 0, grip: 1, rocks: null, trees: null, gravity: 1, lift: 1, water: true, about: 'Grass, trees and lakes.' },
+  autumn: { name: 'Autumn Woods', level: 3, price: 300, grip: 1, rocks: [1, 3], trees: [6, 10], gravity: 1, lift: 1, water: true, about: 'Orange woods, more trees to weave through.' },
+  desert: { name: 'Red Desert', level: 6, price: 1000, grip: 0.92, rocks: [5, 8], trees: [2, 4], gravity: 1, lift: 1, water: true, about: 'Sand, cacti and big red rocks.' },
+  snow: { name: 'Snow Peaks', level: 10, price: 2200, grip: 0.75, rocks: [2, 5], trees: [4, 8], gravity: 1, lift: 1, water: true, about: 'Snow and pines. Slippery: drifts go wide.' },
   // Keval kept it after the trial (10 Dec 2026).
-  moon: { name: 'The Moon', level: 14, grip: 0.85, rocks: [5, 8], trees: [0, 0], gravity: 0.3, lift: 1.5, water: false, about: 'Low gravity: a hard hit sends cars floating. Dusty, a bit slidey.' },
+  moon: { name: 'The Moon', level: 14, price: 4000, grip: 0.85, rocks: [5, 8], trees: [0, 0], gravity: 0.3, lift: 1.5, water: false, about: 'Low gravity: a hard hit sends cars floating. Dusty, a bit slidey.' },
   // Kept after their trial (10 Dec 2026), slotted between the first worlds: a new world every two levels.
-  ice: { name: 'Frozen Lake', level: 12, grip: 0.9, slide: 0.45, rocks: [2, 4], trees: [2, 4], gravity: 1, lift: 1, water: false, about: 'A lake frozen solid: all ice. The car slides on long after you turn.' },
-  beach: { name: 'Sunny Beach', level: 4, grip: 0.9, rocks: [2, 4], trees: [4, 7], gravity: 1, lift: 1, water: true, lakes: 0.6, about: 'Sand, palms and the sea all round. Watch the water.' },
-  junkyard: { name: 'Junkyard', level: 8, grip: 1, rocks: [4, 7], trees: [2, 4], gravity: 1, lift: 1, water: false, ramps: [1, 2], about: 'Scrap piles and jump ramps. Hit a ramp fast and fly.' },
-  volcano: { name: 'Volcano', level: 16, grip: 0.95, rocks: [5, 8], trees: [3, 6], gravity: 1, lift: 1, water: true, lava: true, about: 'Black rock and lava pools. Drive into lava and you burn.' },
+  ice: { name: 'Frozen Lake', level: 12, price: 3000, grip: 0.9, slide: 0.45, rocks: [2, 4], trees: [2, 4], gravity: 1, lift: 1, water: false, about: 'A lake frozen solid: all ice. The car slides on long after you turn.' },
+  beach: { name: 'Sunny Beach', level: 4, price: 600, grip: 0.9, rocks: [2, 4], trees: [4, 7], gravity: 1, lift: 1, water: true, lakes: 0.6, about: 'Sand, palms and the sea all round. Watch the water.' },
+  junkyard: { name: 'Junkyard', level: 8, price: 1500, grip: 1, rocks: [4, 7], trees: [2, 4], gravity: 1, lift: 1, water: false, ramps: [1, 2], about: 'Scrap piles and jump ramps. Hit a ramp fast and fly.' },
+  volcano: { name: 'Volcano', level: 16, price: 5000, grip: 0.95, rocks: [5, 8], trees: [3, 6], gravity: 1, lift: 1, water: true, lava: true, about: 'Black rock and lava pools. Drive into lava and you burn.' },
 };
 
 /** Adds (or removes) the experiment worlds to the garage list. */
