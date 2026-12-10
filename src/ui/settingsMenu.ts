@@ -1,5 +1,5 @@
 import { saveProfile } from '../core/Profile';
-import { saveSettings, type Settings } from '../core/Settings';
+import { EXPERIMENTS_OPEN, saveSettings, type Settings } from '../core/Settings';
 import { newProfile, refundAll, type Profile } from '../sim/garage';
 import type { Hud } from './Hud';
 
@@ -19,6 +19,8 @@ export function settingsMenu(settings: Settings, profile: Profile, hud: Hud, onC
     pauseEl.querySelectorAll<HTMLElement>('.p-panel').forEach((el) => el.classList.toggle('on', el.dataset.tab === name));
   };
   pauseEl.querySelectorAll<HTMLElement>('.p-tabs button').forEach((b) => b.addEventListener('click', () => tab(b.dataset.tab!)));
+  // Experiments are locked for release (src/core/Settings.ts); the tab only shows with ?exp in the URL.
+  if (!EXPERIMENTS_OPEN) pauseEl.querySelector<HTMLElement>('.p-tabs button[data-tab=exp]')?.remove();
 
   const sync = () =>
     document.querySelectorAll<HTMLElement>('.seg').forEach((seg) => {

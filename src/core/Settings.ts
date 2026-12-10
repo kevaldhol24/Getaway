@@ -25,9 +25,17 @@ export interface Settings {
 const KEY = 'getaway.settings';
 export const DEFAULTS: Settings = { tilt: 45, rotate: true, zoom: 'far', shake: true, stats: false, share: true, quality: 'high', mode: 'chase', drift: true, obstacles: true, gun: false, lakes: true, pebbles: true, models: 'kenney' };
 
+/**
+ * Experiments locked for release (Keval, 10 Dec 2026): Chase, drift steering, lakes, pebbles, rocks and trees, new car
+ * models, no roof gun. The Experiments tab is hidden and these always win over what's saved. `?exp` in the URL brings
+ * the tab back and lets the saved switches through again, for trying something new (the code paths are all kept).
+ */
+export const EXPERIMENTS_OPEN = typeof location !== 'undefined' && new URLSearchParams(location.search).has('exp');
+const LOCKED: Pick<Settings, 'mode' | 'drift' | 'obstacles' | 'gun' | 'lakes' | 'pebbles' | 'models'> = { mode: 'chase', drift: true, obstacles: true, gun: false, lakes: true, pebbles: true, models: 'kenney' };
+
 export function loadSettings(): Settings {
   try {
-    const s = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
+    const s = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) ?? '{}'), ...(EXPERIMENTS_OPEN ? {} : LOCKED) };
     if (new URLSearchParams(location.search).has('stats')) s.stats = true;
     return s;
   } catch {

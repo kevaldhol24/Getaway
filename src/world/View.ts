@@ -6,6 +6,7 @@ import { LakeMesh } from './lakeMesh';
 /** How deep (m) your car sinks while drowning. */
 const SINK_DEPTH = 1.8;
 import type { Settings } from '../core/Settings';
+import { Trails } from './trails';
 import { PLANT_SLOTS, STONE_SLOTS, TREE_SLOTS, natureGeometry, obstacleModel, patchGeometry, patches, plants } from './nature';
 import { WORLD_LOOKS } from './worlds';
 import type { WorldId } from '../sim/Tuning';
@@ -94,6 +95,8 @@ export class View {
   private groundTex: THREE.Texture;
   /** The ground with lakes (shown instead of the flat ground when lakes are on). */
   private lakeGround: LakeMesh;
+  /** Drift smoke and turbo flame behind your car (soft sprites; src/world/trails.ts). */
+  private trails: Trails;
   private lakesOn = false;
   private playerMesh: THREE.Mesh;
   private playerShadow: THREE.Mesh;
@@ -163,6 +166,8 @@ export class View {
     this.lakeGround = new LakeMesh(this.lakeTex, GROUND_TILE);
     this.lakeGround.group.visible = false;
     this.scene.add(this.lakeGround.group);
+    this.trails = new Trails(this.scene);
+    this.trails.setDust(WORLD_LOOKS.grass.dust);
 
     const blob = blobTexture();
     const shadowMat = new THREE.MeshBasicMaterial({ map: blob, transparent: true, depthWrite: false });
@@ -300,6 +305,7 @@ export class View {
     }
     this.chunkVersion = -1;
     this.particles = [];
+    this.trails.clear();
     this.debris = [];
     this.skids = [];
     this.rings = [];
@@ -330,6 +336,7 @@ export class View {
     this.updateCamera(run, settings, dt);
     this.drawWorld(run);
     this.drawSkids(run, dt);
+    this.trails.update(run.car, run.freeTurbo > 0 || (run.boost && run.turbo > 0), run.car.y <= 0 && run.sink <= 0, dt, this.low ? 0.5 : 1);
     this.drawEffects(dt);
     this.drawDebris(dt);
     this.renderer.render(this.scene, this.camera);
@@ -727,6 +734,7 @@ export class View {
     this.lakeTex = grassTexture(look.ground);
     this.lakeGround.setLook(this.lakeTex, look.shore, look.water);
     this.patchColours = look.patches.map((c) => new THREE.Color(c));
+    this.trails.setDust(look.dust);
     (this.pools.skid.mesh.material as THREE.MeshBasicMaterial).color.setHex(look.skid);
     this.natureModels();
     this.chunkVersion = -1;

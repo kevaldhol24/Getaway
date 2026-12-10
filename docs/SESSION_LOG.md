@@ -13,6 +13,20 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-10: Experiments locked, drift smoke and turbo flame (v0.33.0)
+
+- Done: Keval locked the experiments: Chase, drift steering on, lakes on, pebbles on, new car models, roof gun off.
+  These now always apply and the Experiments tab is gone from Settings (`?exp` in the URL brings it back and lets the
+  saved switches through; no code removed, so Heist and garage weapons are simply unreachable). Effects reworked: drift
+  smoke from the rear wheels while sliding (a pale tint of the world's dust) and a yellow-orange turbo flame from the
+  exhaust, both as soft round sprites that face the camera, drawn from fixed buffers in one draw call each (the old
+  ones were up to 400 lit cubes). Low graphics halves them. Keval reported a steady ~60 fps on High before this.
+- Decided: experiments locked; cloud save will be Google Play Games services, after the Play release; the launch phase
+  (icons, screenshots, trailer) waits; ops secrets come from Keval (all in DECISIONS).
+- Unfinished / broken: effects checked only in headless screenshots; frame rate with them needs Keval's `?stats` check.
+- Build: PR on branch claude/project-thread-9j3x02, live once merged.
+- Pick up here: Keval's verdict on the smoke and flame (size, strength, fps); ops Worker when the secrets arrive.
+
 ## 2026-12-10: Pebbles retuned, garage car centred (v0.32.2)
 
 - Done: Keval: pebbles were oversized (drawn ~1.5-2.6 m wide while the hit circle was ~0.5 m, so the car looked like
