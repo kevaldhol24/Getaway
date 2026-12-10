@@ -21,6 +21,7 @@ export class LakeMesh {
   private cx = NaN;
   private cz = NaN;
   private seed = NaN;
+  private above: number | undefined = undefined;
   private grid: THREE.Mesh;
 
   private sand = SAND.clone();
@@ -53,12 +54,13 @@ export class LakeMesh {
   }
 
   /** Centres the grid on (x, z), rebuilding it when it has moved a cell or the run's seed changed. */
-  update(seed: number, x: number, z: number): void {
+  update(seed: number, x: number, z: number, above?: number): void {
     const cx = Math.round(x / CELL);
     const cz = Math.round(z / CELL);
     this.water.position.x = x;
     this.water.position.z = z;
-    if (cx === this.cx && cz === this.cz && seed === this.seed) return;
+    if (cx === this.cx && cz === this.cz && seed === this.seed && above === this.above) return;
+    this.above = above;
     this.cx = cx;
     this.cz = cz;
     this.seed = seed;
@@ -72,7 +74,7 @@ export class LakeMesh {
       for (let k = 0; k <= N; k++, i++) {
         const wx = ox + k * CELL;
         const wz = oz + j * CELL;
-        const h = lakeBed(seed, wx, wz);
+        const h = lakeBed(seed, wx, wz, above);
         pos.setXYZ(i, wx, h, wz);
         uv.setXY(i, wx / this.tile, -wz / this.tile);
         // Sand from where the bed starts dipping to just under the water line, then the dark bed.

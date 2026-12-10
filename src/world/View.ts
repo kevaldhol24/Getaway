@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Run } from '../sim/state';
-import { CAR, CARS, CHASE, HELI, type CarId } from '../sim/Tuning';
+import { CAR, CARS, CHASE, HELI, WORLDS, type CarId } from '../sim/Tuning';
 import { LakeMesh } from './lakeMesh';
 
 /** How deep (m) your car sinks while drowning. */
@@ -8,7 +8,7 @@ const SINK_DEPTH = 1.8;
 import type { Settings } from '../core/Settings';
 import { ShieldFx } from './shield';
 import { Trails } from './trails';
-import { PLANT_SLOTS, STONE_SLOTS, TREE_SLOTS, craterGeometry, natureGeometry, obstacleModel, patchGeometry, patches, plants } from './nature';
+import { PLANT_SLOTS, STONE_SLOTS, TREE_SLOTS, craterGeometry, natureGeometry, rampGeometry, obstacleModel, patchGeometry, patches, plants } from './nature';
 import { WORLD_LOOKS } from './worlds';
 import type { WorldId } from '../sim/Tuning';
 import { DEBRIS_MODELS, lightBar, playerCarGeometry, policeGeometry, propGeometry, type DebrisModel, type PoliceModel } from './vehicles';
@@ -235,6 +235,7 @@ export class View {
     // Nature Kit trees, stones and plants (filled in when the kit is on, see reset).
     for (const k of [...TREE_SLOTS, ...STONE_SLOTS]) add(k, new Pool(new THREE.BufferGeometry(), matte(), 500));
     for (const k of PLANT_SLOTS) add(k, new Pool(new THREE.BufferGeometry(), matte(), 400));
+    add('ramp', new Pool(rampGeometry(), matte({ side: THREE.DoubleSide }), 60));
     add('patch', new Pool(patchGeometry(), new THREE.MeshLambertMaterial({ depthWrite: false }), 120));
     add('patrol', new Pool(PATROL_CAR(), matte(), 40));
     add('interceptor', new Pool(INTERCEPTOR_CAR(), matte(), 40));
@@ -498,7 +499,7 @@ export class View {
     cam.lookAt(this.camTarget);
     // Ground follows the camera; the texture is offset so the grass stays put in the world.
     this.ground.position.set(this.camTarget.x, 0, this.camTarget.z);
-    if (this.lakesOn) this.lakeGround.update(run.seed, this.camTarget.x, this.camTarget.z);
+    if (this.lakesOn) this.lakeGround.update(run.seed, this.camTarget.x, this.camTarget.z, WORLDS[this.world].lakes);
     this.groundTex.offset.set(this.camTarget.x / GROUND_TILE, -this.camTarget.z / GROUND_TILE);
   }
 
@@ -523,9 +524,10 @@ export class View {
         const look = WORLD_LOOKS[this.world];
         for (const list of run.pebbles.values())
           for (const pb of list) P[PLANT_SLOTS[look.plants.indexOf(look.pebbles[pb.kind % look.pebbles.length])]].put(pb.x, 0, pb.z, pb.rot, pb.s * look.pebbleScale);
+        for (const list of run.ramps.values()) for (const r of list) P.ramp.put(r.x, 0, r.z, -r.dir);
         patches(run, (c, x, z, rot, sz) => P.patch.put(x, 0.015, z, rot, sz, 1, sz, this.patchColours[c]));
       }
-      for (const k of ['rock', 'tree', 'treeShadow', 'patch', ...TREE_SLOTS, ...STONE_SLOTS, ...PLANT_SLOTS]) P[k].end();
+      for (const k of ['rock', 'tree', 'treeShadow', 'patch', 'ramp', ...TREE_SLOTS, ...STONE_SLOTS, ...PLANT_SLOTS]) P[k].end();
     }
 
     const car = run.car;

@@ -5,6 +5,7 @@ Keval and add a new row (don't delete the old one).
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 10 Dec 2026 | Sunny Beach (much more sea) and Junkyard (scrap piles, jump ramps) as trial worlds; ramps are a per-world feature (`WORLDS.ramps`, src/sim/ramps.ts), police jump too, slow cars just roll over | Keval: "lets do next worlds"; each new world should play differently, ramps give the Junkyard its own move |
 | 10 Dec 2026 | Ice slides through `WORLDS.slide` (sideways grip only, ice 0.45) with near-normal turning (grip 0.9); checkpoint arrow is charcoal on snow and ice | Keval: ice didn't feel slippery and the white arrow vanished on it; lowering world grip only weakened steering |
 | 10 Dec 2026 | Frozen Lake (all ice) and Volcano (lava lakes) as trial worlds behind Experiments → Trial worlds | Keval wants more worlds; both reuse existing rules (grip, lakes) so each plays differently at low cost |
 | 10 Dec 2026 | Turning camera holds its angle while your car is spun out or airborne, then swings back gently (max 1.6 rad/s for 1.2 s) | Keval: the camera spinning with the car after a hit looked bad |
