@@ -13,6 +13,16 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-10: Shield dome (v0.34.0)
+
+- Done: Keval: v0.33.0 holds a steady 60 fps with the new smoke and flame; asked to redesign the shield bubble. It was a
+  flat additive cyan sphere that washed the car out. Now an energy dome (`src/world/shield.ts`): clear in the middle so
+  the car reads, a cyan rim on the outline, a faint turning lattice, a band of light sweeping up, a ring on the ground.
+  A blocked hit makes it flare and swell; in the last 1.5 s it flickers out instead of blinking. View only.
+- Unfinished / broken: checked in headless screenshots only; the hit flare not seen in a screenshot.
+- Build: PR on branch claude/project-thread-9j3x02, live once merged.
+- Pick up here: Keval's verdict on the shield; ops Worker when the secrets arrive.
+
 ## 2026-12-10: Experiments locked, drift smoke and turbo flame (v0.33.0)
 
 - Done: Keval locked the experiments: Chase, drift steering on, lakes on, pebbles on, new car models, roof gun off.
