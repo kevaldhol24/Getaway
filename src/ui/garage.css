@@ -154,4 +154,6 @@
 .g-mission.done .meter > div { background: var(--y); }
 .g-mbarrow span { font: 800 14px var(--display); color: var(--mut); }
 .g-mission > b { font-weight: 900; font-size: 20px; color: var(--y); }
+/* A done mission's Claim button (it pays and deals the next one). */
+.g-mission .g-claim { padding: 8px 16px; font-size: 16px; white-space: nowrap; }
 .g-backarrow::before { content: ''; width: 9px; height: 9px; border: solid currentColor; border-width: 0 0 3px 3px; transform: rotate(45deg); margin-right: 2px; }

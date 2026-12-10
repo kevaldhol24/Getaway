@@ -2,13 +2,13 @@ import { CAR_IDS, CARS, GARAGE, POLICE_SKILL, WORLDS, WORLD_ORDER, type CarId } 
 import { missionText } from '../sim/missions';
 import { policeSkill, type CarUpgradeId, type RunOptions, type WeaponId } from '../sim/state';
 import {
-  CAR_INFO, CAR_ORDER, MAX_LEVEL, WEAPON_INFO, WEAPON_ORDER, carPrice, partsOf, weaponPrice, weaponState, worldOpen, worldReached, xpToNext, type Profile,
+  CAR_INFO, CAR_ORDER, MAX_LEVEL, WEAPON_INFO, missionReady, WEAPON_ORDER, carPrice, partsOf, weaponPrice, weaponState, worldOpen, worldReached, xpToNext, type Profile,
 } from '../sim/garage';
 import type { Showroom } from '../world/Showroom';
 import { ICONS, fillIcons, type IconName } from './icons';
 
 /** What a garage button asks for: buy/upgrade a weapon, (un)equip one, upgrade the car, pick (buy) a car, pick a world. */
-export type GarageAct = { kind: 'weapon' | 'equip' | 'car' | 'pick' | 'world' | 'buyWorld'; id: string };
+export type GarageAct = { kind: 'weapon' | 'equip' | 'car' | 'pick' | 'world' | 'buyWorld' | 'claim'; id: string };
 
 /** The garage's three steps (Keval, 9 Dec 2026: option C, like a hill-climb game's garage in our look). */
 type Step = 'car' | 'tune' | 'world';
@@ -114,18 +114,23 @@ export class GarageScreen {
     }
     $('#garage .lvlnum').textContent = String(p.level);
     $('#garage .lvl').innerHTML = mode === 'chase' ? `Level ${p.level} <span class="cops">· Police: ${policeName(p.level)}</span>` : `Level ${p.level}`;
-    $('#garage .g-badge-count').textContent = String(p.missions.length);
+    // The badge counts missions ready to claim (none: no badge).
+    const ready = p.missions.filter(missionReady).length;
+    $('#garage .g-badge-count').textContent = ready ? String(ready) : '';
     $('#garage .xpbar .fill').style.width = `${(p.xp / xpToNext(p.level)) * 100}%`;
     $('#garage .g-cash').textContent = p.cash.toLocaleString('en-US');
     $('#garage .g-best b').textContent = p.best ? p.best.toLocaleString('en-US') : '';
     $('#garage .g-best').style.display = p.best ? '' : 'none';
     $('#garage .chase-tip').style.display = mode === 'chase' && p.runs < 3 ? '' : 'none';
     $('#garage .heist-tip').style.display = mode === 'heist' && p.runs < 3 ? '' : 'none';
-    $('#g-missions').innerHTML = p.missions.map((m) => {
+    $('#g-missions').innerHTML = p.missions.map((m, at) => {
       const k = Math.min(1, m.progress / m.goal);
-      const done = k >= 1;
-      return `<div class="g-mission ${done ? 'done' : ''}">${ico(MISSION_ICON[m.kind] ?? 'flag')}<div class="g-mtext"><span>${missionText(m)}</span><div class="g-mbarrow"><div class="meter"><div style="width:${k * 100}%"></div></div><span>${Math.min(m.progress, m.goal)}/${m.goal}</span></div></div><b>$${m.reward}</b></div>`;
+      const done = missionReady(m);
+      // Done: a Claim button pays it and deals the next mission.
+      const pay = done ? `<button class="primary g-claim" data-claim="${at}">Claim $${m.reward}</button>` : `<b>$${m.reward}</b>`;
+      return `<div class="g-mission ${done ? 'done' : ''}">${ico(MISSION_ICON[m.kind] ?? 'flag')}<div class="g-mtext"><span>${missionText(m)}</span><div class="g-mbarrow"><div class="meter"><div style="width:${k * 100}%"></div></div><span>${Math.min(m.progress, m.goal)}/${m.goal}</span></div></div>${pay}</div>`;
     }).join('');
+    document.querySelectorAll<HTMLButtonElement>('#g-missions [data-claim]').forEach((b) => b.addEventListener('click', () => act({ kind: 'claim', id: b.dataset.claim! })));
     this.draw();
   }
 
