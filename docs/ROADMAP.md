@@ -78,6 +78,7 @@ sound last. Details in `CONCEPT.md` → Planned.
   - [x] (v0.24.0) Kenney Nature Kit trees and boulders, ground plants and dirt patches, warmer light
   - [x] Effects (dust, skid marks, turbo exhaust; Graphics High/Low), v0.29.0. Phone frame rate still to measure
   - [x] (v0.33.0) Drift smoke and turbo flame back as soft camera-facing sprites (one draw call each); Keval: ~60 fps on high
+  - [x] (v0.35.0) Four new cars: Cabbie, Mule, Hauler, Comet (nine in all)
   - [x] (v0.34.0) Shield as an energy dome (clear middle, cyan rim, lattice, ground ring, flare on a blocked hit)
   - [x] (v0.33.0) Experiments locked at Keval's picks; tab hidden (`?exp` brings it back)
 - [x] (v0.31.0) Pebble bumps: small stones jolt the car without damage, so solid vs drive-through is clear

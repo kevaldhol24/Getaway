@@ -14,7 +14,7 @@ const SNOW_UP = 0.6;
  */
 
 export const KENNEY_MODELS = [
-  'sedan', 'sedan-sports', 'hatchback-sports', 'race-future', 'suv-luxury', 'police', 'van',
+  'sedan', 'sedan-sports', 'hatchback-sports', 'race-future', 'suv-luxury', 'police', 'van', 'taxi', 'truck', 'delivery', 'race',
   'box', 'cone', 'debris-door', 'debris-bumper', 'debris-tire', 'debris-plate-a', 'debris-spoiler-a',
 ] as const;
 /** Nature Kit (public/models/nature-kit): every world's trees, stones and plants (lists in worlds.ts). */
