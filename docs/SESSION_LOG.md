@@ -13,7 +13,7 @@ Template:
 - Pick up here: …
 ```
 
-## 2026-12-10: Music and sound effects, first pass (v0.41.0)
+## 2026-12-10: Music and sound effects, first pass (v0.42.0)
 
 - Done: Keval asked for music; started the audio pass. Tried fetching Kenney's CC0 sound packs through the
   fetch-assets workflow: kenney.nl now answers the runner with 403, so the workflow was put back as it was and

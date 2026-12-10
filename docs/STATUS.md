@@ -1,13 +1,13 @@
 # Status
 
-**Updated:** 10 Dec 2026 (music and sound, v0.41.0)
+**Updated:** 10 Dec 2026 (music and sound, v0.42.0)
 
 | Item | State |
 | --- | --- |
 | Stage | Kill gate passed (7 Dec). Phase 2: v1 content for Chase mode, step by step (ROADMAP). Refactor done |
 | Live build | https://kevaldhol24.github.io/Getaway/ (add `?stats` for fps) |
 | Engine | Three.js + TypeScript + Vite |
-| Version | 0.41.0 (music and sound effects, all made in code; Night Shift look, scales to any device; experiments locked; drift smoke and turbo flame; shield dome; nine cars, upgrades per car; Moon world at level 14; calm camera on spins; Frozen Lake, Volcano, Beach and Junkyard on trial) |
+| Version | 0.42.0 (music and sound effects, all made in code; Night Shift look, scales to any device; experiments locked; drift smoke and turbo flame; shield dome; nine cars, upgrades per car; Moon world at level 14; calm camera on spins; Frozen Lake, Volcano, Beach and Junkyard on trial) |
 | Ops / admin | Worker `getaway-ops` in `server/`, admin at https://getaway-ops.keval-dhol08.workers.dev/admin once deployed (needs repo secrets CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, ADMIN_KEY, then a push to `deploy/ops`) |
 | Kill gate | Passed 7 Dec 2026 ("it is fun", 90 fps on his phone) |
 
@@ -46,7 +46,7 @@ Keval's plan (8 Dec 2026), one at a time (ROADMAP Phase 2). Done: checkpoint are
 smash (v0.14.0), power-ups (v0.15.0), XP levels (v0.16.0), longer runs (v0.17.0),
 economy (v0.18.0), UI step 1: game look and HUD (v0.19.0, landscape locked). UI step 2: neon garage with a 3D turntable (v0.20.0).
 UI step 3: results and pause, auto full screen + landscape on phones (v0.21.0). Graphics: Kenney cars, debris, cones (v0.22-0.23), Nature Kit world (v0.24.0). Clear HUD, siren glows, two turbos, busted cinematic (v0.25.0). Worlds (v0.28.0). Loading screen, effects, telemetry + admin page with live tuning (v0.29.0). Three-step garage (v0.30.0). Pebble bumps (v0.31.0). Night Shift look for every screen (v0.32.0).
-Sound first pass (v0.41.0). Next: Keval listens and gives feedback on music and sounds; deploy the ops Worker when he adds the secrets. Launch phase (icons, screenshots, trailer, Android, portals) waits for his go; cloud save = Play Games after the Play release.
+Sound first pass (v0.42.0). Next: Keval listens and gives feedback on music and sounds; deploy the ops Worker when he adds the secrets. Launch phase (icons, screenshots, trailer, Android, portals) waits for his go; cloud save = Play Games after the Play release.
 
 ## Known gaps / risks
 
@@ -54,7 +54,7 @@ Sound first pass (v0.41.0). Next: Keval listens and gives feedback on music and 
 - Heist mode: your own oil never spins you out (the check `car.spin <= -0.5` can't be true; spin never goes below 0).
   Left alone because Heist isn't being developed.
 - Economy set by the career sim (bot buyer); check the pace against Keval's own play.
-- Sound: first pass (v0.41.0), not yet heard by Keval. No art pass, no cloud save.
+- Sound: first pass (v0.42.0), not yet heard by Keval. No art pass, no cloud save.
 
 ## Other KDIT games (context)
 
