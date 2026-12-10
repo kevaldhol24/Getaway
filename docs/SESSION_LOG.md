@@ -13,6 +13,19 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-10: Frozen Lake slides; checkpoint arrow shows on ice and snow (v0.39.1)
+
+- Done: Keval tried the trial worlds: Volcano is good; on Frozen Lake the checkpoint arrow was invisible and the ice
+  didn't feel slippery. Found that world grip scaled the turn rate as well as the sideways grip, so lower grip made
+  steering weak rather than slidey. New `WORLDS.slide` (default 1) cuts only the sideways grip; ice is now grip 0.9
+  (turns nearly normally) and slide 0.45 (sideways grip ~0.4 of normal, was 0.65). Police on ice get the square root
+  of it (~0.67). The arrow takes a per-world colour (`WorldLook.pointer`): charcoal on snow and ice, white elsewhere.
+  Sim (30 runs): slide 0.3 left the bot unable to park; 0.45 median 4.1 min, 3 checkpoints. Grass fingerprint unchanged.
+- Decided: ice slides through a separate sideways-grip factor, not lower world grip (in DECISIONS.md).
+- Unfinished / broken: unlock levels for Frozen Lake and Volcano still to set once Keval keeps them.
+- Build: PR on branch claude/project-thread-9j3x02, live once merged.
+- Pick up here: Keval's feel check of the ice; then unlock levels and the next world.
+
 ## 2026-12-10: Frozen Lake and Volcano on trial (v0.39.0)
 
 - Done: Keval: "lets build new worlds". Two trial worlds behind Settings → Experiments → Trial worlds (`?exp`; off and

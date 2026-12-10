@@ -32,6 +32,8 @@ export interface WorldLook {
   lavaGlow?: boolean;
   /** Draw the ground patches as craters (a dark floor inside a light rim). */
   craters?: boolean;
+  /** Colour of the checkpoint arrow (default white; dark on bright snow and ice so it shows). */
+  pointer?: number;
   /** Dust kicked up by the wheels, and the colour of tyre marks. */
   dust: number;
   skid: number;
@@ -77,7 +79,7 @@ export const WORLD_LOOKS: Record<WorldId, WorldLook> = {
     plants: ['plant_bushSmall', 'stone_smallA', 'rock_smallFlatA', 'grass'],
     plantWeights: [3, 0, 0, 1], plantsPerChunk: 10, pebbles: ['stone_smallA', 'rock_smallFlatA'], pebbleScale: 1,
     paint: { leafsDark: 0x2f6f55, woodBarkDark: 0x5e3f28, stone: 0xb9c4cd, grass: 0x6f9a7c, dirt: 0x8f9aa3 },
-    snowTop: 0xf4f8fb, dust: 0xffffff, skid: 0x8fa6ba,
+    snowTop: 0xf4f8fb, pointer: 0x1d2330, dust: 0xffffff, skid: 0x8fa6ba,
   },
   // The Moon (experiment, 10 Dec 2026): grey dust under a black sky, grey boulders, craters for patches (`craters`),
   // no plants, no trees. Lakes are off there (WORLDS.moon.water).
@@ -102,7 +104,7 @@ export const WORLD_LOOKS: Record<WorldId, WorldLook> = {
     plants: ['stone_smallA'],
     plantWeights: [0], plantsPerChunk: 0, pebbles: ['stone_smallA'], pebbleScale: 1,
     paint: { leafsDark: 0x2f6f55, woodBarkDark: 0x5e3f28, stone: 0xb4dcf0, stoneDark: 0x8fc4e0 },
-    snowTop: 0xf4f8fb, dust: 0xffffff, skid: 0x8fb4cc,
+    snowTop: 0xf4f8fb, pointer: 0x1d2330, dust: 0xffffff, skid: 0x8fb4cc,
   },
   // Volcano (trial, 10 Dec 2026): black basalt with glowing ember spots, lava lakes (`lavaGlow`), burnt
   // stumps, dark rocks, ash for dust.

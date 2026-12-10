@@ -439,7 +439,7 @@ export const EXPERIMENT_WORLDS: WorldId[] = ['ice', 'volcano'];
  * cars thrown up by a crash for longer, more lift throws them up from smaller hits. `water: false` = no lakes there;
  * `lava`: its lakes are lava (same rule as water: drive in and you're out; only the look and the words change).
  */
-export const WORLDS: Record<WorldId, { name: string; level: number; grip: number; rocks: [number, number] | null; trees: [number, number] | null; gravity: number; lift: number; water: boolean; lava?: boolean; about: string }> = {
+export const WORLDS: Record<WorldId, { name: string; level: number; grip: number; rocks: [number, number] | null; trees: [number, number] | null; gravity: number; lift: number; water: boolean; lava?: boolean; /** Sideways tyre grip only (1 = normal): below 1 the car keeps sliding but still turns. */ slide?: number; about: string }> = {
   grass: { name: 'Green Hills', level: 1, grip: 1, rocks: null, trees: null, gravity: 1, lift: 1, water: true, about: 'Grass, trees and lakes.' },
   autumn: { name: 'Autumn Woods', level: 3, grip: 1, rocks: [1, 3], trees: [6, 10], gravity: 1, lift: 1, water: true, about: 'Orange woods, more trees to weave through.' },
   desert: { name: 'Red Desert', level: 6, grip: 0.92, rocks: [5, 8], trees: [2, 4], gravity: 1, lift: 1, water: true, about: 'Sand, cacti and big red rocks.' },
@@ -447,7 +447,7 @@ export const WORLDS: Record<WorldId, { name: string; level: number; grip: number
   // Keval kept it after the trial (10 Dec 2026); the last world to unlock.
   moon: { name: 'The Moon', level: 14, grip: 0.85, rocks: [5, 8], trees: [0, 0], gravity: 0.3, lift: 1.5, water: false, about: 'Low gravity: a hard hit sends cars floating. Dusty, a bit slidey.' },
   // On trial (10 Dec 2026): open from level 1 while on trial; give them their real levels when they ship.
-  ice: { name: 'Frozen Lake', level: 1, grip: 0.65, rocks: [2, 4], trees: [2, 4], gravity: 1, lift: 1, water: false, about: 'A lake frozen solid: all ice. Drifts go on and on.' },
+  ice: { name: 'Frozen Lake', level: 1, grip: 0.9, slide: 0.45, rocks: [2, 4], trees: [2, 4], gravity: 1, lift: 1, water: false, about: 'A lake frozen solid: all ice. The car slides on long after you turn.' },
   volcano: { name: 'Volcano', level: 1, grip: 0.95, rocks: [5, 8], trees: [3, 6], gravity: 1, lift: 1, water: true, lava: true, about: 'Black rock and lava pools. Drive into lava and you burn.' },
 };
 
