@@ -4,6 +4,7 @@ import './ui/garage.css';
 import './ui/screens.css';
 import { Input } from './core/Input';
 import { autoFullscreen, goFullscreen } from './core/fullscreen';
+import { fitUi } from './core/fit';
 import { loadProfile, saveProfile } from './core/Profile';
 import { loadSettings, type Settings } from './core/Settings';
 import { bankRun, buyCar, nextWorld, worldOpen, buyWeapon, loadoutOf, pickCar, toggleEquip, xpToNext } from './sim/garage';
@@ -57,6 +58,7 @@ const frameMs: number[] = [];
 const MAX_FRAMES = 20_000;
 
 const resize = () => {
+  fitUi();
   view.resize(innerWidth, innerHeight);
   showroom.resize(innerWidth, innerHeight);
 };

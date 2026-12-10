@@ -70,6 +70,7 @@ sound last. Details in `CONCEPT.md` → Planned.
   - [x] (v0.20.0) Step 2: garage with the car on a rotating turntable, swipe between cars, stat bars, upgrade cards, missions
   - [x] (v0.21.0) Step 3: results (count-up, XP bar, level-up badge) and pause/settings screens; the garage is the home screen
 - [x] (v0.20.0) Garage screen: the car on a rotating turntable, pick and upgrade cars there (= UI step 2)
+- [x] (v0.32.0) Night Shift look on every screen (replaces Neon Street), fits every screen size
 - [x] (v0.30.0) Garage in three steps (Car, Tune-up, World carousels), new garage backdrop (Keval's option C)
 - [ ] Graphics pass: lighting, shadows, car models (within the phone budget, measured with `?stats`)
   - [x] (v0.22.0) Kenney Car Kit cars, police, vans and crates (repainted), switch in Experiments

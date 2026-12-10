@@ -1,103 +1,85 @@
-/* The game font: Russo One (SIL OFL 1.1, see public/CREDITS.txt), bundled so it works offline and on portals. Shown
-   slanted (synthetic italic) for speed. */
-@font-face { font-family: 'Russo One'; src: url('./fonts/russo-one-latin-400-normal.woff2') format('woff2'); font-display: swap; }
+/* The game font: Saira Condensed (SIL OFL 1.1, see public/CREDITS.txt), bundled so it works offline and on portals. */
+@font-face { font-family: 'Saira Condensed'; src: url('./fonts/saira-condensed-latin-600.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Saira Condensed'; src: url('./fonts/saira-condensed-latin-800.woff2') format('woff2'); font-weight: 800; font-display: swap; }
+@font-face { font-family: 'Saira Condensed'; src: url('./fonts/saira-condensed-latin-900.woff2') format('woff2'); font-weight: 900; font-display: swap; }
 
-/* The look: Neon Street (Keval's pick, 8 Dec 2026). Dark glass plates with a cyan neon rim, slanted shapes, magenta
-   for the big actions and the stars, neon green for health and progress. Display text (numbers, titles, buttons)
-   uses --display; small reading text stays on the system font. */
+/* The look: Night Shift (Keval's pick, 10 Dec 2026). Charcoal plates, one police-tape yellow for the main action and
+   your progress, white for values, grey for labels. Red and blue only ever mean police. Shapes are parallelograms
+   (clip-path, so the text inside stays upright); titles lean a little (skewX -8deg). No glows, no gradients on
+   controls. Display text uses --display; small reading text stays on the system font. */
 :root {
-  --display: 'Russo One', 'Arial Black', system-ui, sans-serif;
-  --neon: #22e6ff;
-  --pink: #ff2bd6;
-  --lime: #00ff9d;
-  --glass: rgba(8, 6, 24, 0.74);
-  --glass-rim: rgba(34, 230, 255, 0.55);
-  --glow: 0 0 12px rgba(34, 230, 255, 0.28), inset 0 0 10px rgba(34, 230, 255, 0.12);
-  --slant: -12deg;
-  --outline: #07051a;
-  --plate: var(--glass);
-  --gold: #ffe35c;
-  --cash: #7dffb0;
-  --sky: var(--neon);
-  --ink: #fff;
-  --panel: rgba(12, 22, 32, 0.86);
-  --rim: rgba(255, 255, 255, 0.16);
-  --accent: #ff2bd6;
-  --good: #3fd07a;
-  --bad: #ff4a3d;
+  --display: 'Saira Condensed', 'Arial Narrow', system-ui, sans-serif;
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --y: #ffc629;
+  --ink: #f2f2f0;
+  --mut: #a3a5ac;
+  --bg: #111214;
+  --plate: rgba(20, 21, 24, 0.92);
+  --hud-plate: rgba(17, 18, 20, 0.78);
+  --soft: rgba(255, 255, 255, 0.07);
+  --track: rgba(255, 255, 255, 0.16);
+  --red: #ff4a3d;
+  --blue: #3d7bff;
+  --good: #57d68d;
+  /* Parallelogram cut: --cut is how far the corners lean in. */
+  --cut: 10px;
+  --para: polygon(var(--cut) 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%);
+  /* Scale for everything drawn for a 844 x 390 landscape phone (set by core/fit.ts from the screen size). */
+  --fit: 1;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: #0f1a24; color: var(--ink); font-family: var(--font); user-select: none; -webkit-user-select: none; touch-action: none; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: var(--font); user-select: none; -webkit-user-select: none; touch-action: none; -webkit-tap-highlight-color: transparent; }
 #game { position: fixed; inset: 0; }
 #game canvas { display: block; }
-button { font: inherit; cursor: pointer; }
+button { font: inherit; cursor: pointer; color: inherit; }
+/* Anything laid out for the 844 x 390 phone scales with the screen (phones a bit down or up, tablets and PCs up). */
+.fit { zoom: var(--fit); }
 
-/* Touch halves: a faint glow on the side being held. */
+/* Touch halves: a faint light on the side being held. */
 #touch-hint { position: fixed; inset: 0; display: flex; pointer-events: none; }
 #touch-hint .half { flex: 1; display: flex; align-items: flex-end; justify-content: center; padding-bottom: max(18px, env(safe-area-inset-bottom)); transition: background 0.1s; }
-#touch-hint .half span { font-size: 12px; opacity: 0; transition: opacity 0.4s; color: rgba(255, 255, 255, 0.8); text-shadow: 0 1px 3px #000; }
+#touch-hint .half span { font: 800 14px var(--display); letter-spacing: 0.12em; text-transform: uppercase; opacity: 0; transition: opacity 0.4s; color: var(--ink); text-shadow: 0 1px 3px #000; }
 #touch-hint.intro .half span { opacity: 1; }
-#touch-hint .half.on.left { background: linear-gradient(90deg, rgba(255, 255, 255, 0.12), transparent 60%); }
-#touch-hint .half.on.right { background: linear-gradient(270deg, rgba(255, 255, 255, 0.12), transparent 60%); }
-
-/* HUD: see hud.css */
+#touch-hint .half.on.left { background: linear-gradient(90deg, rgba(255, 255, 255, 0.1), transparent 60%); }
+#touch-hint .half.on.right { background: linear-gradient(270deg, rgba(255, 255, 255, 0.1), transparent 60%); }
 
 /* Screens */
-.screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(6, 12, 18, 0.45); padding: 16px; }
+.screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 10, 12, 0.84); }
 .screen.hidden { display: none; }
-.panel { background: rgba(8, 6, 24, 0.88); border: 1.5px solid var(--glass-rim); border-radius: 6px; box-shadow: 0 0 30px rgba(34, 230, 255, 0.18), inset 0 0 18px rgba(34, 230, 255, 0.08); padding: 22px 24px; max-width: 420px; width: 100%; text-align: center; max-height: 100%; overflow-y: auto; }
-.panel.wide { max-width: 760px; }
-h1 { margin: 0; font-family: var(--display); font-style: italic; font-weight: 400; font-size: 42px; letter-spacing: 2px; color: #fff; text-shadow: 0 0 10px var(--pink), 0 0 22px var(--pink); }
-h1.bad { text-shadow: 0 0 10px #ff3b5c, 0 0 22px #ff3b5c; }
-h2 { margin: 0; font-family: var(--display); font-style: italic; font-weight: 400; font-size: 28px; letter-spacing: 1px; text-shadow: 0 0 10px var(--neon); }
-.sub { margin: 2px 0 12px; opacity: 0.7; font-size: 13px; text-transform: uppercase; letter-spacing: 2px; }
-.panel p { line-height: 1.45; font-size: 15px; }
-.controls { font-size: 13px !important; opacity: 0.85; }
-.best, .hint { opacity: 0.7; font-size: 13px !important; }
-/* Game buttons: slanted neon slabs. Primary is the hot pink action, secondary a glass button with a cyan rim. */
-.primary { display: block; width: 100%; margin-top: 12px; padding: 13px 14px; border: 0; border-radius: 4px; background: linear-gradient(90deg, var(--pink), #ff5f6d); color: #fff; font-family: var(--display); font-style: italic; font-size: 24px; letter-spacing: 3px; transform: skewX(var(--slant)); box-shadow: 0 0 22px rgba(255, 43, 214, 0.65); transition: transform 0.06s, box-shadow 0.06s; }
-.primary:active { transform: skewX(var(--slant)) scale(0.97); box-shadow: 0 0 10px rgba(255, 43, 214, 0.8); }
-.secondary { display: block; width: 100%; margin-top: 10px; padding: 10px; border: 1.5px solid var(--glass-rim); border-radius: 4px; background: var(--glass); color: #fff; font-family: var(--display); font-style: italic; font-size: 17px; letter-spacing: 1px; transform: skewX(var(--slant)); box-shadow: var(--glow); }
-.secondary:active { transform: skewX(var(--slant)) scale(0.97); }
+h1, h2 { margin: 0; font-family: var(--display); font-weight: 900; text-transform: uppercase; line-height: 0.9; letter-spacing: 0.01em; transform: skewX(-8deg); transform-origin: left bottom; }
 
-.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.card { border: 2px solid var(--rim); background: rgba(255, 255, 255, 0.06); border-radius: 14px; padding: 14px 10px; color: #fff; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: transform 0.1s, border-color 0.1s; }
-.card:hover, .card:focus { transform: translateY(-3px); border-color: #fff; outline: none; }
-.card .badge { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; font-size: 26px; font-weight: 900; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
-.card .name { font-weight: 900; font-size: 16px; }
-.card .tag { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 10px; background: var(--good); color: #002a12; }
-.card .tag.up { background: #7ad0ff; color: #00243a; }
-.card .about { font-size: 13px; opacity: 0.85; line-height: 1.3; }
-.card .key { font-size: 11px; opacity: 0.5; }
-@media (max-width: 560px) { .cards { grid-template-columns: 1fr; } .card { flex-direction: row; text-align: left; } .card .key { display: none; } .card .text { display: flex; flex-direction: column; gap: 3px; } }
-@media (min-width: 561px) { .card .text { display: contents; } }
+/* Buttons. Primary: the yellow action slab with a darker press edge. Secondary: a charcoal slab with a light rim so it
+   never melts into a dark background. */
+.primary, .secondary { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 0; padding: 0 22px; height: 52px; font-family: var(--display); text-transform: uppercase; clip-path: var(--para); --cut: 14px; transition: transform 0.06s, filter 0.06s; white-space: nowrap; }
+.primary { background: var(--y); color: var(--bg); font-weight: 900; font-size: 28px; letter-spacing: 0.06em; box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.22); padding-bottom: 3px; }
+.primary::after { content: ''; width: 0; height: 0; border-left: 12px solid currentColor; border-top: 8px solid transparent; border-bottom: 8px solid transparent; margin-left: 2px; }
+.secondary { background: #2a2c31; color: var(--ink); font-weight: 800; font-size: 18px; letter-spacing: 0.08em; height: 46px; --cut: 12px; box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.12), inset 0 -4px 0 rgba(0, 0, 0, 0.35); }
+.primary.no-arrow::after { display: none; }
+.primary:active, .secondary:active { transform: translateY(2px); filter: brightness(0.92); }
+.primary:disabled, .secondary:disabled { filter: grayscale(1) brightness(0.6); cursor: default; }
+.secondary.small { height: 36px; font-size: 15px; padding: 0 16px; }
+.secondary.danger { color: #ff8a80; }
 
+/* Segmented switches (settings): joined parallelograms, the picked one yellow. */
+.seg { display: flex; flex: none; }
+.seg button { height: 34px; min-width: 62px; padding: 0 14px; margin-left: -3px; border: 0; background: var(--soft); color: var(--ink); clip-path: var(--para); --cut: 8px; font: 800 15px var(--display); letter-spacing: 0.08em; text-transform: uppercase; }
+.seg button.on { background: var(--y); color: var(--bg); }
 
-.settings { margin: 14px 0 6px; display: flex; flex-direction: column; gap: 10px; text-align: left; }
-.settings .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; }
-.seg { display: flex; border: 1px solid var(--rim); border-radius: 10px; overflow: hidden; flex: none; }
-.seg button { border: 0; background: transparent; color: #fff; padding: 8px 11px; font-size: 13px; font-weight: 700; min-height: 36px; }
-.seg button.on { background: var(--accent); color: #1a0d00; }
+/* A parallelogram plate (chips and badges). */
+.plate { background: var(--plate); clip-path: var(--para); --cut: 9px; }
+/* Thin slanted meter: a track with a fill. */
+.meter { height: 6px; background: var(--track); transform: skewX(-20deg); overflow: hidden; }
+.meter > i, .meter > div { display: block; height: 100%; width: 0; background: var(--ink); transition: width 0.15s; }
 
-
-.panel h3 { margin: 14px 0 6px; font-size: 14px; text-transform: uppercase; letter-spacing: 1.5px; opacity: 0.8; }
-.panel h3 .slots { text-transform: none; letter-spacing: 0; font-weight: 600; opacity: 0.8; margin-left: 6px; }
-.unlocks { margin: 6px 0; font-weight: 800; color: var(--good); }
-
-.progress .row button.small { padding: 6px 12px; font-size: 13px; width: auto; margin: 0; }
-.progress .row button.danger { color: #ff8a80; border-color: #ff8a80; }
-
-.mdone { color: #3fe07a; font-weight: 800; }
-
-
+.unlocks { margin: 6px 0; font-weight: 700; color: var(--good); }
+.mdone { color: var(--good); font-weight: 700; }
 /* Police rank next to the level (garage) and on the results when it goes up. */
-.cops { color: #7ad0ff; font-weight: 800; }
+.cops { color: var(--mut); }
 
 /* Upright phone: cover the game and ask to turn it (the landscape lock can't work everywhere, e.g. iPhone). */
-#rotate { position: fixed; inset: 0; z-index: 50; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: #0a0720; text-align: center; padding: 24px; }
-#rotate b { font: 400 26px var(--display); font-style: italic; color: #fff; text-shadow: 0 0 10px var(--pink); }
-#rotate span { font-size: 14px; color: rgba(255, 255, 255, 0.7); }
-.rot-phone { width: 46px; height: 80px; border: 3px solid var(--neon); border-radius: 9px; box-shadow: 0 0 14px var(--neon); margin-bottom: 18px; animation: rot 1.8s ease-in-out infinite; }
+#rotate { position: fixed; inset: 0; z-index: 50; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: var(--bg); text-align: center; padding: 24px; }
+#rotate b { font: 900 30px var(--display); text-transform: uppercase; color: var(--ink); transform: skewX(-8deg); }
+#rotate span { font-size: 14px; color: var(--mut); }
+.rot-phone { width: 46px; height: 80px; border: 3px solid var(--y); border-radius: 9px; margin-bottom: 18px; animation: rot 1.8s ease-in-out infinite; }
 @keyframes rot { 0%, 25% { transform: rotate(0); } 55%, 100% { transform: rotate(-90deg); } }
 @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }

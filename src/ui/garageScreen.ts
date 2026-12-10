@@ -1,10 +1,11 @@
-import { CAR_IDS, CARS, GARAGE, POLICE_SKILL, WORLDS, WORLD_ORDER, type CarId, type WorldId } from '../sim/Tuning';
+import { CAR_IDS, CARS, GARAGE, POLICE_SKILL, WORLDS, WORLD_ORDER, type CarId } from '../sim/Tuning';
 import { missionText } from '../sim/missions';
 import { policeSkill, type CarUpgradeId, type RunOptions, type WeaponId } from '../sim/state';
 import {
   CAR_INFO, CAR_ORDER, MAX_LEVEL, WEAPON_INFO, WEAPON_ORDER, carPrice, weaponPrice, weaponState, worldOpen, xpToNext, type Profile,
 } from '../sim/garage';
 import type { Showroom } from '../world/Showroom';
+import { ICONS, fillIcons, type IconName } from './icons';
 
 /** What a garage button asks for: buy/upgrade a weapon, (un)equip one, upgrade the car, pick (buy) a car, pick a world. */
 export type GarageAct = { kind: 'weapon' | 'equip' | 'car' | 'pick' | 'world'; id: string };
@@ -12,13 +13,11 @@ export type GarageAct = { kind: 'weapon' | 'equip' | 'car' | 'pick' | 'world'; i
 /** The garage's three steps (Keval, 9 Dec 2026: option C, like a hill-climb game's garage in our look). */
 type Step = 'car' | 'tune' | 'world';
 const STEPS: Step[] = ['car', 'tune', 'world'];
-const NEXT_LABEL: Record<Step, string> = { car: 'Next: Tune-up ›', tune: 'Next: World ›', world: '' };
+const NEXT_LABEL: Record<Step, string> = { car: 'Tune-up', tune: 'World', world: '' };
 
 /** A quick horizontal swipe flips the carousel (px, ms); a slower drag on the car step turns the turntable. */
 const SWIPE_PX = 50;
 const SWIPE_MS = 350;
-/** The screen the garage is laid out for; larger ones zoom it. */
-const DESIGN = { w: 844, h: 390 };
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T;
 const pips = (n: number) => `<span class="pips">${Array.from({ length: MAX_LEVEL }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
@@ -27,37 +26,48 @@ const money = (n: number) => `$${n.toLocaleString('en-US')}`;
 /** The police rank for a player level (POLICE_SKILL.names by skill quarters). */
 export const policeName = (level: number) => POLICE_SKILL.names[Math.min(POLICE_SKILL.names.length - 1, Math.floor(policeSkill(level) * 4))];
 
-/** Upgrade pictures (flat neon, drawn here so there's nothing to load). */
+/** Upgrade pictures: one-colour line icons (CSS colours them), drawn here so there's nothing to load. */
+const line = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const PART_ICON: Record<CarUpgradeId, string> = {
-  engine: '<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="#ffe35c" stroke="#07051a" stroke-width="1"/></svg>',
-  grip: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#2a2a3a" stroke="#22e6ff" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="#b8c0d8"/></svg>',
-  turbo: '<svg viewBox="0 0 24 24"><path d="M12 2c3 4 7 7 7 12a7 7 0 0 1-14 0c0-3 2-5 3-7 1 2 2 3 3 3-1-3 0-6 1-8z" fill="#ff5f6d"/><path d="M12 12c2 2 3 3 3 5a3 3 0 0 1-6 0c0-2 2-3 3-5z" fill="#ffe35c"/></svg>',
-  health: '<svg viewBox="0 0 24 24"><path d="M12 21s-8-5-8-11a5 5 0 0 1 8-3 5 5 0 0 1 8 3c0 6-8 11-8 11z" fill="#ff2bd6"/></svg>',
-  armour: '<svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 6 4 9 8 11 4-2 8-5 8-11V5z" fill="#22e6ff" opacity=".85"/></svg>',
+  engine: line('<path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12z"/>'),
+  grip: line('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/>'),
+  turbo: line('<path d="M12 2.5c3 4 6 6.5 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3-1-3 0-5 0-7z"/>'),
+  health: line('<path d="M12 20.5s-8-5-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 6-8 11-8 11z"/>'),
+  armour: line('<path d="M12 2.5L4.5 5.5v5.5c0 5.5 3.5 8.5 7.5 10.5 4-2 7.5-5 7.5-10.5V5.5z"/>'),
 };
-const WEAPON_ICON = (c: string, t: string) => `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="${c}"/><text x="12" y="16.5" text-anchor="middle" font-size="12" fill="#07051a" font-family="sans-serif" font-weight="700">${t}</text></svg>`;
+const WEAPON_ICON = (t: string) => `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.2"/><text x="12" y="16.3" text-anchor="middle" font-size="11" fill="currentColor" font-family="sans-serif" font-weight="700">${t}</text></svg>`;
+/** What each part improves (the big title on the Tune-up step). */
+const PART_TITLE: Record<CarUpgradeId, string> = { engine: 'Top speed', grip: 'Grip', turbo: 'Turbo refill', health: 'Health', armour: 'Armour' };
+/** A short class for each car, shown under its name. */
+const CAR_CLASS: Record<CarId, string> = { getaway: 'All-rounder', zippy: 'Hatchback', brute: 'Muscle car', bolt: 'Supercar', rhino: 'Armoured truck' };
+/** Mission icons (from the HUD's icon set). */
+const MISSION_ICON: Record<string, IconName> = { takedowns: 'wreck', checkpoints: 'flag', drift: 'drift', smash: 'smash', grab: 'grab', stars: 'star', survive: 'clock', combo: 'bolt', cash: 'cash' };
 
-/** What an upgrade does at a level, for "now → next" on the big card. */
-function partEffect(id: CarUpgradeId, lvl: number): string {
+/** What an upgrade gives at a level, as a short value for "now → next" on the Tune-up step. */
+function partValue(id: CarUpgradeId, lvl: number): string {
   const per = GARAGE.car[id].per;
   const pct = (k: number) => `${Math.round(k * 100)}%`;
   switch (id) {
-    case 'health': return `+${per * lvl} health`;
-    case 'armour': return `${pct(per * lvl)} less damage`;
-    case 'engine': return `+${pct(per * lvl)} top speed`;
-    case 'grip': return `+${pct(per * lvl)} grip`;
-    case 'turbo': return `+${pct(per * lvl)}/s turbo refill`;
+    case 'health': return `+${per * lvl}`;
+    case 'armour': return `-${pct(per * lvl)}`;
+    case 'engine': case 'grip': return `+${pct(per * lvl)}`;
+    case 'turbo': return `+${pct(per * lvl)}/s`;
   }
 }
+
+/** A car's stat (0-100) from its multipliers, shown as a number and ten segments. */
+const statOf = (v: number) => Math.min(100, Math.round(v * 55));
+const segs = (n: number) => `<span class="segs">${Array.from({ length: 10 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
+const ico = (name: IconName) => `<i class="ico">${ICONS[name]}</i>`;
 
 /** One item on the Tune-up step: a car part, or (Heist mode) a weapon. */
 type TuneItem = { kind: 'part'; id: CarUpgradeId } | { kind: 'weapon'; id: WeaponId };
 
 /**
- * The garage (Neon Street, v0.30.0): three steps, Car → Tune-up → World, each a carousel with one big card in the
- * middle and its neighbours either side. Drive is on every step (Next only walks you on). The car step's big card is
- * see-through in the middle: the live 3D car on the turntable (`Showroom`) shows there; the side cards use pictures
- * the Showroom renders once per car.
+ * The garage (Night Shift, v0.32.0; three steps since v0.30.0): Car → Tune-up → World. Car: the live 3D car on the
+ * turntable (`Showroom`) with its name, class and stats beside it; arrows and a swipe change car. Tune-up: a parts
+ * list, the picked part's next level and its Upgrade button, the car slid to the right. World: a carousel of world
+ * pictures. Drive is on every step (Next only walks you on).
  */
 export class GarageScreen {
   private step: Step = 'car';
@@ -75,12 +85,9 @@ export class GarageScreen {
     $('#btn-gnext').addEventListener('click', () => this.go(STEPS[Math.min(2, STEPS.indexOf(this.step) + 1)]));
     $('#btn-gback').addEventListener('click', () => (this.step === 'car' ? this.missions(true) : this.go(STEPS[STEPS.indexOf(this.step) - 1])));
     $('#btn-missions-close').addEventListener('click', () => this.missions(false));
-    showroom.onThumb = () => this.step === 'car' && this.draw();
     this.bindSwipe($('#g-stage'));
-    // The layout is drawn for a landscape phone (844 × 390); bigger screens scale it all up together.
-    const fit = () => ($('#garage').style.zoom = String(Math.max(1, Math.min(innerHeight / DESIGN.h, innerWidth / DESIGN.w))));
-    addEventListener('resize', fit);
-    fit();
+    $('#garage .g-shade').addEventListener('click', () => this.missions(false));
+    fillIcons($('#garage'));
   }
 
   /** The car being looked at; Drive takes it if you own it. */
@@ -107,15 +114,17 @@ export class GarageScreen {
     }
     $('#garage .lvlnum').textContent = String(p.level);
     $('#garage .lvl').innerHTML = mode === 'chase' ? `Level ${p.level} <span class="cops">· Police: ${policeName(p.level)}</span>` : `Level ${p.level}`;
+    $('#garage .g-badge-count').textContent = String(p.missions.length);
     $('#garage .xpbar .fill').style.width = `${(p.xp / xpToNext(p.level)) * 100}%`;
     $('#garage .g-cash').textContent = p.cash.toLocaleString('en-US');
-    $('#garage .g-best').textContent = p.best ? `BEST ${p.best}` : '';
+    $('#garage .g-best b').textContent = p.best ? p.best.toLocaleString('en-US') : '';
     $('#garage .g-best').style.display = p.best ? '' : 'none';
     $('#garage .chase-tip').style.display = mode === 'chase' && p.runs < 3 ? '' : 'none';
     $('#garage .heist-tip').style.display = mode === 'heist' && p.runs < 3 ? '' : 'none';
     $('#g-missions').innerHTML = p.missions.map((m) => {
       const k = Math.min(1, m.progress / m.goal);
-      return `<div class="g-mission"><div class="g-mrow"><span>${missionText(m)}</span><b>$${m.reward}</b></div><div class="g-mbar"><div style="width:${k * 100}%"></div></div></div>`;
+      const done = k >= 1;
+      return `<div class="g-mission ${done ? 'done' : ''}">${ico(MISSION_ICON[m.kind] ?? 'flag')}<div class="g-mtext"><span>${missionText(m)}</span><div class="g-mbarrow"><div class="meter"><div style="width:${k * 100}%"></div></div><span>${Math.min(m.progress, m.goal)}/${m.goal}</span></div></div><b>$${m.reward}</b></div>`;
     }).join('');
     this.draw();
   }
@@ -128,6 +137,7 @@ export class GarageScreen {
 
   private missions(on: boolean): void {
     $('#g-missions-panel').classList.toggle('hidden', !on);
+    $('#garage .g-shade').classList.toggle('hidden', !on);
   }
 
   private tuneItems(): TuneItem[] {
@@ -152,81 +162,86 @@ export class GarageScreen {
     this.draw();
   }
 
-  /** Draws the step bar, the three cards, the dots and the bottom buttons. */
+  /** Draws the step bar, the step's content and the bottom buttons. */
   private draw(): void {
     if (!this.last) return;
-    const { p } = this.last;
     const at = STEPS.indexOf(this.step);
     document.querySelectorAll<HTMLButtonElement>('.g-steps button').forEach((b, i) => {
       b.classList.toggle('on', i === at);
       b.classList.toggle('done', i < at);
     });
     $('#garage').dataset.step = this.step;
-    $('#btn-gback').firstElementChild!.textContent = this.step === 'car' ? 'Missions' : '‹ Back';
+    $('#btn-gback').firstElementChild!.textContent = this.step === 'car' ? 'Missions' : this.step === 'tune' ? 'Car' : 'Tune-up';
+    $('#btn-gback').classList.toggle('g-backarrow', this.step !== 'car');
+    $('#garage .g-badge-count').style.display = this.step === 'car' ? '' : 'none';
     $('#btn-gnext').firstElementChild!.textContent = NEXT_LABEL[this.step];
     $('#btn-gnext').style.visibility = this.step === 'world' ? 'hidden' : '';
     this.showroom.show(this.viewed, this.kit());
+    this.showroom.frame(this.step);
 
-    let n = 0;
-    let i = 0;
-    let card: (k: number) => string;
-    if (this.step === 'car') {
-      n = CAR_IDS.length;
-      i = CAR_IDS.indexOf(this.viewed);
-      card = (k) => this.carCard(CAR_IDS[k], k === i);
-    } else if (this.step === 'tune') {
-      const items = this.tuneItems();
-      n = items.length;
-      i = this.tuneAt = Math.min(this.tuneAt, n - 1);
-      card = (k) => this.tuneCard(items[k], k === i);
-    } else {
-      n = WORLD_ORDER.length;
-      i = this.worldAt;
-      card = (k) => this.worldCard(WORLD_ORDER[k], k === i);
-    }
-    const prev = (i - 1 + n) % n;
-    const next = (i + 1) % n;
-    $('#g-row').innerHTML = `<div class="g-side" data-flip="-1">${card(prev)}</div>${card(i)}<div class="g-side" data-flip="1">${card(next)}</div>`;
-    $('#garage .g-dots').innerHTML = Array.from({ length: n }, (_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('');
-    $('#g-row').querySelectorAll<HTMLElement>('[data-flip]').forEach((el) => el.addEventListener('click', () => this.flip(Number(el.dataset.flip))));
-    $('#g-row').querySelectorAll<HTMLButtonElement>('.g-mid [data-kind]').forEach((b) =>
+    const row = $('#g-row');
+    if (this.step === 'car') row.innerHTML = this.carStep();
+    else if (this.step === 'tune') row.innerHTML = this.tuneStep();
+    else row.innerHTML = this.worldStep();
+    row.querySelectorAll<HTMLElement>('[data-flip]').forEach((el) => el.addEventListener('click', () => this.flip(Number(el.dataset.flip))));
+    row.querySelectorAll<HTMLElement>('[data-at]').forEach((el) => el.addEventListener('click', () => { this.tuneAt = Number(el.dataset.at); this.draw(); }));
+    row.querySelectorAll<HTMLButtonElement>('[data-kind]').forEach((b) =>
       b.addEventListener('click', () => this.last!.act({ kind: b.dataset.kind as GarageAct['kind'], id: b.dataset.id! })),
     );
-    void p;
   }
 
-  /** The big card's action button: skewed with the card (its edges parallel to the card's border). */
-  private button(label: string, cls: string, act?: { kind: GarageAct['kind']; id: string }, disabled = false): string {
+  /** A yellow action button (Buy, Select, Upgrade). */
+  private button(label: string, act?: { kind: GarageAct['kind']; id: string }, disabled = false, quiet = false): string {
     const data = act ? ` data-kind="${act.kind}" data-id="${act.id}"` : '';
-    return `<button class="g-cta ${cls}"${data}${disabled ? ' disabled' : ''}><span>${label}</span></button>`;
+    return `<button class="${quiet ? 'secondary' : 'primary'} g-cta"${data}${disabled ? ' disabled' : ''}>${label}</button>`;
   }
 
-  private carCard(id: CarId, mid: boolean): string {
+  /** Car step: name, class, stats and Buy / Select on the left; the car itself is the 3D one on the turntable. */
+  private carStep(): string {
     const p = this.last!.p;
+    const id = this.viewed;
     const c = CARS[id];
     const own = p.cars.includes(id);
-    const bar = (label: string, v: number) => `<div class="g-stat"><span>${label}</span><i><b style="width:${Math.min(100, v * 55)}%"></b></i></div>`;
-    const stats = bar('Speed', (c.speed + c.accel) / 2) + bar('Handling', c.turn) + bar('Tough', (c.hp + c.mass) / 2);
-    let cta: string;
-    if (p.carId === id) cta = this.button('Driving this', 'ok');
-    else if (own) cta = this.button('Select', 'go', { kind: 'pick', id });
-    else cta = this.button(`Buy ${money(c.price)}`, 'buy', { kind: 'pick', id }, p.cash < c.price);
-    const pic = this.showroom.thumb(id, this.kit());
-    // The big card leaves its middle clear for the live 3D car on the turntable.
-    const look = mid ? '<div class="g-hole"></div>' : `<div class="g-pic">${pic ? `<img src="${pic}" alt="" class="${own || p.cash >= c.price ? '' : 'dim'}">` : ''}</div>`;
-    return `<div class="g-card ${mid ? 'g-mid g-carmid' : ''}"><div class="g-head"><b>${c.name}</b>${own ? '<em class="own">Owned</em>' : ''}</div><div class="g-about">${c.about}</div>${look}<div class="g-stats">${stats}</div>${cta}</div>`;
+    const at = CAR_IDS.indexOf(id);
+    const next = CAR_IDS[(at + 1) % CAR_IDS.length];
+    $('#garage .g-nextname').textContent = CARS[next].name;
+    $('#garage .g-dots').innerHTML = CAR_IDS.map((_, k) => `<i class="${k === at ? 'on' : ''}"></i>`).join('');
+    const stat = (label: string, v: number) => {
+      const n = statOf(v);
+      return `<div class="g-stat"><span>${label}</span>${segs(Math.round(n / 10))}<b>${n}</b></div>`;
+    };
+    const tag = p.carId === id ? '<span class="g-tag">Driving</span>' : own ? '<span class="g-tag">Owned</span>' : '';
+    let cta = '';
+    if (p.carId !== id) cta = own ? this.button('Select', { kind: 'pick', id }) : this.button(`Buy ${money(c.price)}`, { kind: 'pick', id }, p.cash < c.price);
+    return `<section class="g-info"><div class="g-kicker">Car ${at + 1}/${CAR_IDS.length}${tag}</div><h1>${c.name}</h1><div class="g-class">${CAR_CLASS[id]}</div>
+      <div class="g-stats">${stat('Speed', (c.speed + c.accel) / 2)}${stat('Handling', c.turn)}${stat('Tough', (c.hp + c.mass) / 2)}</div>${cta}</section>`;
   }
 
-  private tuneCard(item: TuneItem, mid: boolean): string {
+  /** Tune-up step: the parts list (and weapons in Heist), and what the picked one does next. */
+  private tuneStep(): string {
+    const p = this.last!.p;
+    const items = this.tuneItems();
+    const i = (this.tuneAt = Math.min(this.tuneAt, items.length - 1));
+    const rows = items.map((it, k) => {
+      const lvl = it.kind === 'part' ? p.car[it.id] : p.weapons[it.id] ?? 0;
+      const icon = it.kind === 'part' ? PART_ICON[it.id] : WEAPON_ICON(WEAPON_INFO[it.id].icon);
+      const name = it.kind === 'part' ? CAR_INFO[it.id].name.replace('Max ', '') : WEAPON_INFO[it.id].name;
+      return `<button class="g-part ${k === i ? 'on' : ''}" data-at="${k}"><i class="ico">${icon}</i><b>${name}</b>${pips(lvl)}</button>`;
+    }).join('');
+    return `<div class="g-parts">${rows}</div><section class="g-detail">${this.tuneDetail(items[i])}</section>`;
+  }
+
+  private tuneDetail(item: TuneItem): string {
     const p = this.last!.p;
     if (item.kind === 'part') {
       const id = item.id;
       const lvl = p.car[id];
       const price = carPrice(p, id);
-      const info = CAR_INFO[id];
-      const cta = price === null ? this.button('Maxed out', 'ok') : this.button(mid ? `Upgrade ${money(price)}` : money(price), 'buy', { kind: 'car', id }, p.cash < price);
-      const change = mid ? `<div class="g-change">${price === null ? partEffect(id, lvl) : `${partEffect(id, lvl)} → <b>${partEffect(id, lvl + 1)}</b>`}</div>` : '';
-      return `<div class="g-card ${mid ? 'g-mid' : ''}"><div class="g-head"><b>${info.name}</b><em>LV ${lvl}/${MAX_LEVEL}</em></div><div class="g-icon">${PART_ICON[id]}</div><div class="g-about">${info.about}</div>${change}${pips(lvl)}${cta}</div>`;
+      const change = price === null
+        ? `<div class="g-change"><em>${partValue(id, lvl)}</em></div>`
+        : `<div class="g-change"><s>${partValue(id, lvl)}</s>${ico('chevron')}<em>${partValue(id, lvl + 1)}</em></div>`;
+      const cta = price === null ? this.button('Maxed out', undefined, true, true) : this.button(`Upgrade ${money(price)}`, { kind: 'car', id }, p.cash < price);
+      return `<div class="g-kicker">${CAR_INFO[id].name} · LV ${lvl}/${MAX_LEVEL}</div><h2>${PART_TITLE[id]}</h2>${change}<div class="g-about">${CAR_INFO[id].about}</div>${cta}`;
     }
     const id = item.id;
     const info = WEAPON_INFO[id];
@@ -234,19 +249,32 @@ export class GarageScreen {
     const price = weaponPrice(p, id);
     const on = p.equipped.includes(id);
     let cta: string;
-    if (state === 'locked') cta = this.button(`Level ${GARAGE.weapons[id].unlock}`, 'no', undefined, true);
-    else if (state === 'buy') cta = this.button(`Buy ${money(price!)}`, 'buy', { kind: 'weapon', id }, p.cash < price!);
-    else cta = this.button(on ? 'Equipped' : 'Equip', on ? 'ok' : 'go', { kind: 'equip', id }) + (price !== null && mid ? this.button(`Upgrade ${money(price)}`, 'buy', { kind: 'weapon', id }, p.cash < price) : '');
-    return `<div class="g-card ${mid ? 'g-mid' : ''}"><div class="g-head"><b>${info.name}</b><em>LV ${p.weapons[id] ?? 0}/${MAX_LEVEL}</em></div><div class="g-icon">${WEAPON_ICON(info.colour, info.icon)}</div><div class="g-about">${info.about}</div>${pips(p.weapons[id] ?? 0)}${cta}</div>`;
+    if (state === 'locked') cta = this.button(`Level ${GARAGE.weapons[id].unlock}`, undefined, true, true);
+    else if (state === 'buy') cta = this.button(`Buy ${money(price!)}`, { kind: 'weapon', id }, p.cash < price!);
+    else cta = this.button(on ? 'Equipped' : 'Equip', { kind: 'equip', id }, false, on) + (price !== null ? this.button(`Upgrade ${money(price)}`, { kind: 'weapon', id }, p.cash < price) : '');
+    return `<div class="g-kicker">Weapon · LV ${p.weapons[id] ?? 0}/${MAX_LEVEL}</div><h2>${info.name}</h2><div class="g-about">${info.about}</div>${cta}`;
   }
 
-  private worldCard(id: WorldId, mid: boolean): string {
+  /** World step: the picked world big in the middle, its neighbours either side. */
+  private worldStep(): string {
     const p = this.last!.p;
+    const n = WORLD_ORDER.length;
+    const i = this.worldAt;
+    const id = WORLD_ORDER[i];
     const w = WORLDS[id];
-    const open = worldOpen(p, id);
-    const line = open ? w.about : `Unlocks at level ${w.level}`;
-    const tag = mid ? (open ? '<em class="own">Driving here</em>' : '<em class="lock">Locked</em>') : '';
-    return `<div class="g-card g-world ${mid ? 'g-mid' : ''}"><img src="worlds/${id}.jpg" alt="" class="${open ? '' : 'dim'}"><div class="g-head"><b>${w.name}</b>${tag}</div><div class="g-about">${line}</div></div>`;
+    ($('#garage .g-scene') as HTMLElement).style.backgroundImage = `url(worlds/${id}.jpg)`;
+    const card = (k: number, flip: number) => {
+      const wid = WORLD_ORDER[(k + n) % n];
+      const wd = WORLDS[wid];
+      const open = worldOpen(p, wid);
+      const mid = flip === 0;
+      const lock = open ? '' : `<div class="g-lock">${ico('lock')}<span>Level ${wd.level}</span></div>`;
+      const tag = mid && open ? '<span class="g-tag y">Selected</span>' : '';
+      const about = mid ? `<span>${open ? wd.about : `Unlocks at level ${wd.level}`}</span>` : '';
+      return `<div class="g-world ${mid ? 'g-mid' : ''} ${open ? '' : 'locked'}"${mid ? '' : ` data-flip="${flip}"`}><img src="worlds/${wid}.jpg" alt="">${lock}${tag}<div class="g-wname"><b>${wd.name}</b>${about}</div></div>`;
+    };
+    const grip = w.grip >= 1 ? 'Normal' : w.grip >= 0.9 ? 'Sandy' : 'Slippery';
+    return `<div class="g-worlds">${card(i - 1, -1)}${card(i, 0)}${card(i + 1, 1)}</div><div class="g-wmeta"><span>World <b>${i + 1}/${n}</b></span><span>Grip <b>${grip}</b></span><span>Unlocks <b>Level ${w.level}</b></span></div>`;
   }
 
   /** On the Car step a slow drag turns the turntable; on every step a quick flick flips the carousel. */

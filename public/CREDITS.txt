@@ -1,7 +1,7 @@
 Getaway: third-party assets and their licences
 
-Font: Russo One by Jovanny Lemonad. SIL Open Font License 1.1 (https://openfontlicense.org).
-  Source: Google Fonts, via the Fontsource package (src/ui/fonts/russo-one-latin-400-normal.woff2).
+Font: Saira Condensed by The Saira Project Authors (Omnibus-Type). SIL Open Font License 1.1 (https://openfontlicense.org).
+  Source: Google Fonts (src/ui/fonts/saira-condensed-latin-*.woff2, public/fonts/). Licence: src/ui/fonts/OFL-Saira.txt.
 
 Car models: Car Kit by Kenney (www.kenney.nl). Creative Commons CC0 1.0. Licence: public/models/car-kit/License.txt.
   Used: sedan, sedan-sports, hatchback-sports, race-future, suv-luxury, police, van, box, cone, debris pieces.

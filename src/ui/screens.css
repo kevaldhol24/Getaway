@@ -1,78 +1,58 @@
-/* Results and pause/settings (UI step 3, Neon Street, v0.21.0). Landscape phone first: both fit a 360 px tall screen
-   without scrolling (settings scroll only if they must). */
+/* Results and pause/settings, Night Shift look (v0.32.0). Drawn for 844 x 390 and scaled with --fit; both fit a short
+   landscape phone without scrolling (a settings tab scrolls only if it must). */
 
-#busted, #pause { background: rgba(5, 3, 18, 0.62); }
-#busted .r-wrap { width: min(720px, 100%); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; align-items: center; gap: 10px; font-family: var(--display); font-style: italic; }
-.r-title { font-size: 46px; letter-spacing: 4px; text-transform: uppercase; line-height: 1; }
+#busted { background: rgba(12, 12, 14, 0.84); font-family: var(--display); }
+#pause { background: rgba(10, 10, 12, 0.86); font-family: var(--display); }
+.r-wrap, .p-wrap { position: absolute; inset: 0; }
 
-/* Stat tiles: a row of slanted glass tiles. */
-.r-tiles { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-.r-tile { width: 112px; padding: 7px 6px 6px; text-align: center; background: var(--glass); border: 1.5px solid var(--glass-rim); box-shadow: var(--glow); transform: skewX(var(--slant)); animation: tile-in 0.35s ease-out backwards; }
-.r-tile > * { display: block; transform: skewX(calc(-1 * var(--slant))); }
-.r-tile b { font-weight: 400; font-size: 22px; color: #fff; text-shadow: 0 0 8px var(--neon); line-height: 1.1; }
-.r-tile span { font: 600 11px system-ui, sans-serif; color: rgba(255, 255, 255, 0.7); margin-top: 2px; }
+/* Results: what happened and the run's numbers on the left; cash, score and XP on the right; buttons along the bottom. */
+.r-left { position: absolute; left: max(34px, env(safe-area-inset-left)); top: calc(26px + (100% - 390px) / 2); width: 380px; display: flex; flex-direction: column; gap: 8px; }
+.r-cause { align-self: flex-start; height: 24px; padding: 0 12px; background: var(--red); color: #fff; clip-path: var(--para); --cut: 7px; display: inline-flex; align-items: center; font-weight: 900; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; }
+.r-cause:empty { display: none; }
+.r-title { font-size: 80px; }
+.r-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.r-tile { background: #1c1d21; clip-path: var(--para); --cut: 10px; padding: 8px 16px; display: flex; flex-direction: column; gap: 1px; animation: tile-in 0.35s ease-out backwards; }
+.r-tile span { font-weight: 800; font-size: 11px; letter-spacing: 0.14em; color: var(--mut); text-transform: uppercase; white-space: nowrap; }
+.r-tile b { font-weight: 900; font-size: 24px; line-height: 1.1; }
+.r-tile.r-stars { grid-column: span 2; }
 .r-tile:nth-child(2) { animation-delay: 0.05s; } .r-tile:nth-child(3) { animation-delay: 0.1s; } .r-tile:nth-child(4) { animation-delay: 0.15s; } .r-tile:nth-child(5) { animation-delay: 0.2s; }
-@keyframes tile-in { from { opacity: 0; transform: skewX(var(--slant)) translateY(10px); } }
-.r-stars b { display: flex !important; justify-content: center; gap: 1px; height: 24px; align-items: center; }
-.r-stars i { width: 17px; height: 17px; color: rgba(255, 255, 255, 0.14); }
+@keyframes tile-in { from { opacity: 0; transform: translateY(10px); } }
+.r-stars b { display: flex !important; gap: 2px; height: 26px; align-items: center; }
+.r-stars i { width: 20px; height: 20px; color: rgba(255, 255, 255, 0.25); }
 .r-stars i svg { width: 100%; height: 100%; display: block; }
-.r-stars i.on { color: var(--pink); filter: drop-shadow(0 0 4px var(--pink)); }
+.r-stars i.on { color: var(--y); }
 
-/* Cash (big gold count-up) and score with a NEW BEST tag. */
-.r-main { display: flex; gap: 34px; align-items: flex-end; justify-content: center; }
-.r-cash, .r-score { display: flex; flex-direction: column; align-items: center; }
-.r-main span { font: 600 12px system-ui, sans-serif; letter-spacing: 2px; text-transform: uppercase; color: rgba(255, 255, 255, 0.7); }
-.r-cash b { font-weight: 400; font-size: 40px; line-height: 1.05; color: var(--gold); text-shadow: 0 0 12px rgba(255, 227, 92, 0.7); font-variant-numeric: tabular-nums; }
-.r-score b { font-weight: 400; font-size: 26px; line-height: 1.1; color: #fff; text-shadow: 0 0 8px var(--neon); font-variant-numeric: tabular-nums; }
-.r-best { font-style: italic; font-size: 11px; letter-spacing: 2px; color: var(--outline); background: var(--lime); padding: 2px 8px; transform: skewX(var(--slant)); box-shadow: 0 0 10px var(--lime); margin-top: 3px; }
-
-/* XP: level diamond, bar filling, XP gained, LEVEL UP badge. */
-.r-xp { display: flex; align-items: center; gap: 16px; margin-top: 2px; }
-.r-xp .g-badge { width: 34px; height: 34px; }
-.r-xp .g-badge span { font-size: 16px; }
-.r-xpbar { width: min(280px, 40vw); height: 12px; background: rgba(255, 255, 255, 0.1); transform: skewX(-20deg); overflow: hidden; }
-.r-xpbar .fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--pink), var(--neon)); box-shadow: 0 0 10px var(--neon); transition: width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.r-xpgain { font-weight: 400; font-size: 16px; color: var(--neon); text-shadow: 0 0 8px var(--neon); }
-.r-levelup { font-style: italic; font-size: 14px; letter-spacing: 2px; padding: 3px 10px; color: #fff; background: var(--pink); box-shadow: 0 0 14px var(--pink); transform: skewX(var(--slant)); animation: lvl-pulse 0.7s 1.2s ease-in-out infinite alternate backwards; }
-@keyframes lvl-pulse { from { transform: skewX(var(--slant)) scale(1); } to { transform: skewX(var(--slant)) scale(1.12); } }
-
-#busted .unlocks { font: 700 13px/1.5 system-ui, sans-serif; font-style: normal; text-align: center; margin: 0; }
+.r-right { position: absolute; right: max(34px, env(safe-area-inset-right)); top: calc(30px + (100% - 390px) / 2); width: 340px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.r-label { font-weight: 800; font-size: 14px; letter-spacing: 0.16em; color: var(--mut); text-transform: uppercase; }
+.r-cashnum { font-weight: 900; font-size: 74px; line-height: 0.9; color: var(--y); transform: skewX(-8deg); font-variant-numeric: tabular-nums; }
+.r-score { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.r-score b { font-weight: 900; font-size: 26px; }
+.r-best { height: 22px; padding: 0 10px; background: var(--ink); color: var(--bg); clip-path: var(--para); --cut: 6px; display: inline-flex; align-items: center; font-style: normal; font-weight: 900; font-size: 12px; letter-spacing: 0.12em; }
+.r-xp { display: flex; align-items: center; gap: 10px; margin-top: 12px; width: 100%; }
+.r-badge { width: 40px; height: 34px; background: var(--y); color: var(--bg); clip-path: var(--para); --cut: 8px; display: grid; place-items: center; font-weight: 900; font-size: 20px; flex: none; }
+.r-xpbar { flex: 1; height: 8px; }
+.r-xpbar .fill { transition: width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.r-xpgain { font-weight: 900; font-size: 18px; white-space: nowrap; }
+.r-levelup { align-self: flex-end; font-style: normal; font-weight: 900; font-size: 14px; letter-spacing: 0.14em; padding: 3px 12px; color: var(--bg); background: var(--y); clip-path: var(--para); --cut: 7px; animation: lvl-pulse 0.7s 1.2s ease-in-out infinite alternate backwards; }
+@keyframes lvl-pulse { from { transform: scale(1); } to { transform: scale(1.1); } }
+#busted .unlocks { font: 600 12px/1.45 var(--font); text-align: right; margin: 4px 0 0; max-height: 72px; overflow: hidden; }
 #busted .unlocks:empty { display: none; }
 
-/* Two buttons side by side: the quiet one left, the main action right (thumb side). */
-.r-buttons { display: flex; gap: 14px; width: min(460px, 100%); margin-top: 4px; }
-.r-buttons button { flex: 1; margin: 0; }
-.r-buttons .primary { flex: 1.4; }
+/* Buttons along the bottom: the quiet one first, the main action on the right (thumb side). */
+.r-buttons { position: absolute; left: max(34px, env(safe-area-inset-left)); right: max(34px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); display: flex; align-items: flex-end; gap: 10px; }
+.r-gap { flex: 1; }
+.r-buttons .primary { min-width: 200px; height: 56px; }
+#btn-again { min-width: 230px; }
 
-/* Pause / settings: a wide glass panel; the switches in two columns so it fits a landscape phone. */
-#pause .panel { max-width: 760px; padding: 14px 22px 16px; }
-#pause .pause-title { font-size: 30px; letter-spacing: 3px; text-transform: uppercase; }
-#pause .settings { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 26px; margin: 10px 0 12px; }
-#pause .settings h3, #pause .settings .progress { grid-column: 1 / -1; }
-#pause .settings h3 { margin: 6px 0 0; font: 400 13px var(--display); font-style: italic; letter-spacing: 2px; color: var(--neon); text-shadow: 0 0 8px rgba(34, 230, 255, 0.6); opacity: 1; }
-#pause .settings h3 .slots { font: 600 11px system-ui, sans-serif; color: rgba(255, 255, 255, 0.55); letter-spacing: 0; text-shadow: none; }
-#pause .settings .row { font: 600 13px system-ui, sans-serif; color: rgba(255, 255, 255, 0.88); }
-#pause .progress { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 26px; }
-#pause .progress h3 { grid-column: 1 / -1; }
-#pause .r-buttons { margin: 0 auto; }
-.seg { border: 1.5px solid var(--glass-rim); border-radius: 0; transform: skewX(var(--slant)); box-shadow: var(--glow); background: var(--glass); }
-.seg button { font: 400 13px var(--display); font-style: italic; min-height: 32px; padding: 6px 11px; }
-.seg button.on { background: var(--pink); color: #fff; box-shadow: 0 0 12px rgba(255, 43, 214, 0.6); }
-.progress .row button.small { font-size: 13px; padding: 6px 12px; }
-
-@media (max-width: 600px) {
-  #pause .settings, #pause .progress { grid-template-columns: 1fr; }
-}
-@media (max-height: 420px) {
-  #pause .panel { padding: 8px 20px 10px; }
-  #pause .pause-title { font-size: 24px; }
-  #pause .settings { gap: 5px 26px; margin: 6px 0 8px; }
-  #pause .settings h3 { margin-top: 2px; }
-  .seg button { min-height: 28px; padding: 4px 10px; }
-  #pause .r-buttons .primary, #pause .r-buttons .secondary { padding: 8px; font-size: 18px; }
-}
-@media (max-height: 380px) {
-  .r-title { font-size: 38px; }
-  .r-cash b { font-size: 34px; }
-  .r-tile { padding: 5px 6px 4px; }
-}
+/* Pause / settings: title, tabs down the left, the tab's switches on the right. */
+.pause-title { position: absolute; left: max(34px, env(safe-area-inset-left)); top: calc(22px + (100% - 390px) / 2); font-size: 44px; }
+.p-tabs { position: absolute; left: max(30px, env(safe-area-inset-left)); top: calc(86px + (100% - 390px) / 2); display: flex; flex-direction: column; gap: 4px; }
+.p-tabs button { position: relative; height: 40px; width: 150px; border: 0; text-align: left; padding: 0 16px; background: transparent; color: var(--mut); clip-path: var(--para); --cut: 8px; font-weight: 800; font-size: 17px; letter-spacing: 0.1em; text-transform: uppercase; }
+.p-tabs button.on { background: #3a3220; color: var(--ink); }
+.p-tabs button.on::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 12px; background: var(--y); clip-path: polygon(8px 0, 12px 0, 4px 100%, 0 100%); }
+#pause[data-from='run'] .p-tabs button[data-tab='progress'] { display: none; }
+.settings { position: absolute; left: 210px; right: max(34px, env(safe-area-inset-right)); top: calc(80px + (100% - 390px) / 2); bottom: calc(90px + (100% - 390px) / 2); overflow-y: auto; scrollbar-width: thin; }
+.p-panel { display: none; flex-direction: column; }
+.p-panel.on { display: flex; }
+.settings .row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 42px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); font: 600 14px var(--font); color: var(--ink); }
+.p-note { font-weight: 800; font-size: 12px; letter-spacing: 0.14em; color: var(--mut); text-transform: uppercase; padding: 4px 0 6px; }

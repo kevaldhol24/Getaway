@@ -13,6 +13,13 @@ export type SettingsFrom = 'run' | 'garage';
 export function settingsMenu(settings: Settings, profile: Profile, hud: Hud, onChange: (key: string, value: unknown) => void = () => {}): { open: (from: SettingsFrom) => void } {
   const pauseEl = document.getElementById('pause')!;
 
+  // Tabs: Camera, Game, Experiments, Progress (Progress only from the garage).
+  const tab = (name: string) => {
+    pauseEl.querySelectorAll<HTMLElement>('.p-tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
+    pauseEl.querySelectorAll<HTMLElement>('.p-panel').forEach((el) => el.classList.toggle('on', el.dataset.tab === name));
+  };
+  pauseEl.querySelectorAll<HTMLElement>('.p-tabs button').forEach((b) => b.addEventListener('click', () => tab(b.dataset.tab!)));
+
   const sync = () =>
     document.querySelectorAll<HTMLElement>('.seg').forEach((seg) => {
       const key = seg.dataset.key as keyof Settings;
@@ -61,9 +68,10 @@ export function settingsMenu(settings: Settings, profile: Profile, hud: Hud, onC
     pauseEl.dataset.from = from;
     pauseEl.querySelector('.pause-title')!.textContent = from === 'run' ? 'Paused' : 'Settings';
     document.getElementById('btn-resume')!.textContent = from === 'run' ? 'Resume' : 'Close';
+    document.getElementById('btn-resume')!.classList.toggle('no-arrow', from !== 'run');
     document.getElementById('btn-quit')!.style.display = from === 'run' ? '' : 'none';
-    // Resetting progress only from the garage, never mid-run.
-    (pauseEl.querySelector('.progress') as HTMLElement).style.display = from === 'garage' ? '' : 'none';
+    // Resetting progress only from the garage, never mid-run (its tab is hidden by CSS when from = run).
+    tab('camera');
     sync();
     hud.show('pause');
   };

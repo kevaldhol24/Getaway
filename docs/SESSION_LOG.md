@@ -13,6 +13,29 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-10: Night Shift look for every screen (v0.32.0)
+
+- Done: Keval found the Neon Street look "AI slop", not professional. Three restrained directions went on a design
+  canvas (light Pit Board, dark Night Shift, cartoon Toy Box); he picked Night Shift and asked to see every screen "like
+  a game, not a website". Mock-ups of all screens with real game captures behind them, his comments applied, then built:
+  charcoal plates, one police-tape yellow, white values, grey labels, parallelogram chips and buttons with a press edge,
+  Saira Condensed (bundled, OFL) instead of Russo One, no glows. Garage: new dark showroom scene (grey turntable, light
+  pool painted into the floor, slatted wall); Car step = name, class, stats with the number right by its bar, Buy/Select,
+  arrows either side of the car (car smaller and right of middle); Tune-up = parts list, the picked part's now → next
+  and Upgrade, the car slides to the right; World = picture carousel; Missions = a sheet from the right. HUD: dark plates
+  in the corners, BUSTING moved to the top middle (Keval), speedometer moved under the goal chip, turbo rings yellow.
+  Results: cause chip + title + tiles left, cash / score / XP right. Pause: tabs (Camera, Game, Experiments, Progress).
+  Loading and rotate screens restyled. Every screen scales with the device: `--fit` (src/core/fit.ts) = min(h/390,
+  w/844) clamped 0.8-2.2, applied with CSS `zoom` on `.fit` parts; middle content re-centres on taller screens.
+- Checked: screenshots at 844x390, 740x360, 1024x768 and 1366x768 (garage steps, HUD calm and wanted, results, pause).
+  `npm run build` OK. Sim untouched.
+- Decided: Night Shift look; BUSTING in the top middle; speedo top right; fit scaling (DECISIONS).
+- Unfinished: "Double cash" on results was in the mock-up only (ads aren't built). Heist weapon rows in Tune-up not
+  checked by eye. CSS `zoom` needs Firefox 126+ (all current phones are fine).
+- Build: branch `claude/project-thread-9j3x02` (live on Pages once merged to main). Screenshots in project files
+  `getaway/v0.32/`. Design canvas: https://claude.ai/artifact/KScP5EVkNYPYBCsEMw7g1c
+- Pick up here: Keval's verdict on his phone; small tuning of sizes per his comments.
+
 ## 2026-12-09: Pebble bumps (v0.31.0)
 
 - Done: Keval found it hard to tell which things on the map hit the car and which you drive through. Now every world

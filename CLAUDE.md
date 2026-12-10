@@ -68,7 +68,10 @@ Use the `session-end` skill for this. A session that doesn't update the docs lea
 - **No instant deaths:** every shot is marked on the ground first; nothing kills from full health in one hit
   (lakes are the one exception, Keval's call: driving into water drowns you).
 - Police never spawn on screen; police off screen light the screen edge red/blue, pickups get edge arrows. Keep the
-  top and bottom middle of the screen free of HUD (that's where you look).
+  top and bottom middle of the screen free of HUD (that's where you look); the one exception is the BUSTING meter, top
+  middle (Keval, 10 Dec 2026).
+- UI look: Night Shift (charcoal, one yellow, parallelograms, Saira Condensed). Screens are drawn for 844 x 390 and
+  scaled with `--fit` (`src/core/fit.ts`); use `.fit` or `calc(var(--fit) * Npx)` for anything new.
 
 ## Code rules
 
