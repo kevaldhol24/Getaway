@@ -2,9 +2,9 @@ import { inWater } from '../sim/lakes';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Obstacle, Run } from '../sim/state';
-import { WORLD, type WorldId } from '../sim/Tuning';
+import { RAMPS, WORLD, type WorldId } from '../sim/Tuning';
 import { cellSeed, mulberry32 } from '../util/rng';
-import { kenneyReady, natureModel } from './kenney';
+import { junkModel, kenneyReady, natureModel } from './kenney';
 import { WORLD_LOOKS } from './worlds';
 
 /**
@@ -33,6 +33,7 @@ export function natureGeometry(world: WorldId, slot: string): THREE.BufferGeomet
   const kind = slot.replace(/\d/g, '');
   const name = kind === 'tree' ? look.trees[i] : kind === 'stone' ? look.stones[i] : look.plants[i];
   if (!name) return null;
+  if (name.startsWith('junk:')) return junkModel(name.slice(5));
   const k = kind === 'tree' ? TREE_SCALE : kind === 'stone' ? STONE_SCALE : PLANT_SCALE;
   return natureModel(name, world, look.paint, look.snowTop, k, kind === 'stone' ? k * STONE_HEIGHT : k);
 }
@@ -103,4 +104,36 @@ export function patches(run: Run, out: (c: number, x: number, z: number, rot: nu
       if (!inWater(run, x, z)) out(c, x, z, rot, size);
     }
   }
+}
+
+/**
+ * A jump ramp (src/sim/ramps.ts): a steel wedge RAMPS.length x RAMPS.width, rising along +x to RAMPS.height, with
+ * a yellow and black lip so you can see which way it faces. Vertex colours, one geometry for every ramp.
+ */
+export function rampGeometry(): THREE.BufferGeometry {
+  const { length: L, width: W, height: H } = RAMPS;
+  const parts: THREE.BufferGeometry[] = [];
+  const steel = new THREE.Color(0x8a9096), side = new THREE.Color(0x5a6066), yellow = new THREE.Color(0xffc629), black = new THREE.Color(0x222222);
+  const tri = (pts: number[][], c: THREE.Color) => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pts.flat(), 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(pts.flatMap(() => [c.r, c.g, c.b]), 3));
+    g.computeVertexNormals();
+    parts.push(g);
+  };
+  const quad = (a: number[], b: number[], c: number[], d: number[], col: THREE.Color) => { tri([a, b, c], col); tri([a, c, d], col); };
+  const lip = 0.7; // the striped band at the top end (m)
+  const y = (x: number) => ((x + L / 2) / L) * H;
+  // Top: steel, then stripes across the lip.
+  quad([-L / 2, 0, W / 2], [L / 2 - lip, y(L / 2 - lip), W / 2], [L / 2 - lip, y(L / 2 - lip), -W / 2], [-L / 2, 0, -W / 2], steel);
+  const n = 6;
+  for (let i = 0; i < n; i++) {
+    const z0 = W / 2 - (i * W) / n, z1 = W / 2 - ((i + 1) * W) / n;
+    quad([L / 2 - lip, y(L / 2 - lip), z0], [L / 2, H, z0], [L / 2, H, z1], [L / 2 - lip, y(L / 2 - lip), z1], i % 2 ? black : yellow);
+  }
+  // Sides and the back face.
+  tri([[-L / 2, 0, W / 2], [L / 2, 0, W / 2], [L / 2, H, W / 2]], side);
+  tri([[-L / 2, 0, -W / 2], [L / 2, H, -W / 2], [L / 2, 0, -W / 2]], side);
+  quad([L / 2, 0, W / 2], [L / 2, 0, -W / 2], [L / 2, H, -W / 2], [L / 2, H, W / 2], side);
+  return mergeGeometries(parts)!;
 }

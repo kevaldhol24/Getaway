@@ -192,3 +192,77 @@ function loadPalette(url: string): Promise<ImageData> {
     img.src = url;
   });
 }
+
+/**
+ * Junkyard scrap from the Car Kit, for worlds.ts names that start with `junk:`. At scale 1 a pile fills a rock's hit
+ * circle (1.4 m) and a tyre stack a tree's (1.1 m), like the Nature Kit models do. Crushed, stacked cars in faded
+ * paint, then dulled towards rust. Null if the models aren't loaded. The caller owns the returned geometry.
+ */
+const JUNK: Record<string, { car: KenneyModel; paint: number; turn: number }[]> = {
+  pileA: [{ car: 'sedan', paint: 0x8a4a3a, turn: 0.2 }, { car: 'van', paint: 0x5a6a7a, turn: -0.5 }, { car: 'taxi', paint: 0x7a7a5a, turn: 0.9 }],
+  pileB: [{ car: 'truck', paint: 0x6a7a4a, turn: 0 }, { car: 'sedan-sports', paint: 0x9a7a3a, turn: 0.7 }, { car: 'hatchback-sports', paint: 0x4a5a8a, turn: -0.3 }],
+  pileC: [{ car: 'suv-luxury', paint: 0x7a3a3a, turn: -0.2 }, { car: 'taxi', paint: 0x9a8a4a, turn: 0.4 }, { car: 'sedan-sports', paint: 0x5a5a7a, turn: -0.8 }],
+  pileD: [{ car: 'delivery', paint: 0x6a6a6a, turn: 0.1 }, { car: 'sedan', paint: 0x4a6a6a, turn: -0.6 }, { car: 'van', paint: 0x8a5a3a, turn: 0.3 }],
+};
+/** A crushed car's length (m) and how much of its height is left. */
+const CRUSH = { length: 3.3, height: 0.6 };
+const RUST = new THREE.Color(0x7a4a2a);
+
+export function junkModel(name: string): THREE.BufferGeometry | null {
+  if (!kenneyReady()) return null;
+  const parts: THREE.BufferGeometry[] = [];
+  if (name === 'tyres') {
+    // Two stacks of old tyres side by side.
+    for (const [ox, oz, n] of [[-0.45, -0.3, 5], [0.55, 0.15, 4], [-0.1, 0.65, 3]] as const) {
+      for (let i = 0; i < n; i++) {
+        const t = flatTyre(1.05);
+        if (!t) return null;
+        t.computeBoundingBox();
+        const h = t.boundingBox!.max.y - t.boundingBox!.min.y;
+        parts.push(t.rotateY(i * 0.9).translate(ox, i * h * 0.95, oz));
+      }
+    }
+  } else {
+    const list = JUNK[name] ?? JUNK.pileA;
+    let y = 0;
+    list.forEach((p, i) => {
+      const g = kenney(p.car, CRUSH.length - i * 0.25, { body: p.paint });
+      if (!g) return;
+      g.scale(1, CRUSH.height, 1).rotateY(p.turn).translate(i * 0.15, y, -i * 0.1);
+      g.computeBoundingBox();
+      y = g.boundingBox!.max.y - 0.05;
+      parts.push(g);
+    });
+  }
+  if (!parts.length) return null;
+  const merged = mergeGeometries(parts)!;
+  // Dull every colour towards grey and rust: scrap, not cars for sale.
+  const col = merged.getAttribute('color') as THREE.BufferAttribute;
+  const c = new THREE.Color();
+  for (let i = 0; i < col.count; i++) {
+    c.fromBufferAttribute(col, i);
+    const grey = (c.r + c.g + c.b) / 3;
+    c.setRGB(grey, grey, grey).lerp(new THREE.Color().fromBufferAttribute(col, i), 0.45).lerp(RUST, 0.18).multiplyScalar(0.85);
+    col.setXYZ(i, c.r, c.g, c.b);
+  }
+  col.needsUpdate = true;
+  return merged;
+}
+
+/** The kit's tyre lying flat, `size` m across. */
+function flatTyre(size: number): THREE.BufferGeometry | null {
+  const src = raw.get('debris-tire');
+  if (!src) return null;
+  const g = src.clone();
+  g.computeBoundingBox();
+  const b = g.boundingBox!;
+  const dx = b.max.x - b.min.x, dy = b.max.y - b.min.y, dz = b.max.z - b.min.z;
+  // Lay it down: its thinnest side becomes its height.
+  if (dx < dy && dx <= dz) g.rotateZ(Math.PI / 2);
+  else if (dz < dy && dz < dx) g.rotateX(Math.PI / 2);
+  g.computeBoundingBox();
+  const bb = g.boundingBox!;
+  const across = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z);
+  g.translate(-(bb.max.x + bb.min.x) / 2, -bb.min.y, -(bb.max.z + bb.min.z) / 2);
+  return g.scale(size / across, size / across, size / across);
+}

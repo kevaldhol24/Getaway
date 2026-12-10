@@ -40,6 +40,31 @@ export interface WorldLook {
 }
 
 export const WORLD_LOOKS: Record<WorldId, WorldLook> = {
+  // Beach (trial, 10 Dec 2026): pale sand, palms, sun-bleached rocks, lots of turquoise sea (WORLDS.beach.lakes).
+  beach: {
+    sky: 0xa8e4f6, skyLight: 0xffffff, groundLight: 0xc8a86a,
+    ground: { base: '#f2dba0', light: 'rgba(255,240,200,0.4)', dark: 'rgba(214,180,120,0.3)', spots: 'rgba(200,160,110,0.25)', speck: 'rgba(180,150,100,0.3)' },
+    patches: [0xe4c486, 0xf8e8be, 0xd8b678], water: 0x1fc2d4, shore: 0xfff3d6,
+    trees: ['tree_palmTall', 'tree_palmBend', 'tree_palmTall', 'tree_palmBend', 'tree_palmTall'],
+    stones: ['rock_largeA', 'rock_largeC', 'stone_largeB', 'stone_largeD'],
+    plants: ['grass', 'plant_flatShort', 'rock_smallFlatA', 'stone_smallA'],
+    plantWeights: [3, 2, 0, 0], plantsPerChunk: 8, pebbles: ['rock_smallFlatA', 'stone_smallA'], pebbleScale: 1,
+    paint: { leafsGreen: 0x3fae4a, leafsDark: 0x2f8f44, woodBark: 0xa07a4e, woodBarkDark: 0x8a6440, grass: 0x8fb84a, stone: 0xd8ccb4, stoneDark: 0xbcae94, dirt: 0xc8a46a },
+    dust: 0xf4e2b4, skid: 0xb89660,
+  },
+  // Junkyard (trial, 10 Dec 2026): oily dirt, piles of crushed cars (Car Kit, `junk:` in kenney.ts), tyre stacks,
+  // jump ramps (src/sim/ramps.ts). No water.
+  junkyard: {
+    sky: 0xc9cfd2, skyLight: 0xf4efe6, groundLight: 0x6a5a48,
+    ground: { base: '#94876f', light: 'rgba(170,155,130,0.18)', dark: 'rgba(80,70,58,0.16)', spots: 'rgba(50,44,38,0.2)', speck: 'rgba(110,95,78,0.25)' },
+    patches: [0x857862, 0x7c705c, 0x8f846e], water: 0x3a4a52, shore: 0x6a5e50,
+    trees: ['junk:tyres', 'junk:tyres', 'junk:tyres', 'junk:tyres', 'junk:tyres'],
+    stones: ['junk:pileA', 'junk:pileB', 'junk:pileC', 'junk:pileD'],
+    plants: ['grass', 'plant_bushSmall', 'rock_smallA', 'rock_smallFlatA'],
+    plantWeights: [3, 1, 0, 0], plantsPerChunk: 8, pebbles: ['rock_smallA', 'rock_smallFlatA'], pebbleScale: 1,
+    paint: { grass: 0x7a8a46, leafsGreen: 0x6a7a3e, stone: 0x6a625a, stoneDark: 0x5a524a },
+    dust: 0xa89a82, skid: 0x2a241e,
+  },
   grass: {
     sky: 0x9fd8f0, skyLight: 0xf2f8ff, groundLight: 0x6a7f3c,
     ground: { base: '#6cc04a', light: 'rgba(128,204,88,0.22)', dark: 'rgba(96,178,66,0.35)', spots: 'rgba(170,150,96,0.3)', speck: 'rgba(70,150,55,0.35)' },
@@ -122,4 +147,4 @@ export const WORLD_LOOKS: Record<WorldId, WorldLook> = {
 };
 
 /** Every Nature Kit model any world uses (loaded once at start). */
-export const WORLD_MODELS = [...new Set(Object.values(WORLD_LOOKS).flatMap((w) => [...w.trees, ...w.stones, ...w.plants]))];
+export const WORLD_MODELS = [...new Set(Object.values(WORLD_LOOKS).flatMap((w) => [...w.trees, ...w.stones, ...w.plants]))].filter((n) => !n.startsWith('junk:'));

@@ -13,6 +13,22 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-10: Beach and Junkyard on trial, jump ramps (v0.40.0)
+
+- Done: Keval: "lets do next worlds". Two more trial worlds behind Experiments → Trial worlds (`?exp`, level 1 while
+  on trial). Sunny Beach: pale sand, palms, bleached rocks, much more water (new `WORLDS.lakes`: lake noise level,
+  0.6 vs 0.74, so the sea is everywhere; `lakeBed` takes it). Junkyard: dull dirt, piles of crushed rusty cars and
+  tyre stacks built from Car Kit models (`junk:` names in worlds.ts, `junkModel` in kenney.ts), no water, and jump
+  ramps: new mechanic `src/sim/ramps.ts` (RAMPS in Tuning, `WORLDS.ramps` per chunk, own seed). Drive up a ramp
+  faster than 8 m/s and the car rides it and leaves the lip flying (0.32 x speed up, max 10 m/s: ~15 m at full
+  speed); police fly off them too; slow, sideways or backwards you just roll over. "Big air!" toast. Card pictures
+  in public/worlds/. Sim (30 runs): Beach 3.4 min (bot sim has no lakes), Junkyard 3.1 min with 5-10 s air per run.
+  Grass fingerprint unchanged.
+- Decided: Beach and Junkyard as trial worlds; ramps as a world feature (in DECISIONS.md).
+- Unfinished / broken: no reward for jumps yet (toast only); real unlock levels for the four trial worlds.
+- Build: PR on branch claude/project-thread-9j3x02, live once merged.
+- Pick up here: Keval's verdict on Beach and Junkyard; then unlock levels for the kept trial worlds.
+
 ## 2026-12-10: Frozen Lake slides; checkpoint arrow shows on ice and snow (v0.39.1)
 
 - Done: Keval tried the trial worlds: Volcano is good; on Frozen Lake the checkpoint arrow was invisible and the ice

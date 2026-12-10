@@ -3,7 +3,7 @@
  * position, so the sim and the view agree and a run replays the same. Off: no water anywhere.
  * Driving into a lake drowns you (the car slows and sinks for `LAKES.drownTime`, then the run ends); police drown too.
  */
-import { LAKES as L } from './Tuning';
+import { LAKES as L, WORLDS } from './Tuning';
 import { takedown } from './damage';
 import type { Run } from './state';
 
@@ -31,16 +31,19 @@ const smooth = (a: number, b: number, v: number) => {
   return t * t * (3 - 2 * t);
 };
 
-/** Height of the lake bed at (x, z): 0 on land, negative in a lake (water where it's below `LAKES.water`). */
-export function lakeBed(seed: number, x: number, z: number): number {
+/**
+ * Height of the lake bed at (x, z): 0 on land, negative in a lake (water where it's below `LAKES.water`). `above`
+ * is the noise level where water starts (the world's `lakes`; lower = more water).
+ */
+export function lakeBed(seed: number, x: number, z: number, above = L.above): number {
   const fade = smooth(L.flatStart, L.flatStart + L.flatFade, Math.hypot(x, z));
   if (fade <= 0) return 0;
-  return -smooth(L.above, L.above + L.rise, noise(seed ^ 0x1a4e, x, z, L.size)) * L.depth * fade;
+  return -smooth(above, above + L.rise, noise(seed ^ 0x1a4e, x, z, L.size)) * L.depth * fade;
 }
 
 /** True if (x, z) is water (always false when lakes are off). */
 export function inWater(run: Run, x: number, z: number): boolean {
-  return !!run.options.lakes && lakeBed(run.seed, x, z) < L.water;
+  return !!run.options.lakes && lakeBed(run.seed, x, z, WORLDS[run.options.world ?? 'grass'].lakes) < L.water;
 }
 
 /** True if a circle of radius r at (x, z), plus the shore margin, is all dry land (checks the middle and 8 points round it). */

@@ -89,6 +89,8 @@ export type Role = 'patrol' | 'guard' | 'chase' | 'block';
 
 /** A pebble: a small stone you can drive over (it jolts the car). `kind` picks the world's model. */
 export interface Pebble { x: number; z: number; r: number; s: number; rot: number; kind: number }
+/** A jump ramp: middle, and the way it faces (you drive up it heading `dir`). */
+export interface Ramp { x: number; z: number; dir: number }
 
 export interface Police {
   id: number;
@@ -168,7 +170,9 @@ export type SimEvent =
   | { type: 'power'; kind: PowerKind; x: number; z: number }
   | { type: 'blocked'; x: number; z: number }
   /** Your car went over a pebble (`k` how hard, 0..1). */
-  | { type: 'bump'; x: number; z: number; k: number };
+  | { type: 'bump'; x: number; z: number; k: number }
+  /** Your car went off a jump ramp. */
+  | { type: 'jump'; x: number; z: number };
 
 export interface Run {
   seed: number;
@@ -217,6 +221,8 @@ export interface Run {
   /** Pebbles by chunk (same keys as `obstacles`), the checkpoint they were last cleared for, and the bump cooldown. */
   pebbles: Map<string, Pebble[]>;
   pebbleCheck: Checkpoint | null;
+  ramps: Map<string, Ramp[]>;
+  rampCheck: Checkpoint | null;
   bumpCool: number;
   /** Goes up whenever chunks are added or dropped (the view rebuilds its obstacles then). */
   chunkVersion: number;
@@ -286,6 +292,8 @@ export function newRun(seed: number, loadout: Loadout = EMPTY_LOADOUT, options: 
     obstacles: new Map(),
     pebbles: new Map(),
     pebbleCheck: null,
+    ramps: new Map(),
+    rampCheck: null,
     bumpCool: 0,
     chunkVersion: 0,
     loot: [],
