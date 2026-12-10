@@ -10,7 +10,8 @@ import { loadSettings, type Settings } from './core/Settings';
 import { bankRun, buyCar, nextWorld, worldOpen, buyWeapon, loadoutOf, pickCar, toggleEquip, xpToNext } from './sim/garage';
 import { newRun, scoreOf, type CarUpgradeId, type Run, type WeaponId } from './sim/state';
 import { step } from './sim/step';
-import { SCORE, STEP, WORLDS, WORLD_ORDER, type CarId, type WorldId } from './sim/Tuning';
+import { inWater } from './sim/lakes';
+import { SCORE, STEP, WORLDS, WORLD_ORDER, openExperimentWorlds, type CarId, type WorldId } from './sim/Tuning';
 import { Hud } from './ui/Hud';
 import { GarageScreen } from './ui/garageScreen';
 import { fillResults } from './ui/resultsScreen';
@@ -30,6 +31,7 @@ const showroom = new Showroom();
 const garage = new GarageScreen(showroom, () => settings.models === 'kenney');
 const input = new Input(gameEl);
 const settings: Settings = loadSettings();
+openExperimentWorlds(settings.trialWorlds);
 /** Live tuning from the admin page (applied now, and between runs when a new one comes), and play statistics. */
 const live = new LiveConfig();
 const tel = new Telemetry(() => settings.share);
@@ -136,7 +138,7 @@ function endRun(): void {
     unlocked: unlocked.filter((id) => !hiddenWeapons().includes(id)), worlds, missions,
   });
   const takedowns = `${run.takedowns} takedown${run.takedowns === 1 ? '' : 's'}`;
-  hud.wrecked(run.bustedBy ?? 'damage', `${Math.floor(run.time / 60)}:${String(Math.floor(run.time) % 60).padStart(2, '0')}  ·  ${takedowns}`);
+  hud.wrecked(run.bustedBy ?? 'damage', `${Math.floor(run.time / 60)}:${String(Math.floor(run.time) % 60).padStart(2, '0')}  ·  ${takedowns}`, !!WORLDS[run.options.world ?? 'grass'].lava);
 }
 
 /** Play statistics for a finished run: how it went, what it paid, and the frame rate over it. */
@@ -170,6 +172,7 @@ addEventListener('pointerdown', () => phase === 'wrecked' && wreckT > WRECK.skip
 // ---------- pause and settings ----------
 
 const menu = settingsMenu(settings, profile, hud, (key, value) => {
+  if (key === 'trialWorlds') openExperimentWorlds(settings.trialWorlds);
   tel.log('setting', key, undefined, undefined, { to: String(value) });
 });
 
@@ -286,8 +289,11 @@ function deviceInfo(): Record<string, string | number | boolean | null> {
   return { touch: matchMedia('(pointer: coarse)').matches, w: screen.width, h: screen.height, dpr: devicePixelRatio, gpu, mem: nav.deviceMemory ?? null, cores: navigator.hardwareConcurrency ?? null, quality: settings.quality };
 }
 
-// Dev hook for headless checks (?dev): window.__run() is the current run.
-if (new URLSearchParams(location.search).has('dev')) (window as unknown as { __run: () => Run }).__run = () => run;
+// Dev hooks for headless checks (?dev): window.__run() is the current run; __inWater(x, z) finds a lake.
+if (new URLSearchParams(location.search).has('dev')) {
+  (window as unknown as { __run: () => Run }).__run = () => run;
+  (window as unknown as { __inWater: (x: number, z: number) => boolean }).__inWater = (x, z) => inWater(run, x, z);
+}
 
 // A first step builds the world round the start, so it shows behind the garage.
 step(run);

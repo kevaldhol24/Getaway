@@ -13,6 +13,19 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-10: Frozen Lake and Volcano on trial (v0.39.0)
+
+- Done: Keval: "lets build new worlds". Two trial worlds behind Settings → Experiments → Trial worlds (`?exp`; off and
+  locked for players; open from level 1 while on trial). Frozen Lake: all ice (grip 0.65; 0.55 left the bot unable to
+  reach any checkpoint), snow drifts as patches, icy boulders, snowy pines, no lakes. Volcano: dark basalt with ember
+  spots, lava lakes (WORLDS.lava: same rule as water, glowing orange surface, fiery splash, "Burned" / "Drove into
+  lava"), burnt stumps (Nature Kit stump_old / stump_oldTall added), dark rocks, ash dust. Card pictures in
+  public/worlds/. `?dev` gained `__inWater(x, z)`. Sim (30 runs, no lakes in the bot sim): Frozen Lake median 4.5
+  min with more self-wrecks; Volcano 3.0 min (same as grass). Grass fingerprint unchanged.
+- Unfinished / broken: real unlock levels for both once Keval keeps them; snow and ice feel close (0.75 vs 0.65 grip).
+- Build: PR on branch claude/project-thread-9j3x02, live once merged.
+- Pick up here: Keval's verdict on the two; next world ideas: beach, night city (needs a city kit), junkyard (ramps).
+
 ## 2026-12-10: Calm camera on spins; the Moon is a real world (v0.38.0)
 
 - Done: Keval: the turning camera whirled with the car when a hit spun it. Now the camera holds its angle while your

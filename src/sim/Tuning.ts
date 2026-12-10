@@ -429,22 +429,26 @@ export const LAKES = {
  */
 export const PEBBLES = { perChunk: [4, 7] as [number, number], size: [0.3, 0.5] as [number, number], radius: 0.8, reach: 0.95, from: 5, slow: 0.03, kick: 0.07, cool: 0.25 };
 
-export type WorldId = 'grass' | 'autumn' | 'desert' | 'snow' | 'moon';
+export type WorldId = 'grass' | 'autumn' | 'desert' | 'snow' | 'moon' | 'ice' | 'volcano';
 /** The worlds in the garage, in order. Experiment worlds join only when switched on (`openExperimentWorlds`). */
 export const WORLD_ORDER: WorldId[] = ['grass', 'autumn', 'desert', 'snow', 'moon'];
-/** Worlds still on trial (Settings → Experiments, `?exp`). The Moon passed its trial on 10 Dec 2026. */
-export const EXPERIMENT_WORLDS: WorldId[] = [];
+/** Worlds still on trial (Settings → Experiments → Trial worlds, `?exp`). The Moon passed its trial on 10 Dec 2026. */
+export const EXPERIMENT_WORLDS: WorldId[] = ['ice', 'volcano'];
 /**
  * Each world's feel. `gravity` and `lift` scale CRASH_PHYSICS for everything (you and police): lower gravity floats
- * cars thrown up by a crash for longer, more lift throws them up from smaller hits. `water: false` = no lakes there.
+ * cars thrown up by a crash for longer, more lift throws them up from smaller hits. `water: false` = no lakes there;
+ * `lava`: its lakes are lava (same rule as water: drive in and you're out; only the look and the words change).
  */
-export const WORLDS: Record<WorldId, { name: string; level: number; grip: number; rocks: [number, number] | null; trees: [number, number] | null; gravity: number; lift: number; water: boolean; about: string }> = {
+export const WORLDS: Record<WorldId, { name: string; level: number; grip: number; rocks: [number, number] | null; trees: [number, number] | null; gravity: number; lift: number; water: boolean; lava?: boolean; about: string }> = {
   grass: { name: 'Green Hills', level: 1, grip: 1, rocks: null, trees: null, gravity: 1, lift: 1, water: true, about: 'Grass, trees and lakes.' },
   autumn: { name: 'Autumn Woods', level: 3, grip: 1, rocks: [1, 3], trees: [6, 10], gravity: 1, lift: 1, water: true, about: 'Orange woods, more trees to weave through.' },
   desert: { name: 'Red Desert', level: 6, grip: 0.92, rocks: [5, 8], trees: [2, 4], gravity: 1, lift: 1, water: true, about: 'Sand, cacti and big red rocks.' },
   snow: { name: 'Snow Peaks', level: 10, grip: 0.75, rocks: [2, 5], trees: [4, 8], gravity: 1, lift: 1, water: true, about: 'Snow and pines. Slippery: drifts go wide.' },
   // Keval kept it after the trial (10 Dec 2026); the last world to unlock.
   moon: { name: 'The Moon', level: 14, grip: 0.85, rocks: [5, 8], trees: [0, 0], gravity: 0.3, lift: 1.5, water: false, about: 'Low gravity: a hard hit sends cars floating. Dusty, a bit slidey.' },
+  // On trial (10 Dec 2026): open from level 1 while on trial; give them their real levels when they ship.
+  ice: { name: 'Frozen Lake', level: 1, grip: 0.65, rocks: [2, 4], trees: [2, 4], gravity: 1, lift: 1, water: false, about: 'A lake frozen solid: all ice. Drifts go on and on.' },
+  volcano: { name: 'Volcano', level: 1, grip: 0.95, rocks: [5, 8], trees: [3, 6], gravity: 1, lift: 1, water: true, lava: true, about: 'Black rock and lava pools. Drive into lava and you burn.' },
 };
 
 /** Adds (or removes) the experiment worlds to the garage list. */

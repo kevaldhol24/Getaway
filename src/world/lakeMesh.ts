@@ -40,7 +40,11 @@ export class LakeMesh {
   }
 
   /** A world's look: its ground texture, shore and water colours (forces a rebuild). */
-  setLook(tex: THREE.Texture, shore: number, water: number): void {
+  setLook(tex: THREE.Texture, shore: number, water: number, glow = false): void {
+    // Lava glows: lit from inside, not by the sun.
+    (this.water.material as THREE.MeshLambertMaterial).emissive.setHex(glow ? water : 0x000000);
+    (this.water.material as THREE.MeshLambertMaterial).emissiveIntensity = glow ? 0.6 : 0;
+    (this.water.material as THREE.MeshLambertMaterial).opacity = glow ? 0.97 : 0.85;
     (this.grid.material as THREE.MeshLambertMaterial).map = tex;
     (this.grid.material as THREE.MeshLambertMaterial).needsUpdate = true;
     this.sand.setHex(shore);

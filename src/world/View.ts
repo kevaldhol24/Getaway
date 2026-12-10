@@ -380,7 +380,7 @@ export class View {
         if (settings.shake) this.shake = Math.max(this.shake, 0.4);
       } else if (e.type === 'oil') this.burst(e.x, e.z, 10, [0x15161c, 0x3a3f55], 6);
       else if (e.type === 'splash') {
-        this.burst(e.x, e.z, 22, [0x9fe3ff, 0xffffff, 0x3fb4e0], 9);
+        this.burst(e.x, e.z, 22, (WORLD_LOOKS[this.world].lavaGlow ? [0xffb020, 0xff5a1f, 0x333333] : [0x9fe3ff, 0xffffff, 0x3fb4e0]), 9);
         this.rings.push({ x: e.x, z: e.z, r: 6, t: 0, max: 0.6, color: 0xbfefff });
       } else if (e.type === 'busted' && e.by !== 'drowned') this.burst(run.car.x, run.car.z, 24, [0x1d1f24, 0xff8a1f, 0x444444], 14);
       else if (e.type === 'crash') {
@@ -754,7 +754,7 @@ export class View {
     (this.ground.material as THREE.MeshLambertMaterial).needsUpdate = true;
     this.lakeTex.dispose();
     this.lakeTex = grassTexture(look.ground);
-    this.lakeGround.setLook(this.lakeTex, look.shore, look.water);
+    this.lakeGround.setLook(this.lakeTex, look.shore, look.water, !!look.lavaGlow);
     this.patchColours = look.patches.map((c) => new THREE.Color(c));
     this.trails.setDust(look.dust);
     // The Moon: craters instead of patches, and the helicopter becomes a lander.

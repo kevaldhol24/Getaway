@@ -139,6 +139,7 @@ body.wrecked #game canvas { filter: grayscale(0.9) brightness(0.75) contrast(1.1
 #wrecked.hidden { display: none; }
 #wrecked .w-text { font-weight: 900; font-size: min(24vh, 17vw, 140px); line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink); transform: rotate(-3deg) skewX(-8deg); text-shadow: 0 5px 0 rgba(0, 0, 0, 0.6); animation: slam 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) 0.35s both; }
 #wrecked[data-by='drowned'] .w-text { color: #8fd6ff; }
+#wrecked[data-by='drowned'].lava .w-text { color: #ff8a3d; }
 #wrecked[data-by='cornered'] .w-text { color: var(--y); }
 #wrecked .w-sub { margin-top: 10px; font-weight: 800; font-size: min(5vh, 20px); letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink); text-shadow: 0 1px 3px #000; opacity: 0; animation: fade-in 0.4s ease-out 1s forwards; }
 @keyframes slam { from { opacity: 0; transform: rotate(-3deg) skewX(-8deg) scale(3); } to { opacity: 1; transform: rotate(-3deg) skewX(-8deg) scale(1); } }

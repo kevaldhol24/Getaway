@@ -28,6 +28,8 @@ export interface WorldLook {
   pebbleScale: number;
   paint: Record<string, number>;
   snowTop?: number;
+  /** Lakes are lava: the surface glows (emissive) and splashes are fiery. */
+  lavaGlow?: boolean;
   /** Draw the ground patches as craters (a dark floor inside a light rim). */
   craters?: boolean;
   /** Dust kicked up by the wheels, and the colour of tyre marks. */
@@ -89,6 +91,31 @@ export const WORLD_LOOKS: Record<WorldId, WorldLook> = {
     plantWeights: [0, 0], plantsPerChunk: 0, pebbles: ['stone_smallA', 'rock_smallFlatA'], pebbleScale: 1,
     paint: { stone: 0x9d9ea6, stoneDark: 0x7c7d85, dirt: 0x8f9098, grass: 0x8a8b93, _defaultMat: 0x8f9098 },
     craters: true, dust: 0xc8c8ce, skid: 0x5a5b63,
+  },
+  // Frozen Lake (trial, 10 Dec 2026): pale blue ice with snow drifts for patches, icy boulders, snowy pines.
+  ice: {
+    sky: 0xd3e9f6, skyLight: 0xffffff, groundLight: 0x9cbcd4,
+    ground: { base: '#c6e3f2', light: 'rgba(255,255,255,0.32)', dark: 'rgba(140,190,222,0.3)', spots: 'rgba(255,255,255,0.45)', speck: 'rgba(110,165,205,0.3)' },
+    patches: [0xf4f8fb, 0xeaf2f8, 0xffffff], water: 0x6fb6dc, shore: 0xbfd0dc,
+    trees: ['tree_pineDefaultA', 'tree_pineTallA', 'tree_pineRoundB', 'tree_pineSmallA', 'tree_pineTallA'],
+    stones: ['stone_largeB', 'stone_largeC', 'stone_largeD', 'stone_largeF'],
+    plants: ['stone_smallA'],
+    plantWeights: [0], plantsPerChunk: 0, pebbles: ['stone_smallA'], pebbleScale: 1,
+    paint: { leafsDark: 0x2f6f55, woodBarkDark: 0x5e3f28, stone: 0xb4dcf0, stoneDark: 0x8fc4e0 },
+    snowTop: 0xf4f8fb, dust: 0xffffff, skid: 0x8fb4cc,
+  },
+  // Volcano (trial, 10 Dec 2026): black basalt with glowing ember spots, lava lakes (`lavaGlow`), burnt
+  // stumps, dark rocks, ash for dust.
+  volcano: {
+    sky: 0x2e1712, skyLight: 0xffcaa0, groundLight: 0x5a2a1a,
+    ground: { base: '#4a4341', light: 'rgba(110,100,96,0.16)', dark: 'rgba(30,26,26,0.2)', spots: 'rgba(200,80,30,0.22)', speck: 'rgba(240,120,40,0.22)' },
+    patches: [0x2e2a29, 0x363130, 0x3a3230], water: 0xff4a12, shore: 0x1c1818,
+    trees: ['stump_oldTall', 'stump_old', 'stump_oldTall', 'stump_old', 'stump_oldTall'],
+    stones: ['rock_tallA', 'rock_largeA', 'rock_tallE', 'rock_largeC'],
+    plants: ['rock_smallA', 'rock_smallFlatA'],
+    plantWeights: [0, 0], plantsPerChunk: 0, pebbles: ['rock_smallA', 'rock_smallFlatA'], pebbleScale: 1,
+    paint: { leafsDark: 0x2a2422, leafsGreen: 0x3a2e2a, woodBarkDark: 0x1c1816, woodBark: 0x2a2220, dirt: 0x3a3230, grass: 0x4a3328, stone: 0x4a4442 },
+    lavaGlow: true, dust: 0x6a625e, skid: 0x141010,
   },
 };
 
