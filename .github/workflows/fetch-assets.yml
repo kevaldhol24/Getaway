@@ -19,6 +19,7 @@ jobs:
           for pack in impact-sounds interface-sounds; do
             page=$(curl -sL "https://kenney.nl/assets/$pack")
             echo "$page" | grep -oiE '[^"'"'"' ]*\.zip[^"'"'"' ]*' | sort -u | head -5
+            echo "page bytes: ${#page}"; echo "$page" | grep -oiE '(href|data-[a-z]+)="[^"]*(download|kenney_)[^"]*"' | sort -u | head -10
             url=$(echo "$page" | grep -oiE '[^"'"'"' ]*\.zip' | head -1)
             case "$url" in /*) url="https://kenney.nl$url";; esac
             # Fallback: the OpenGameArt mirror page of the same pack.
