@@ -1,6 +1,6 @@
 /**
  * Pebbles (Experiment, Keval 9 Dec 2026): small stones on the ground that never hurt, but you feel them. Driving over
- * one at speed jolts the car: a little speed lost and the nose knocked a few degrees aside, like a real tyre hitting a
+ * one at speed jolts the car: a little speed lost and the car knocked a few degrees aside, like a real tyre hitting a
  * stone. They replace the small stones that used to be scenery you drove through, so everything that looks like rock
  * now does something: big rocks and trees are solid, pebbles bump, grass and bushes are soft.
  *
@@ -60,14 +60,18 @@ export function pebbles(run: Run, dt: number): void {
     for (const p of list) {
       if (Math.abs(p.x - car.x) > 3 || Math.abs(p.z - car.z) > 3) continue;
       if (Math.hypot(p.x - car.x, p.z - car.z) > p.r + PEBBLES.reach) continue;
-      // How hard: bigger stones and higher speeds knock harder (0..1).
-      const k = Math.min(1, speed / 24) * (p.s / PEBBLES.size[1]);
+      // How hard (0..1): mostly speed, a bit more for a bigger stone, so every bump is felt.
+      const k = Math.min(1, speed / 24) * (0.6 + 0.4 * (p.s / PEBBLES.size[1]));
       const keep = 1 - PEBBLES.slow * k;
-      car.vx *= keep;
-      car.vz *= keep;
-      // The nose goes the way of the side the stone was hit on (a stone under the left wheels pushes it left).
+      // The car turns a little the way of the side the stone was hit on, and its travel turns with it (turning only
+      // the nose was lost in the drift, so it did nothing you could feel).
       const side = Math.sign(-(p.x - car.x) * Math.sin(car.heading) + (p.z - car.z) * Math.cos(car.heading)) || 1;
-      car.heading += side * PEBBLES.kick * k;
+      const a = side * PEBBLES.kick * k;
+      const c = Math.cos(a), sn = Math.sin(a);
+      const vx = car.vx * keep, vz = car.vz * keep;
+      car.vx = vx * c - vz * sn;
+      car.vz = vx * sn + vz * c;
+      car.heading += a;
       run.bumpCool = PEBBLES.cool;
       run.events.push({ type: 'bump', x: p.x, z: p.z, k });
       return;

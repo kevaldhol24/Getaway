@@ -14,9 +14,9 @@ const DROP = 0.35;
 /**
  * Where the car sits on each garage step: `x` slides the picture (fraction of the screen width; negative moves the car
  * right) and `back` moves the camera away (1 = the base distance). Car: right of middle so the name and stats on the
- * left stay clear (Keval, 10 Dec 2026: a little smaller, nothing overlapping). Tune-up: far right, smaller still.
+ * left stay clear, and centred between the prev and next arrows (Keval, 10 Dec 2026: a little smaller, nothing overlapping). Tune-up: far right, smaller still.
  */
-const FRAMES = { car: { x: -0.1, y: -0.08, back: 1.02 }, tune: { x: -0.27, y: -0.05, back: 1.2 }, world: { x: -0.1, y: -0.08, back: 1.02 } } as const;
+const FRAMES = { car: { x: -0.17, y: -0.08, back: 1.02 }, tune: { x: -0.27, y: -0.05, back: 1.2 }, world: { x: -0.1, y: -0.08, back: 1.02 } } as const;
 /** How quickly the car slides to a new step's spot (fraction of the way per second, as an ease). */
 const SLIDE = 0.002;
 
