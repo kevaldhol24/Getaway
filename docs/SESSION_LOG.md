@@ -13,6 +13,17 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-10: All nine worlds final (v0.42.0)
+
+- Done: Keval: "all worlds are final, move them off the experiment". Frozen Lake, Volcano, Sunny Beach and Junkyard
+  are regular worlds, slotted between the existing ones so earlier unlocks don't move: Green Hills 1, Autumn 3,
+  Beach 4, Desert 6, Junkyard 8, Snow 10, Frozen Lake 12, Moon 14, Volcano 16. EXPERIMENT_WORLDS is empty; the
+  Trial worlds switch stays for future trials. Grass fingerprint unchanged.
+- Decided: the four trial worlds are kept, with those levels (in DECISIONS.md).
+- Unfinished / broken: levels 4-16 come every 2 levels; check with Keval that Volcano at 16 isn't too far off.
+- Build: PR on branch claude/project-thread-9j3x02, live once merged.
+- Pick up here: Keval's call on the handbrake; then jump rewards, Android pipeline or ads (offered 10 Dec).
+
 ## 2026-12-10: Handbrake experiment (v0.41.0)
 
 - Done: Keval asked about a brake. Agreed a handbrake that never stops the car: hold both sides of the screen (or

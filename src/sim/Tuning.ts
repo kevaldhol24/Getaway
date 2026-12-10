@@ -443,9 +443,12 @@ export const RAMPS = { length: 6, width: 4.4, height: 1.1, from: 8, perSpeed: 0.
 
 export type WorldId = 'grass' | 'autumn' | 'desert' | 'snow' | 'moon' | 'ice' | 'volcano' | 'beach' | 'junkyard';
 /** The worlds in the garage, in order. Experiment worlds join only when switched on (`openExperimentWorlds`). */
-export const WORLD_ORDER: WorldId[] = ['grass', 'autumn', 'desert', 'snow', 'moon'];
-/** Worlds still on trial (Settings → Experiments → Trial worlds, `?exp`). The Moon passed its trial on 10 Dec 2026. */
-export const EXPERIMENT_WORLDS: WorldId[] = ['ice', 'volcano', 'beach', 'junkyard'];
+export const WORLD_ORDER: WorldId[] = ['grass', 'autumn', 'beach', 'desert', 'junkyard', 'snow', 'ice', 'moon', 'volcano'];
+/**
+ * Worlds still on trial (Settings → Experiments → Trial worlds, `?exp`). None now: the Moon passed its trial on 10 Dec
+ * 2026, Frozen Lake, Volcano, Beach and Junkyard the same day (Keval: "all worlds are final").
+ */
+export const EXPERIMENT_WORLDS: WorldId[] = [];
 /**
  * Each world's feel. `gravity` and `lift` scale CRASH_PHYSICS for everything (you and police): lower gravity floats
  * cars thrown up by a crash for longer, more lift throws them up from smaller hits. `water: false` = no lakes there;
@@ -457,13 +460,13 @@ export const WORLDS: Record<WorldId, { name: string; level: number; grip: number
   autumn: { name: 'Autumn Woods', level: 3, grip: 1, rocks: [1, 3], trees: [6, 10], gravity: 1, lift: 1, water: true, about: 'Orange woods, more trees to weave through.' },
   desert: { name: 'Red Desert', level: 6, grip: 0.92, rocks: [5, 8], trees: [2, 4], gravity: 1, lift: 1, water: true, about: 'Sand, cacti and big red rocks.' },
   snow: { name: 'Snow Peaks', level: 10, grip: 0.75, rocks: [2, 5], trees: [4, 8], gravity: 1, lift: 1, water: true, about: 'Snow and pines. Slippery: drifts go wide.' },
-  // Keval kept it after the trial (10 Dec 2026); the last world to unlock.
+  // Keval kept it after the trial (10 Dec 2026).
   moon: { name: 'The Moon', level: 14, grip: 0.85, rocks: [5, 8], trees: [0, 0], gravity: 0.3, lift: 1.5, water: false, about: 'Low gravity: a hard hit sends cars floating. Dusty, a bit slidey.' },
-  // On trial (10 Dec 2026): open from level 1 while on trial; give them their real levels when they ship.
-  ice: { name: 'Frozen Lake', level: 1, grip: 0.9, slide: 0.45, rocks: [2, 4], trees: [2, 4], gravity: 1, lift: 1, water: false, about: 'A lake frozen solid: all ice. The car slides on long after you turn.' },
-  beach: { name: 'Sunny Beach', level: 1, grip: 0.9, rocks: [2, 4], trees: [4, 7], gravity: 1, lift: 1, water: true, lakes: 0.6, about: 'Sand, palms and the sea all round. Watch the water.' },
-  junkyard: { name: 'Junkyard', level: 1, grip: 1, rocks: [4, 7], trees: [2, 4], gravity: 1, lift: 1, water: false, ramps: [1, 2], about: 'Scrap piles and jump ramps. Hit a ramp fast and fly.' },
-  volcano: { name: 'Volcano', level: 1, grip: 0.95, rocks: [5, 8], trees: [3, 6], gravity: 1, lift: 1, water: true, lava: true, about: 'Black rock and lava pools. Drive into lava and you burn.' },
+  // Kept after their trial (10 Dec 2026), slotted between the first worlds: a new world every two levels.
+  ice: { name: 'Frozen Lake', level: 12, grip: 0.9, slide: 0.45, rocks: [2, 4], trees: [2, 4], gravity: 1, lift: 1, water: false, about: 'A lake frozen solid: all ice. The car slides on long after you turn.' },
+  beach: { name: 'Sunny Beach', level: 4, grip: 0.9, rocks: [2, 4], trees: [4, 7], gravity: 1, lift: 1, water: true, lakes: 0.6, about: 'Sand, palms and the sea all round. Watch the water.' },
+  junkyard: { name: 'Junkyard', level: 8, grip: 1, rocks: [4, 7], trees: [2, 4], gravity: 1, lift: 1, water: false, ramps: [1, 2], about: 'Scrap piles and jump ramps. Hit a ramp fast and fly.' },
+  volcano: { name: 'Volcano', level: 16, grip: 0.95, rocks: [5, 8], trees: [3, 6], gravity: 1, lift: 1, water: true, lava: true, about: 'Black rock and lava pools. Drive into lava and you burn.' },
 };
 
 /** Adds (or removes) the experiment worlds to the garage list. */

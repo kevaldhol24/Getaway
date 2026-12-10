@@ -5,6 +5,7 @@ Keval and add a new row (don't delete the old one).
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 10 Dec 2026 | Frozen Lake, Volcano, Sunny Beach and Junkyard are final worlds. Unlock levels: Grass 1, Autumn 3, Beach 4, Desert 6, Junkyard 8, Snow 10, Frozen Lake 12, Moon 14, Volcano 16 | Keval: "all worlds are final"; new ones slot between the old so nobody loses a world they unlocked |
 | 10 Dec 2026 | Handbrake as an experiment: hold both sides slows the car to half speed, never to a stop; no full brake | The car never stopping keeps the chase tense; a handbrake helps tight spots, ramps and roadblock gaps without letting you park and wait |
 | 10 Dec 2026 | Sunny Beach (much more sea) and Junkyard (scrap piles, jump ramps) as trial worlds; ramps are a per-world feature (`WORLDS.ramps`, src/sim/ramps.ts), police jump too, slow cars just roll over | Keval: "lets do next worlds"; each new world should play differently, ramps give the Junkyard its own move |
 | 10 Dec 2026 | Ice slides through `WORLDS.slide` (sideways grip only, ice 0.45) with near-normal turning (grip 0.9); checkpoint arrow is charcoal on snow and ice | Keval: ice didn't feel slippery and the white arrow vanished on it; lowering world grip only weakened steering |
