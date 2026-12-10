@@ -37,7 +37,9 @@ export function moveCar(run: Run, dt: number): void {
     car.yaw = 0;
   }
   // Drift steering: holding a side breaks traction (the car slides); straight ahead the grip returns.
-  const grip = drift ? (run.steer !== 0 ? DRIFT.grip * tyres : DRIFT.recover * tyres) : CAR.grip;
+  // Ice: the world's slide factor cuts only the sideways grip, so the nose still turns but the car keeps going.
+  const slideBy = WORLDS[run.options.world ?? 'grass'].slide ?? 1;
+  const grip = (drift ? (run.steer !== 0 ? DRIFT.grip * tyres : DRIFT.recover * tyres) : CAR.grip) * slideBy;
   if (spinning) {
     // (heading already turned above)
   } else if (drift) {

@@ -746,6 +746,7 @@ export class View {
     (this.scene.fog as THREE.Fog).color.setHex(look.sky);
     this.hemi.color.setHex(look.skyLight);
     this.hemi.groundColor.setHex(look.groundLight);
+    (this.pointer.material as THREE.MeshBasicMaterial).color.setHex(look.pointer ?? 0xffffff);
     const tex = grassTexture(look.ground);
     tex.repeat.copy(this.groundTex.repeat);
     this.groundTex.dispose();

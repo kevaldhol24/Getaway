@@ -131,7 +131,7 @@ function chaseDrive(run: Run, p: Police, dist: number, dt: number): void {
   // Dodging a rock: they stop drifting and grip, like a driver who's seen it coming.
   if (way.dodging) top *= AI.dodgeShare;
   // Snow and sand: police slide like you do (the world's grip).
-  slide(p, top, t.accel, (way.dodging ? AI.dodgeGrip : CHASE.policeGrip) * WORLDS[run.options.world ?? 'grass'].grip, dt);
+  slide(p, top, t.accel, (way.dodging ? AI.dodgeGrip : CHASE.policeGrip) * WORLDS[run.options.world ?? 'grass'].grip * (WORLDS[run.options.world ?? 'grass'].slide ?? 1) ** 0.5, dt);
   // Brakes on hard when a rock is that close (slide alone only eases off).
   if (way.room < speed * AI.brakeTime) slowDown(p, AI.brake, dt);
 }
