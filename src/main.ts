@@ -122,7 +122,7 @@ function start(): void {
   const loadout = loadoutOf(profile);
   for (const id of hiddenWeapons()) delete loadout.weapons[id];
   const world = worldOpen(profile, profile.world) && WORLD_ORDER.includes(profile.world) ? profile.world : 'grass';
-  run = newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0, loadout, { mode: settings.mode, obstacles: settings.obstacles, drift: settings.drift, lakes: settings.lakes && WORLDS[world].water, pebbles: settings.pebbles, world });
+  run = newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0, loadout, { mode: settings.mode, obstacles: settings.obstacles, drift: settings.drift, lakes: settings.lakes && WORLDS[world].water, pebbles: settings.pebbles, handbrake: settings.handbrake, world });
   view.reset(loadout.carId, settings.models === 'kenney');
   input.clearTouches();
   phase = 'playing';
@@ -252,6 +252,7 @@ function frame(now: number): void {
   if (phase === 'playing') {
     run.steer = input.steer();
     run.boost = input.boost();
+    run.brake = input.brake();
     acc += dt;
     let steps = 0;
     while (acc >= STEP && steps++ < 6 && run.mode === 'playing') {

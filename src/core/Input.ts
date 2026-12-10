@@ -69,6 +69,13 @@ export class Input {
     return (right ? 1 : 0) - (left ? 1 : 0);
   }
 
+  /** Handbrake held (experiment): both halves of the screen, both steering keys, or S / down. */
+  brake(): boolean {
+    const keys = this.keys.has('KeyS') || this.keys.has('ArrowDown') || ((this.keys.has('KeyA') || this.keys.has('ArrowLeft')) && (this.keys.has('KeyD') || this.keys.has('ArrowRight')));
+    const sides = [...this.touches.values()];
+    return keys || (sides.includes(-1) && sides.includes(1));
+  }
+
   /** Which halves are held (for the touch hint). */
   held(): { left: boolean; right: boolean } {
     const sides = [...this.touches.values()];

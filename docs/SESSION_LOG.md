@@ -13,7 +13,7 @@ Template:
 - Pick up here: …
 ```
 
-## 2026-12-10: Music and sound effects, first pass (v0.42.0)
+## 2026-12-10: Music and sound effects, first pass (v0.43.0)
 
 - Done: Keval asked for music; started the audio pass. Tried fetching Kenney's CC0 sound packs through the
   fetch-assets workflow: kenney.nl now answers the runner with 403, so the workflow was put back as it was and
@@ -32,6 +32,18 @@ Template:
 - Build: PR on branch claude/project-thread-2nw4sm, live once merged.
 - Pick up here: Keval's verdict on the music and each sound; tune levels in `src/audio/music.ts` (MUSIC) and
   `src/audio/runSounds.ts` (SFX), or the sounds in `tools/audio/` then `npm run audio`.
+## 2026-12-10: Handbrake experiment (v0.41.0)
+
+- Done: Keval asked about a brake. Agreed a handbrake that never stops the car: hold both sides of the screen (or
+  both steering keys, or S / down) and the car slows to half its top speed (HANDBRAKE.speed 0.5) at the engine's
+  braking rate (24 to 12 m/s in 0.5 s, back to full in ~0.6 s); no turbo while held. Experiment, off for players:
+  Settings → Experiments → Handbrake (`?exp`), `RunOptions.handbrake`, `Run.brake`, `Input.brake()`. Before, both
+  sides held just drove straight. Bot doesn't brake; grass fingerprint unchanged.
+- Decided: a handbrake (slow down, never stop) as an experiment, not a full brake (in DECISIONS.md).
+- Unfinished / broken: no brake lights or skid marks while braking yet; with touch you can't steer while braking
+  (both thumbs are down), so it's for straight-line slowing.
+- Build: PR on branch claude/project-thread-9j3x02, live once merged.
+- Pick up here: Keval's feel check; keep or drop, maybe brake lights. Still waiting: his pick of trial worlds.
 
 ## 2026-12-10: Beach and Junkyard on trial, jump ramps (v0.40.0)
 
