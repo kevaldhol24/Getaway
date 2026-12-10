@@ -2,7 +2,7 @@ import { CAR_IDS, CARS, GARAGE, POLICE_SKILL, WORLDS, WORLD_ORDER, type CarId } 
 import { missionText } from '../sim/missions';
 import { policeSkill, type CarUpgradeId, type RunOptions, type WeaponId } from '../sim/state';
 import {
-  CAR_INFO, CAR_ORDER, MAX_LEVEL, WEAPON_INFO, WEAPON_ORDER, carPrice, weaponPrice, weaponState, worldOpen, xpToNext, type Profile,
+  CAR_INFO, CAR_ORDER, MAX_LEVEL, WEAPON_INFO, WEAPON_ORDER, carPrice, partsOf, weaponPrice, weaponState, worldOpen, xpToNext, type Profile,
 } from '../sim/garage';
 import type { Showroom } from '../world/Showroom';
 import { ICONS, fillIcons, type IconName } from './icons';
@@ -226,7 +226,7 @@ export class GarageScreen {
     const items = this.tuneItems();
     const i = (this.tuneAt = Math.min(this.tuneAt, items.length - 1));
     const rows = items.map((it, k) => {
-      const lvl = it.kind === 'part' ? p.car[it.id] : p.weapons[it.id] ?? 0;
+      const lvl = it.kind === 'part' ? partsOf(p)[it.id] : p.weapons[it.id] ?? 0;
       const icon = it.kind === 'part' ? PART_ICON[it.id] : WEAPON_ICON(WEAPON_INFO[it.id].icon);
       const name = it.kind === 'part' ? CAR_INFO[it.id].name.replace('Max ', '') : WEAPON_INFO[it.id].name;
       return `<button class="g-part ${k === i ? 'on' : ''}" data-at="${k}"><i class="ico">${icon}</i><b>${name}</b>${pips(lvl)}</button>`;
@@ -238,13 +238,13 @@ export class GarageScreen {
     const p = this.last!.p;
     if (item.kind === 'part') {
       const id = item.id;
-      const lvl = p.car[id];
+      const lvl = partsOf(p)[id];
       const price = carPrice(p, id);
       const change = price === null
         ? `<div class="g-change"><em>${partValue(id, lvl)}</em></div>`
         : `<div class="g-change"><s>${partValue(id, lvl)}</s>${ico('chevron')}<em>${partValue(id, lvl + 1)}</em></div>`;
       const cta = price === null ? this.button('Maxed out', undefined, true, true) : this.button(`Upgrade ${money(price)}`, { kind: 'car', id }, p.cash < price);
-      return `<div class="g-kicker">${CAR_INFO[id].name} · LV ${lvl}/${MAX_LEVEL}</div><h2>${PART_TITLE[id]}</h2>${change}<div class="g-about">${CAR_INFO[id].about}</div>${cta}`;
+      return `<div class="g-kicker">${CARS[p.carId].name} · ${CAR_INFO[id].name} · LV ${lvl}/${MAX_LEVEL}</div><h2>${PART_TITLE[id]}</h2>${change}<div class="g-about">${CAR_INFO[id].about}</div>${cta}`;
     }
     const id = item.id;
     const info = WEAPON_INFO[id];

@@ -12,7 +12,8 @@ export interface Profile {
   weapons: Partial<Record<WeaponId, number>>;
   /** Weapons on the car next run (at most `GARAGE.slots`). */
   equipped: WeaponId[];
-  car: Record<CarUpgradeId, number>;
+  /** Car upgrades, per car (Keval, 10 Dec 2026): each car keeps its own levels. A car missing here has none. */
+  upgrades: Partial<Record<CarId, Record<CarUpgradeId, number>>>;
   best: number;
   runs: number;
   /** Cars owned and the one you drive. */
@@ -45,7 +46,7 @@ export const CAR_INFO: Record<CarUpgradeId, { name: string; about: string }> = {
 };
 
 export function newProfile(): Profile {
-  return { version: 2, cash: 0, xp: 0, level: 1, weapons: {}, equipped: [], car: { health: 0, armour: 0, engine: 0, grip: 0, turbo: 0 }, best: 0, runs: 0, cars: ['getaway'], carId: 'getaway', missions: fillMissions([], 0), missionsDone: 0, world: 'grass' };
+  return { version: 2, cash: 0, xp: 0, level: 1, weapons: {}, equipped: [], upgrades: {}, best: 0, runs: 0, cars: ['getaway'], carId: 'getaway', missions: fillMissions([], 0), missionsDone: 0, world: 'grass' };
 }
 
 /** Tops the list up to three missions. */
@@ -54,13 +55,29 @@ function fillMissions(list: Mission[], done: number): Mission[] {
   return list;
 }
 
+/** No upgrades: a car's levels before any are bought. */
+export const noUpgrades = (): Record<CarUpgradeId, number> => ({ health: 0, armour: 0, engine: 0, grip: 0, turbo: 0 });
+
+/** A car's upgrade levels (the car you drive unless `id` is given). Read-only view: buy with `buyCar`. */
+export function partsOf(p: Profile, id: CarId = p.carId): Record<CarUpgradeId, number> {
+  return { ...noUpgrades(), ...p.upgrades[id] };
+}
+
+/**
+ * Price of a car's next upgrade level: the base price times the car's `tune` factor (cheap cars are cheap to tune,
+ * the top cars cost more), rounded to $10.
+ */
+function upgradeCost(car: CarId, id: CarUpgradeId, lvl: number): number {
+  return Math.round((GARAGE.car[id].prices[lvl] * CARS[car].tune) / 10) * 10;
+}
+
 /** XP needed to go from `level` to the next. */
 export const xpToNext = (level: number) => XP.first + XP.more * (level - 1);
 
 export function loadoutOf(p: Profile): Loadout {
   const weapons: Loadout['weapons'] = {};
   for (const id of p.equipped) if (p.weapons[id]) weapons[id] = p.weapons[id];
-  return { carId: p.carId, weapons, car: { ...p.car }, level: p.level };
+  return { carId: p.carId, weapons, car: partsOf(p), level: p.level };
 }
 
 /** Banks a finished run: cash, XP, level-ups, best score. Returns the weapons that unlocked. */
@@ -119,16 +136,20 @@ export function buyWeapon(p: Profile, id: WeaponId): boolean {
   return true;
 }
 
+/** Price of the next level of upgrade `id` on the car you drive, or null when it's maxed. */
 export function carPrice(p: Profile, id: CarUpgradeId): number | null {
-  const lvl = p.car[id];
-  return lvl < MAX_LEVEL ? GARAGE.car[id].prices[lvl] : null;
+  const lvl = partsOf(p)[id];
+  return lvl < MAX_LEVEL ? upgradeCost(p.carId, id, lvl) : null;
 }
 
+/** Buys the next level of upgrade `id` for the car you drive. */
 export function buyCar(p: Profile, id: CarUpgradeId): boolean {
   const price = carPrice(p, id);
   if (price === null || p.cash < price) return false;
   p.cash -= price;
-  p.car[id]++;
+  const parts = partsOf(p);
+  parts[id]++;
+  p.upgrades[p.carId] = parts;
   return true;
 }
 
@@ -150,7 +171,8 @@ export function spent(p: Profile): number {
     const lvl = p.weapons[id] ?? 0;
     if (lvl > 0) total += GARAGE.weapons[id].price + GARAGE.weapons[id].upgrades.slice(0, lvl - 1).reduce((a, b) => a + b, 0);
   }
-  for (const id of CAR_ORDER) total += GARAGE.car[id].prices.slice(0, p.car[id]).reduce((a, b) => a + b, 0);
+  for (const car of Object.keys(p.upgrades) as CarId[])
+    for (const id of CAR_ORDER) for (let l = 0; l < partsOf(p, car)[id]; l++) total += upgradeCost(car, id, l);
   for (const id of p.cars) total += CARS[id].price;
   return total;
 }
@@ -161,7 +183,7 @@ export function refundAll(p: Profile): number {
   p.cash += back;
   p.weapons = {};
   p.equipped = [];
-  for (const id of CAR_ORDER) p.car[id] = 0;
+  p.upgrades = {};
   p.cars = ['getaway'];
   p.carId = 'getaway';
   return back;

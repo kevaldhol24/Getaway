@@ -118,8 +118,9 @@ Proven pieces (Android CI, portal layer, save, telemetry, touch controls, econom
   `?dev` in the URL exposes `window.__run()` for headless checks (e.g. teleport the car next to a treasure).
 - `npm run economy -- [careers] [runs]` (`tools/economy-sim.ts`): whole careers with the real sim and garage (the
   bot from `tools/bot.ts` drives, banks, levels up and buys). Prints when each car is bought and runs between
-  purchases. Run it whenever prices, cash, missions or XP change. v0.35.0 (nine cars): a purchase every ~1.6 runs
-  (runs 1-20), ~3 (21-60); Cabbie ~run 4, Zippy ~10, Mule ~15, Brute ~24, Hauler ~42, Bolt ~58, Rhino ~70, Comet ~82.
+  purchases. Run it whenever prices, cash, missions or XP change. `SAVE=n`: the bot saves for the next car once it
+  costs <= n cheapest upgrades (default 3). v0.36.0 (nine cars, upgrades per car), SAVE=8: a purchase every ~1-2
+  runs; Cabbie ~2, Zippy ~6, Mule ~11, Brute ~21, Hauler ~40, Bolt ~61, Rhino ~101, Comet ~127.
 - `npx tsx tools/drift-test.ts` (`DRIFT=0` for the old steering): slide angle, speed kept and recovery time of the
   drift. Run it whenever DRIFT or CAR changes. Keval's targets (v0.8.2): a full loop in 3-4 s, a wide circle, keeps
   enough speed to feel good (60% loss felt bad). v0.8.2: loop 3.5 s, ~20 m circle, drift speed ~19 of 24 m/s.
