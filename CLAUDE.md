@@ -124,6 +124,9 @@ Proven pieces (Android CI, portal layer, save, telemetry, touch controls, econom
 - `npx tsx tools/drift-test.ts` (`DRIFT=0` for the old steering): slide angle, speed kept and recovery time of the
   drift. Run it whenever DRIFT or CAR changes. Keval's targets (v0.8.2): a full loop in 3-4 s, a wide circle, keeps
   enough speed to feel good (60% loss felt bad). v0.8.2: loop 3.5 s, ~20 m circle, drift speed ~19 of 24 m/s.
+- `npm run audio` (`tools/make-audio.ts`, needs ffmpeg): remakes every sound and music file in `public/audio/` from
+  code (`tools/audio/`). Add names to remake only some (`npm run audio -- crash garage`). Playback levels live in
+  `src/audio/music.ts` (MUSIC) and `src/audio/runSounds.ts` (SFX).
 - Visual checks: headless Chrome via puppeteer-core with `--use-angle=swiftshader --enable-unsafe-swiftshader`;
   screenshot the game (`tools/screens.cjs`, needs `npx vite preview --port 4180` running). Swiftshader is far too slow
   for timing; frame rate is measured on Keval's phone (`?stats`).

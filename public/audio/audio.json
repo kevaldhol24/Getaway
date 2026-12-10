@@ -1,0 +1,35 @@
+{
+ "pad": 0.25,
+ "loops": {
+  "engine": {
+   "loop": 1
+  },
+  "screech": {
+   "loop": 2
+  },
+  "siren": {
+   "loop": 4
+  },
+  "rotor": {
+   "loop": 2
+  },
+  "turbo": {
+   "loop": 1
+  },
+  "chase-base": {
+   "loop": 30
+  },
+  "chase-drums": {
+   "loop": 30
+  },
+  "chase-arp": {
+   "loop": 30
+  },
+  "chase-lead": {
+   "loop": 30
+  },
+  "garage": {
+   "loop": 43.636371882086166
+  }
+ }
+}

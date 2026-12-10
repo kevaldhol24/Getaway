@@ -5,6 +5,7 @@ Keval and add a new row (don't delete the old one).
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 10 Dec 2026 | Audio made in code: a small offline synth (`tools/make-audio.ts`, `npm run audio`) writes every sound and both music tracks as MP3 into public/audio/; the game only plays files (src/audio/). Chase music is four stems (base, drums from 1 star, arp from 2, lead from 3), muffled before you're wanted. Music and Sound volumes (Off/Low/Mid/High) in Settings → Sound | Sound is next (Keval asked about music). kenney.nl blocks the asset robot, and the rule is code-made or CC0 first, so no licences to track; any track can later be swapped for a licensed one by replacing its file |
 | 10 Dec 2026 | Sunny Beach (much more sea) and Junkyard (scrap piles, jump ramps) as trial worlds; ramps are a per-world feature (`WORLDS.ramps`, src/sim/ramps.ts), police jump too, slow cars just roll over | Keval: "lets do next worlds"; each new world should play differently, ramps give the Junkyard its own move |
 | 10 Dec 2026 | Ice slides through `WORLDS.slide` (sideways grip only, ice 0.45) with near-normal turning (grip 0.9); checkpoint arrow is charcoal on snow and ice | Keval: ice didn't feel slippery and the white arrow vanished on it; lowering world grip only weakened steering |
 | 10 Dec 2026 | Frozen Lake (all ice) and Volcano (lava lakes) as trial worlds behind Experiments → Trial worlds | Keval wants more worlds; both reuse existing rules (grip, lakes) so each plays differently at low cost |
