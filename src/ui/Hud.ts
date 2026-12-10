@@ -28,7 +28,7 @@ export class Hud {
   private turboBtns = [...document.querySelectorAll<HTMLElement>('.turbo')];
   private speedo = $('.speedo');
   private speedNum = $('.speedo b');
-  private speedArc = $('.speedo .arc') as unknown as SVGPathElement;
+  private speedBar = $('.speedo .meter i');
   private goalChip = $('.goal-chip');
   private goalIcon = $('.goal-chip .ico');
   private goalKind = $('.goal-chip .goal-kind');
@@ -107,7 +107,7 @@ export class Hud {
     // Arcade speedometer: game m/s shown ×5.2 as km/h (top ~125, turbo ~180).
     const kmh = Math.round(Math.hypot(run.car.vx, run.car.vz) * SPEEDO_SCALE);
     this.speedNum.textContent = String(kmh);
-    this.speedArc.style.strokeDashoffset = String(100 - Math.min(100, (kmh / 190) * 100));
+    this.speedBar.style.width = `${Math.min(100, (kmh / 190) * 100)}%`;
     this.speedo.classList.toggle('boost', boosting);
     this.heat.classList.toggle('cool', cooling || run.stars === 0);
     this.clock.textContent = time(run.time);

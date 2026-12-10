@@ -1,176 +1,160 @@
-/* In-run HUD, Neon Street look (v0.19.1). Landscape phone first: everything sits on the edges, away from the car in
-   the middle, and nothing takes touches except Pause and Turbo (steering is the left and right halves of the screen).
-   Plates are slanted with skewX(var(--slant)); their contents are skewed back so text stays upright-italic. */
+/* In-run HUD, Night Shift look (v0.32.0). Landscape phone first, drawn for 844 x 390 and scaled with --fit. Everything
+   sits in the corners on dark plates so it reads on grass, sand and snow; the one thing in the top middle is the
+   BUSTING meter (Keval, 10 Dec 2026). Nothing takes touches except Pause and Turbo (steering is the screen halves). */
 
-#hud { position: fixed; inset: 0; pointer-events: none; padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left)); font-family: var(--display); font-style: italic; }
+#hud { position: fixed; inset: 0; pointer-events: none; font-family: var(--display); }
 #hud.hidden { display: none; }
-/* The top middle stays empty (v0.25.0, Keval): that's where the road ahead is. Everything sits in the two corners. */
-#hud .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-#hud .left { display: flex; flex-direction: column; gap: 7px; align-items: flex-start; }
-#hud .right { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
-#hud .right-row { display: flex; align-items: center; gap: 8px; }
-
-/* Neon text: a soft glow in the element's colour plus a dark edge so it reads on bright grass. */
-#hud, .toast, .combo { --neon-text: 0 0 2px var(--outline), 0 1px 2px var(--outline), 0 0 10px currentColor; }
+#hud .top { position: absolute; left: max(16px, env(safe-area-inset-left)); right: max(16px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top)); display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+#hud .left { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+#hud .right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+#hud .right-row { display: flex; align-items: center; gap: 4px; }
+#hud .plate { background: var(--hud-plate); --cut: 8px; }
+/* Text straight on the map gets a dark edge so it reads anywhere. */
+#hud, .toast, .combo, .goal-dist { --edge: 0 1px 2px rgba(0, 0, 0, 0.8), 0 0 6px rgba(0, 0, 0, 0.35); }
 
 .ico { display: inline-grid; place-items: center; width: 20px; height: 20px; flex: none; }
 .ico svg { width: 100%; height: 100%; display: block; overflow: visible; }
 
-/* A slanted glass plate with a cyan neon rim. */
-.pill, .stars, .goal-chip, .icon.round, .powers span { background: var(--glass); border: 1.5px solid var(--glass-rim); box-shadow: var(--glow); border-radius: 3px; transform: skewX(var(--slant)); }
-.pill > *, .stars > *, .goal-chip > *, .icon.round > *, .powers span > * { transform: skewX(calc(-1 * var(--slant))); }
-
-.pill { display: inline-flex; align-items: center; gap: 7px; padding: 4px 13px 4px 9px; font-size: 19px; line-height: 1; color: #fff; }
-.pill b { font-weight: 400; font-variant-numeric: tabular-nums; text-shadow: 0 0 8px currentColor; }
-.pill .ico { width: 20px; height: 20px; }
-.pill.money { color: var(--cash); }
-.pill.wrecks { color: #ff8a5c; }
-.pill.wrecks b { color: #fff; }
-.pill.clock { color: #cfe3f2; }
-.pill.clock b { color: #fff; }
+.pill { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 14px 0 12px; font-weight: 900; font-size: 18px; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.pill b { font-weight: 900; }
+.pill .ico { width: 17px; height: 17px; }
+.pill.money { color: var(--y); }
+.pill.wrecks .ico { color: #ff8a3d; }
+.pill.clock { height: 36px; font-size: 20px; padding: 0 16px 0 14px; }
+.pill.clock .ico { color: var(--mut); }
 .pill.pop { animation: pop-in 0.3s ease-out; }
-@keyframes pop-in { 40% { transform: skewX(var(--slant)) scale(1.18); } }
+@keyframes pop-in { 40% { transform: scale(1.15); } }
+#hud .pills { display: flex; gap: 4px; }
 
-/* Health: a heart, then a slanted neon-green bar with segments. */
-.hp-row { display: flex; align-items: center; gap: 6px; }
-.ico.heart { width: 30px; height: 30px; color: #ff3b6b; filter: drop-shadow(0 0 6px rgba(255, 59, 107, 0.8)); }
-.bar { position: relative; height: 18px; width: min(230px, 30vw); background: rgba(255, 255, 255, 0.08); border: 1.5px solid rgba(255, 255, 255, 0.45); transform: skewX(-20deg); overflow: hidden; }
-.bar .fill { position: absolute; inset: 0; width: 100%; background: linear-gradient(90deg, var(--lime), #7dffb0); box-shadow: 0 0 12px var(--lime); transition: width 0.15s; }
-.bar .ticks { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), rgba(8, 6, 24, 0.6) calc(10% - 2px) 10%); }
-.bar.low .fill { background: linear-gradient(90deg, #ff2b4a, #ff6a7d); box-shadow: 0 0 12px #ff2b4a; }
+/* Health: a heart, then a slanted white bar cut into segments (red when low). */
+.hp-row { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 16px 0 10px; }
+.ico.heart { width: 19px; height: 19px; color: var(--red); }
+.bar { position: relative; height: 13px; width: 210px; background: var(--track); transform: skewX(-20deg); overflow: hidden; }
+.bar .fill { position: absolute; inset: 0; width: 100%; background: var(--ink); transition: width 0.15s; }
+.bar .ticks { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(100% / 12 - 3px), rgba(17, 18, 20, 0.9) calc(100% / 12 - 3px) calc(100% / 12)); }
+.bar.low .fill { background: var(--red); }
 .hp-row:has(.bar.low) .heart { animation: beat 0.5s infinite alternate; }
-@keyframes beat { to { transform: scale(1.2); } }
+@keyframes beat { to { transform: scale(1.25); } }
 
-/* Wanted stars: magenta neon; a new star bumps the plate. */
-.stars { display: flex; gap: 2px; padding: 3px 10px; }
-.stars i { width: 21px; height: 21px; display: block; }
+/* Wanted stars: yellow when on. */
+.stars { display: flex; gap: 3px; height: 32px; align-items: center; padding: 0 14px 0 12px; }
+.stars i { width: 22px; height: 22px; display: block; }
 .stars i svg { width: 100%; height: 100%; display: block; }
-.stars i.on { color: var(--pink); filter: drop-shadow(0 0 5px var(--pink)); }
-.stars i.off { color: rgba(255, 255, 255, 0.12); }
+.stars i.on { color: var(--y); }
+.stars i.off { color: rgba(255, 255, 255, 0.22); }
 .stars.bump { animation: pop-in 0.35s ease-out; }
 
-/* Chase goal: what the checkpoint wants, how far, which number. The rim and icon take the kind's colour. */
-.goal-chip { display: inline-flex; align-items: center; gap: 8px; padding: 4px 14px 4px 9px; color: var(--lime); border-color: currentColor; font-size: 17px; line-height: 1; }
-.goal-chip[data-kind='drift'] { color: var(--neon); }
+/* Chase goal: what the checkpoint wants and which number; the icon takes the kind's colour. */
+.goal-chip { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 18px 0 16px; color: var(--y); font-size: 19px; line-height: 1; }
+.goal-chip[data-kind='drift'] { color: #6fc3ff; }
 .goal-chip[data-kind='smash'] { color: #ff8a3d; }
-.goal-chip[data-kind='grab'] { color: var(--gold); }
-.goal-chip .ico { width: 20px; height: 20px; filter: drop-shadow(0 0 4px currentColor); }
-.goal-chip b { font-weight: 400; letter-spacing: 1px; text-shadow: 0 0 8px currentColor; }
+.goal-chip[data-kind='grab'] { color: var(--good); }
+.goal-chip .ico { width: 18px; height: 18px; }
+.goal-chip b { font-weight: 900; letter-spacing: 0.04em; color: var(--ink); }
+.goal-chip .goal-count { color: var(--mut); font-weight: 800; font-size: 15px; }
 
 /* Distance to the checkpoint, floating by the arrow on the ground beside the car (the HUD places it). */
-.goal-dist { position: fixed; left: 0; top: 0; font-size: 17px; color: #fff; text-shadow: 0 0 2px var(--outline), 0 0 3px var(--outline), 0 0 10px var(--lime); white-space: nowrap; display: none; font-variant-numeric: tabular-nums; }
+.goal-dist { position: fixed; left: 0; top: 0; font: 900 calc(var(--fit) * 19px) var(--display); color: var(--ink); text-shadow: var(--edge); white-space: nowrap; display: none; font-variant-numeric: tabular-nums; }
 .goal-dist.on { display: block; }
-.goal-chip .goal-count { color: rgba(255, 255, 255, 0.5); font-size: 14px; }
 
 /* Heist only: the wanted state line. */
-.heat { font-size: 15px; letter-spacing: 1px; text-transform: uppercase; color: var(--gold); text-shadow: var(--neon-text); }
+.heat { font-weight: 800; font-size: 15px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--y); text-shadow: var(--edge); }
 .heat:empty { display: none; }
-.heat.cool { color: #7ad0ff; }
+.heat.cool { color: #9cc8ff; }
 
-/* Fill bars under the goal chip (top right): checkpoint progress (green) and being busted (red, throbbing). The top
-   and bottom middle stay clear (Keval: that's where you look). */
-.cp, .bustbar { position: relative; width: 180px; margin-right: 6px; height: 17px; background: rgba(8, 6, 24, 0.7); border: 1.5px solid var(--lime); transform: skewX(-20deg); overflow: hidden; display: none; }
-.bustbar { border-color: #ff2b4a; }
-.cp.on, .bustbar.on { display: block; }
+/* Meters with a label: checkpoint progress (top right, under the goal) and BUSTING (top middle, throbbing red). */
+.cp, .bustbar { display: none; flex-direction: column; gap: 3px; align-items: flex-end; width: 170px; text-shadow: var(--edge); }
+.cp.on, .bustbar.on { display: flex; }
+.cp span, .bustbar span { font-weight: 900; font-size: 13px; letter-spacing: 0.16em; color: var(--ink); }
+.cp .meter, .bustbar .meter { width: 100%; height: 8px; background: rgba(0, 0, 0, 0.5); }
+.cp .fill { background: var(--y); }
+.bust-top { position: absolute; left: 0; right: 0; top: max(14px, env(safe-area-inset-top)); display: flex; justify-content: center; }
+.bustbar { align-items: center; width: 250px; padding: 5px 20px 8px; background: var(--hud-plate); clip-path: var(--para); --cut: 10px; }
+.bustbar span { color: var(--red); font-size: 15px; }
+.bustbar .meter { height: 10px; }
+.bustbar .fill { background: var(--red); }
 .bustbar.on { animation: throb 0.4s infinite alternate; }
-.cp .fill { height: 100%; width: 0; background: var(--lime); box-shadow: 0 0 12px var(--lime); }
-.bustbar .fill { height: 100%; width: 0; background: #ff2b4a; box-shadow: 0 0 12px #ff2b4a; }
-.cp span, .bustbar span { position: absolute; inset: 0; font-size: 12px; line-height: 14px; letter-spacing: 3px; text-align: center; color: #fff; transform: skewX(20deg); text-shadow: 0 0 3px var(--outline), 0 0 3px var(--outline); }
-@keyframes throb { to { transform: skewX(-20deg) scale(1.07); } }
+@keyframes throb { to { transform: scale(1.06); } }
 
-/* Pause: a slanted glass square. */
-.icon.round { pointer-events: auto; width: 46px; height: 42px; color: var(--neon); display: grid; place-items: center; padding: 0; }
-.icon.round .ico { width: 20px; height: 20px; filter: drop-shadow(0 0 4px var(--neon)); }
-.icon.round:active { transform: skewX(var(--slant)) scale(0.93); }
+/* Speedometer: under the goal (top right): the number, km/h, and a thin bar. */
+.speedo { display: flex; flex-direction: column; align-items: flex-end; margin-top: 2px; text-shadow: var(--edge); }
+.speedo b { font-weight: 900; font-size: 38px; line-height: 0.9; color: var(--ink); font-variant-numeric: tabular-nums; }
+.speedo span { font-weight: 800; font-size: 12px; letter-spacing: 0.16em; color: #d7d9de; }
+.speedo .meter { width: 96px; height: 4px; margin-top: 3px; background: rgba(0, 0, 0, 0.45); }
+.speedo .meter i { background: var(--ink); transition: width 0.1s; }
+.speedo.boost .meter i { background: var(--y); }
+.speedo.boost b { color: var(--y); }
 
-/* Turbo: a big round neon thumb button in each bottom corner (Keval, v0.25.0: boost with one thumb, steer with the
-   other); the ring is the turbo meter (--t, 0 to 1). */
-.turbo { --t: 1; pointer-events: auto; position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); width: 88px; height: 88px; padding: 0; border: 0; border-radius: 50%; background: none; touch-action: none; transition: transform 0.08s; font-family: var(--display); font-style: italic; }
-.turbo .ring { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--neon) calc(var(--t) * 360deg), rgba(255, 255, 255, 0.1) 0); filter: drop-shadow(0 0 6px rgba(34, 230, 255, 0.7)); }
-.turbo .face { position: absolute; inset: 6px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, rgba(30, 20, 70, 0.92), rgba(8, 6, 24, 0.95)); box-shadow: inset 0 0 16px rgba(34, 230, 255, 0.45); display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--neon); }
-.turbo .face .ico { width: 30px; height: 30px; filter: drop-shadow(0 0 6px var(--neon)); }
-.turbo .face span { font-size: 12px; letter-spacing: 1.5px; text-shadow: 0 0 8px var(--neon); margin-top: 1px; }
+/* Pause: a charcoal parallelogram next to the clock. */
+.icon.round { pointer-events: auto; width: 46px; height: 36px; border: 0; color: var(--ink); display: grid; place-items: center; padding: 0; }
+.icon.round .ico { width: 18px; height: 18px; }
+.icon.round:active { transform: scale(0.93); }
+
+/* Turbo: a round thumb button in each bottom corner; the yellow ring is the turbo meter (--t, 0 to 1). */
+.turbo { --t: 1; pointer-events: auto; position: fixed; bottom: max(16px, env(safe-area-inset-bottom)); width: 96px; height: 96px; padding: 0; border: 0; border-radius: 50%; background: none; touch-action: none; transition: transform 0.08s; font-family: var(--display); }
+.turbo .ring { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--y) calc(var(--t) * 360deg), rgba(255, 255, 255, 0.16) 0); -webkit-mask: radial-gradient(closest-side, transparent 85%, #000 86%); mask: radial-gradient(closest-side, transparent 85%, #000 86%); }
+.turbo .face { position: absolute; inset: 8px; border-radius: 50%; background: var(--hud-plate); display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--y); }
+.turbo .face .ico { width: 30px; height: 30px; }
+.turbo .face span { font-weight: 900; font-size: 14px; letter-spacing: 0.14em; color: var(--ink); margin-top: 1px; }
 .turbo.left { left: max(16px, env(safe-area-inset-left)); }
 .turbo.right { right: max(16px, env(safe-area-inset-right)); }
 .turbo:active, .turbo.on { transform: scale(0.94); }
-.turbo.on .ring { filter: drop-shadow(0 0 14px var(--neon)) drop-shadow(0 0 6px #fff); }
-.turbo.on .face { color: #fff; }
-.turbo.empty .face { color: rgba(255, 255, 255, 0.35); box-shadow: none; }
-.turbo.empty .face .ico, .turbo.empty .face span { filter: none; text-shadow: none; }
+.turbo.on .face { background: var(--y); color: var(--bg); }
+.turbo.on .face span { color: var(--bg); }
+.turbo.empty .face { color: rgba(255, 255, 255, 0.3); }
+.turbo.empty .face span { color: rgba(255, 255, 255, 0.4); }
 
 /* Power-ups running (shield, boost seconds), stacked above the left turbo button. */
-.powers { position: fixed; left: max(16px, env(safe-area-inset-left)); bottom: calc(max(14px, env(safe-area-inset-bottom)) + 100px); display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-.powers span { display: inline-flex; align-items: center; gap: 5px; font-size: 17px; padding: 3px 11px 3px 7px; border-color: currentColor; text-shadow: 0 0 8px currentColor; }
-.powers span svg { width: 18px; height: 18px; }
-.powers .shield { color: #7af0ff; }
-.powers .boost { color: #3fa8ff; }
+.powers { position: fixed; left: max(16px, env(safe-area-inset-left)); bottom: calc(max(16px, env(safe-area-inset-bottom)) + 106px); display: flex; flex-direction: column; align-items: flex-start; gap: 4px; font-family: var(--display); }
+.powers span { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 14px 0 10px; font-weight: 900; font-size: 18px; color: var(--ink); background: var(--hud-plate); clip-path: var(--para); --cut: 8px; }
+.powers span svg { width: 17px; height: 17px; }
+.powers .shield svg { color: #7af0ff; }
+.powers .boost svg { color: var(--y); }
 
-/* Speedometer: a neon gauge arc with the number in it, above the right turbo button. */
-.speedo { position: fixed; right: max(8px, env(safe-area-inset-right)); bottom: calc(max(14px, env(safe-area-inset-bottom)) + 92px); transform: scale(0.8); transform-origin: bottom right; width: 104px; height: 96px; text-align: center; }
-.speedo .gauge { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.speedo .gauge path { fill: none; stroke-width: 7; stroke-linecap: round; }
-.speedo .track { stroke: rgba(8, 6, 24, 0.6); stroke-width: 11; }
-.speedo .arc { stroke: var(--neon); stroke-dasharray: 100; stroke-dashoffset: 100; filter: drop-shadow(0 0 4px var(--neon)); transition: stroke 0.2s; }
-.speedo.boost .arc { stroke: var(--pink); filter: drop-shadow(0 0 5px var(--pink)); }
-.speedo b { position: absolute; left: 0; right: 0; top: 31px; font-weight: 400; font-size: 30px; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 0 2px var(--outline), 0 0 10px var(--neon); }
-.speedo.boost b { text-shadow: 0 0 2px var(--outline), 0 0 12px var(--pink); }
-.speedo span { position: absolute; left: 0; right: 0; top: 64px; font-size: 12px; color: var(--neon); text-shadow: 0 0 2px var(--outline); }
-
-/* Big neon pop-up text: toasts (news) and the takedown combo. Magenta by default, red when bad, cyan when cool. */
-.toast { position: fixed; left: 50%; top: 64%; transform: translateX(-50%); font-family: var(--display); font-style: italic; font-size: 30px; letter-spacing: 1.5px; color: #fff; text-shadow: 0 0 3px var(--outline), 0 0 10px var(--pink), 0 0 22px var(--pink); opacity: 0; transition: opacity 0.4s; white-space: nowrap; }
+/* Big pop-up text: toasts (news) and the takedown combo. Yellow by default, red when bad, white when cool. */
+.toast { position: fixed; left: 50%; top: 64%; transform: translateX(-50%) skewX(-8deg); font: 900 calc(var(--fit) * 30px) var(--display); letter-spacing: 0.03em; text-transform: uppercase; color: var(--y); text-shadow: var(--edge), 0 3px 0 rgba(0, 0, 0, 0.45); opacity: 0; transition: opacity 0.4s; white-space: nowrap; }
 .toast.on { opacity: 1; transition: none; animation: toast-in 0.3s ease-out; }
-@keyframes toast-in { from { transform: translateX(-50%) scale(1.3); } to { transform: translateX(-50%) scale(1); } }
-.toast.bad { text-shadow: 0 0 3px var(--outline), 0 0 10px #ff2b4a, 0 0 22px #ff2b4a; }
-.toast.cool { text-shadow: 0 0 3px var(--outline), 0 0 10px var(--neon), 0 0 22px var(--neon); }
-.combo { position: fixed; left: 50%; top: 74%; transform: translate(-50%, -50%) rotate(-4deg); font-family: var(--display); font-style: italic; font-size: 38px; letter-spacing: 2px; color: var(--gold); text-shadow: 0 0 3px var(--outline), 0 0 14px var(--gold); opacity: 0; transition: opacity 0.2s; }
+@keyframes toast-in { from { transform: translateX(-50%) skewX(-8deg) scale(1.3); } to { transform: translateX(-50%) skewX(-8deg) scale(1); } }
+.toast.bad { color: var(--red); }
+.toast.cool { color: var(--ink); }
+.combo { position: fixed; left: 50%; top: 74%; transform: translate(-50%, -50%) skewX(-8deg); font: 900 calc(var(--fit) * 36px) var(--display); letter-spacing: 0.04em; color: var(--ink); text-shadow: var(--edge), 0 3px 0 rgba(0, 0, 0, 0.45); opacity: 0; transition: opacity 0.2s; }
 .combo.on { opacity: 1; animation: pop 0.25s; }
-@keyframes pop { from { transform: translate(-50%, -50%) rotate(-4deg) scale(1.6); } }
+@keyframes pop { from { transform: translate(-50%, -50%) skewX(-8deg) scale(1.6); } }
 
 /* Hit flash round the edges. */
-.flash { position: fixed; inset: 0; background: radial-gradient(ellipse at center, transparent 50%, rgba(255, 30, 70, 0.55)); opacity: 0; transition: opacity 0.35s; }
+.flash { position: fixed; inset: 0; background: radial-gradient(ellipse at center, transparent 50%, rgba(255, 40, 40, 0.5)); opacity: 0; transition: opacity 0.35s; }
 .flash.on { opacity: 1; transition: none; }
 
-/* Police off screen: a soft siren glow on the screen edge where they are coming from, flashing red and blue,
-   brighter the closer they are (replaces the red arrows, v0.25.0). The HUD sets position, colour and strength. */
+/* Police off screen: a strip of siren light hugging the screen edge where they are, flashing red and blue, brighter
+   the closer they are (v0.25.0). The HUD sets position, colour and strength. */
 .glows { position: fixed; inset: 0; overflow: hidden; }
-/* A thin strip of light hugging the border (v0.27.1, Keval: a fraction of the border, not a circle): a flat ellipse
-   centred on the edge, so only ~18 px of it shows. */
 .glow { position: absolute; left: 0; top: 0; width: 220px; height: 36px; margin: -18px 0 0 -110px; opacity: 0; mix-blend-mode: screen; }
-.glow.red { background: radial-gradient(closest-side, rgba(255, 40, 70, 1), rgba(255, 40, 70, 0.5) 50%, transparent); }
+.glow.red { background: radial-gradient(closest-side, rgba(255, 40, 60, 1), rgba(255, 40, 60, 0.5) 50%, transparent); }
 .glow.blue { background: radial-gradient(closest-side, rgba(40, 110, 255, 1), rgba(40, 110, 255, 0.5) 50%, transparent); }
 
 /* Busted cinematic (v0.25.0): the world goes grey, the camera closes in slowly, a big slanted word slams in. */
 body.wrecked #game canvas { filter: grayscale(0.9) brightness(0.75) contrast(1.1); transition: filter 0.8s; }
 #game canvas { transition: filter 0.3s; }
-#wrecked { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 9vh; pointer-events: none; font-family: var(--display); font-style: italic; background: radial-gradient(ellipse at center, transparent 35%, rgba(0, 0, 0, 0.55)); }
+#wrecked { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 9vh; pointer-events: none; font-family: var(--display); background: radial-gradient(ellipse at center, transparent 35%, rgba(0, 0, 0, 0.55)); }
 #wrecked.hidden { display: none; }
-#wrecked .w-text { font-weight: 400; font-size: min(17vw, 120px); line-height: 1; letter-spacing: 4px; text-transform: uppercase; color: #ff2b4a; transform: rotate(-4deg) skewX(-10deg); text-shadow: 0 0 3px #000, 0 4px 0 #000, 0 0 24px rgba(255, 43, 74, 0.8); animation: slam 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) 0.35s both; }
-#wrecked[data-by='drowned'] .w-text { color: #5fd0ff; text-shadow: 0 0 3px #000, 0 4px 0 #000, 0 0 24px rgba(95, 208, 255, 0.8); }
-#wrecked[data-by='cornered'] .w-text { color: #3fa8ff; text-shadow: 0 0 3px #000, 0 4px 0 #000, 0 0 24px rgba(63, 168, 255, 0.8); }
-#wrecked .w-sub { margin-top: 14px; font-size: 18px; letter-spacing: 3px; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; opacity: 0; animation: fade-in 0.4s ease-out 1s forwards; }
-@keyframes slam { from { opacity: 0; transform: rotate(-4deg) skewX(-10deg) scale(3); } to { opacity: 1; transform: rotate(-4deg) skewX(-10deg) scale(1); } }
-@keyframes fade-in { to { opacity: 0.85; } }
+#wrecked .w-text { font-weight: 900; font-size: min(24vh, 17vw, 140px); line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink); transform: rotate(-3deg) skewX(-8deg); text-shadow: 0 5px 0 rgba(0, 0, 0, 0.6); animation: slam 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) 0.35s both; }
+#wrecked[data-by='drowned'] .w-text { color: #8fd6ff; }
+#wrecked[data-by='cornered'] .w-text { color: var(--y); }
+#wrecked .w-sub { margin-top: 10px; font-weight: 800; font-size: min(5vh, 20px); letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink); text-shadow: 0 1px 3px #000; opacity: 0; animation: fade-in 0.4s ease-out 1s forwards; }
+@keyframes slam { from { opacity: 0; transform: rotate(-3deg) skewX(-8deg) scale(3); } to { opacity: 1; transform: rotate(-3deg) skewX(-8deg) scale(1); } }
+@keyframes fade-in { to { opacity: 0.9; } }
 
-/* Edge arrows: glowing chevrons, coloured by what they point at (the HUD sets position and rotation). */
+/* Edge arrows: chevrons coloured by what they point at (the HUD sets position and rotation). */
 .arrows { position: fixed; inset: 0; }
-.arrow { position: absolute; left: 0; top: 0; width: 28px; height: 25px; color: #ff2b4a; filter: drop-shadow(0 0 5px currentColor); }
+.arrow { position: absolute; left: 0; top: 0; width: calc(var(--fit) * 28px); height: calc(var(--fit) * 25px); color: var(--red); filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7)); }
 .arrow svg { width: 100%; height: 100%; display: block; }
-.arrow.goal { width: 46px; height: 40px; color: var(--lime); animation: nudge 0.6s infinite alternate; }
-@keyframes nudge { to { filter: drop-shadow(0 0 12px currentColor); } }
-.arrow.loot { width: 36px; height: 32px; color: var(--gold); }
-.arrow.pu-repair { color: var(--lime); }
-.arrow.pu-boost { color: #3fa8ff; }
+.arrow.goal { width: calc(var(--fit) * 44px); height: calc(var(--fit) * 38px); color: var(--y); animation: nudge 0.6s infinite alternate; }
+@keyframes nudge { to { transform-origin: center; opacity: 0.75; } }
+.arrow.loot { width: calc(var(--fit) * 36px); height: calc(var(--fit) * 32px); color: var(--y); }
+.arrow.pu-repair { color: var(--good); }
+.arrow.pu-boost { color: #6fc3ff; }
 .arrow.pu-shield { color: #7af0ff; }
-.arrow.pu-star { color: var(--pink); }
+.arrow.pu-star { color: var(--ink); }
 
-.perf { position: fixed; left: 8px; bottom: 110px; margin: 0; font: 11px monospace; background: rgba(0, 0, 0, 0.5); padding: 4px 6px; border-radius: 4px; display: none; }
+.perf { position: fixed; left: 8px; bottom: 120px; margin: 0; font: 11px monospace; background: rgba(0, 0, 0, 0.5); padding: 4px 6px; border-radius: 4px; display: none; }
 .perf.on { display: block; }
-
-/* Small landscape phones (under ~400 px tall): shrink the big pieces a little. */
-@media (max-height: 400px) {
-  .bar { height: 16px; }
-  .stars i { width: 23px; height: 23px; }
-  .turbo { width: 80px; height: 80px; }
-  .speedo { transform: scale(0.7); bottom: calc(max(14px, env(safe-area-inset-bottom)) + 84px); }
-  .powers { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 92px); }
-}

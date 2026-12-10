@@ -1,13 +1,13 @@
 # Status
 
-**Updated:** 9 Dec 2026 (pebble bumps, v0.31.0)
+**Updated:** 10 Dec 2026 (Night Shift look, v0.32.0)
 
 | Item | State |
 | --- | --- |
 | Stage | Kill gate passed (7 Dec). Phase 2: v1 content for Chase mode, step by step (ROADMAP). Refactor done |
 | Live build | https://kevaldhol24.github.io/Getaway/ (add `?stats` for fps) |
 | Engine | Three.js + TypeScript + Vite |
-| Version | 0.31.0 (pebble bumps: solid rocks, bumpy pebbles, soft grass) |
+| Version | 0.32.0 (Night Shift look on every screen, scales to any device) |
 | Ops / admin | Worker `getaway-ops` in `server/`, admin at https://getaway-ops.keval-dhol08.workers.dev/admin once deployed (needs repo secrets CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, ADMIN_KEY, then a push to `deploy/ops`) |
 | Kill gate | Passed 7 Dec 2026 ("it is fun", 90 fps on his phone) |
 
@@ -45,7 +45,7 @@
 Keval's plan (8 Dec 2026), one at a time (ROADMAP Phase 2). Done: checkpoint areas clear (v0.13.4), crate-pile
 smash (v0.14.0), power-ups (v0.15.0), XP levels (v0.16.0), longer runs (v0.17.0),
 economy (v0.18.0), UI step 1: game look and HUD (v0.19.0, landscape locked). UI step 2: neon garage with a 3D turntable (v0.20.0).
-UI step 3: results and pause, auto full screen + landscape on phones (v0.21.0). Graphics: Kenney cars, debris, cones (v0.22-0.23), Nature Kit world (v0.24.0). Clear HUD, siren glows, two turbos, busted cinematic (v0.25.0). Worlds (v0.28.0). Loading screen, effects, telemetry + admin page with live tuning (v0.29.0). Three-step garage (v0.30.0). Pebble bumps (v0.31.0).
+UI step 3: results and pause, auto full screen + landscape on phones (v0.21.0). Graphics: Kenney cars, debris, cones (v0.22-0.23), Nature Kit world (v0.24.0). Clear HUD, siren glows, two turbos, busted cinematic (v0.25.0). Worlds (v0.28.0). Loading screen, effects, telemetry + admin page with live tuning (v0.29.0). Three-step garage (v0.30.0). Pebble bumps (v0.31.0). Night Shift look for every screen (v0.32.0).
 Next: deploy the ops Worker (secrets), Keval's frame rate check, privacy policy page, Android build; sound last.
 
 ## Known gaps / risks

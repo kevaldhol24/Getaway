@@ -26,21 +26,22 @@ export interface Results {
 }
 
 /**
- * Fills the results screen (UI step 3, Neon Street): stat tiles, cash and score counting up, the XP bar filling
+ * Fills the results screen (Night Shift, v0.32.0): stat tiles, cash and score counting up, the XP bar filling
  * (with a LEVEL UP badge), missions done and what the level-up changed. The caller shows the screen.
  */
 export function fillResults(run: Run, r: Results): void {
   const chase = run.options.mode === 'chase';
-  $('#busted .r-title').textContent = run.bustedBy === 'cornered' ? 'Boxed in!' : run.bustedBy === 'drowned' ? 'Drowned' : chase ? 'Wrecked' : 'Busted';
+  $('#busted .r-title').textContent = run.bustedBy === 'cornered' ? 'Busted' : run.bustedBy === 'drowned' ? 'Drowned' : chase ? 'Wrecked' : 'Busted';
+  $('#busted .r-cause').textContent = run.bustedBy === 'cornered' ? 'Boxed in by police' : run.bustedBy === 'drowned' ? 'Drove into water' : 'Too much damage';
 
-  const tile = (label: string, value: string) => `<div class="r-tile"><b>${value}</b><span>${label}</span></div>`;
+  const tile = (label: string, value: string) => `<div class="r-tile"><span>${label}</span><b>${value}</b></div>`;
   const stars = Array.from({ length: 5 }, (_, i) => `<i class="${i < run.maxStars ? 'on' : ''}">${ICONS.star}</i>`).join('');
   $('#busted .r-tiles').innerHTML =
     tile('Survived', time(run.time)) +
     (chase ? tile('Checkpoints', String(run.checkpoints)) : tile('Robberies', String(run.robberies))) +
     tile('Police wrecked', String(run.takedowns)) +
     tile('Best combo', `x${Math.max(1, run.bestCombo)}`) +
-    `<div class="r-tile r-stars"><b>${stars}</b><span>Most wanted</span></div>`;
+    `<div class="r-tile r-stars"><span>Most wanted</span><b>${stars}</b></div>`;
 
   const isBest = r.score >= r.best && r.score > 0;
   $('#busted .r-best').style.display = isBest ? '' : 'none';

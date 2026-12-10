@@ -11,10 +11,19 @@ const DRAG = 0.012;
 const COAST = 0.06;
 /** Seconds for a newly picked car to drop onto the turntable. */
 const DROP = 0.35;
+/**
+ * Where the car sits on each garage step: `x` slides the picture (fraction of the screen width; negative moves the car
+ * right) and `back` moves the camera away (1 = the base distance). Car: right of middle so the name and stats on the
+ * left stay clear (Keval, 10 Dec 2026: a little smaller, nothing overlapping). Tune-up: far right, smaller still.
+ */
+const FRAMES = { car: { x: -0.1, y: -0.08, back: 1.02 }, tune: { x: -0.27, y: -0.05, back: 1.2 }, world: { x: -0.1, y: -0.08, back: 1.02 } } as const;
+/** How quickly the car slides to a new step's spot (fraction of the way per second, as an ease). */
+const SLIDE = 0.002;
 
 /**
- * The garage backdrop (UI step 2): your car on a neon turntable in a dark garage, drawn with the game's renderer
- * while the garage is open. Its own small scene, so the world behind isn't drawn at all in the garage.
+ * The garage backdrop (Night Shift, v0.32.0): your car on a grey turntable in a dark charcoal showroom with a pool of
+ * light and a slatted back wall, drawn with the game's renderer while the garage is open.
+ * Its own small scene, so the world behind isn't drawn at all in the garage.
  */
 export class Showroom {
   readonly scene = new THREE.Scene();
@@ -30,38 +39,36 @@ export class Showroom {
   private dragging = false;
   private drop = 0;
   private time = 0;
+  private framing: { x: number; y: number; back: number } = { ...FRAMES.car };
+  private target: { x: number; y: number; back: number } = FRAMES.car;
+  private size = { w: 1, h: 1 };
   /** Car pictures for the garage cards (data URLs), made one a frame by `render`; `onThumb` fires when one is ready. */
   private thumbs = new Map<string, string>();
   private wanted: { id: CarId; kit: boolean }[] = [];
   onThumb: () => void = () => {};
 
   constructor() {
-    this.scene.background = new THREE.Color(0x0a0720);
-    this.scene.fog = new THREE.Fog(0x0a0720, 18, 46);
-    this.scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x2a1a4a, 1.5));
-    const key = new THREE.DirectionalLight(0xffffff, 1.6);
-    key.position.set(-4, 8, 6);
-    // Neon rim lights: cyan from the left, pink from the right, like the UI.
-    const cyan = new THREE.PointLight(0x22e6ff, 40, 16, 1.6);
-    cyan.position.set(-5, 2.5, -1);
-    const pink = new THREE.PointLight(0xff2bd6, 40, 16, 1.6);
-    pink.position.set(5, 2.5, -1);
-    this.scene.add(key, cyan, pink);
+    this.scene.background = new THREE.Color(0x0e0f11);
+    this.scene.fog = new THREE.Fog(0x0e0f11, 22, 48);
+    this.scene.add(new THREE.HemisphereLight(0xe4e7ee, 0x1a1b1e, 1.5));
+    const key = new THREE.DirectionalLight(0xfff6e8, 1.7);
+    key.position.set(-4, 9, 6);
+    const fill = new THREE.DirectionalLight(0xdfe6ff, 0.5);
+    fill.position.set(6, 3, -4);
+    this.scene.add(key, fill);
 
-    // The garage (Keval, 9 Dec 2026: no grid): a polished dark floor with a pool of light under the turntable, and a
-    // back wall with a roller door between neon tubes whose glow streaks across the floor.
+    // The showroom: a charcoal floor with a soft pool of light under the turntable (painted into its texture, so no
+    // real-time spotlight) and a slatted back wall.
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 80).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: floorTexture() }));
     floor.position.y = -0.01;
     this.scene.add(floor);
     this.scene.add(backWall());
-    // Turntable: a dark disc with a glowing cyan edge and a faint pink halo on the floor.
-    const disc = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.5, 0.28, 48), new THREE.MeshLambertMaterial({ color: 0x1a1438 }));
+    // Turntable: a grey disc with a lighter steel edge.
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.5, 0.28, 64), new THREE.MeshLambertMaterial({ color: 0x3a3c41 }));
     disc.position.y = 0.14;
-    this.ring = new THREE.Mesh(new THREE.TorusGeometry(3.45, 0.06, 8, 64).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x22e6ff }));
+    this.ring = new THREE.Mesh(new THREE.TorusGeometry(3.42, 0.04, 6, 96).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x6a6d74 }));
     this.ring.position.y = 0.29;
-    const halo = new THREE.Mesh(new THREE.RingGeometry(3.6, 4.6, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff2bd6, transparent: true, opacity: 0.22, depthWrite: false }));
-    halo.position.y = 0.01;
-    this.scene.add(disc, this.ring, halo);
+    this.scene.add(disc, this.ring);
 
     this.car = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshLambertMaterial({ vertexColors: true }));
     this.shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: blobTexture(), transparent: true, depthWrite: false }));
@@ -84,6 +91,11 @@ export class Showroom {
     this.drop = DROP;
   }
 
+  /** Slides the car to where a garage step wants it (eased in `render`). */
+  frame(step: keyof typeof FRAMES): void {
+    this.target = FRAMES[step];
+  }
+
   /** Drag the turntable by `dx` screen pixels (a release lets it coast, then it spins on its own again). */
   drag(dx: number, done = false): void {
     this.dragging = !done;
@@ -102,13 +114,19 @@ export class Showroom {
   }
 
   resize(w: number, h: number): void {
+    this.size = { w, h };
     this.camera.aspect = w / h;
-    // Fit the car in about the middle third of a landscape screen; a narrow screen moves the camera back.
-    const back = Math.max(1, 1.7 / this.camera.aspect);
+    this.place();
+  }
+
+  /** Camera distance and picture offset for the current framing (and a narrow screen moves the camera back). */
+  private place(): void {
+    const { w, h } = this.size;
+    const back = Math.max(1, 1.7 / this.camera.aspect) * this.framing.back;
     this.camera.position.set(0, 5.6 * back, 15.5 * back);
     this.camera.lookAt(0, 0.6, 0);
-    // The Select/Buy button and the cards sit below the car: shift the picture up a little.
-    this.camera.setViewOffset(w, h, 0, h * 0.07, w, h);
+    // Slide the picture for the step: sideways (room for the text on the left) and down (clear of the top bar).
+    this.camera.setViewOffset(w, h, this.framing.x * w, this.framing.y * h, w, h);
     this.camera.updateProjectionMatrix();
   }
 
@@ -128,7 +146,13 @@ export class Showroom {
     this.drop = Math.max(0, this.drop - dt);
     const k = this.drop / DROP;
     this.car.position.y = 0.02 + k * k * 2.5;
-    (this.ring.material as THREE.MeshBasicMaterial).color.setHSL(0.52 + Math.sin(this.time * 1.5) * 0.02, 1, 0.55 + Math.sin(this.time * 3) * 0.05);
+    const k2 = 1 - Math.pow(SLIDE, dt);
+    if (Math.abs(this.framing.x - this.target.x) > 1e-4 || Math.abs(this.framing.back - this.target.back) > 1e-4) {
+      this.framing.x += (this.target.x - this.framing.x) * k2;
+      this.framing.back += (this.target.back - this.framing.back) * k2;
+      this.framing.y += (this.target.y - this.framing.y) * k2;
+      this.place();
+    }
     renderer.render(this.scene, this.camera);
   }
 }
@@ -140,14 +164,10 @@ let thumbRig: { scene: THREE.Scene; camera: THREE.PerspectiveCamera; car: THREE.
 function carPicture(renderer: THREE.WebGLRenderer, id: CarId, kit: boolean): string {
   if (!thumbRig) {
     const scene = new THREE.Scene();
-    scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x2a1a4a, 1.6));
-    const key = new THREE.DirectionalLight(0xffffff, 1.6);
+    scene.add(new THREE.HemisphereLight(0xe4e7ee, 0x1a1b1e, 1.6));
+    const key = new THREE.DirectionalLight(0xfff6e8, 1.7);
     key.position.set(-4, 8, 6);
-    const cyan = new THREE.PointLight(0x22e6ff, 30, 14, 1.6);
-    cyan.position.set(-4, 2, -2);
-    const pink = new THREE.PointLight(0xff2bd6, 30, 14, 1.6);
-    pink.position.set(4, 2, -2);
-    scene.add(key, cyan, pink);
+    scene.add(key);
     const car = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshLambertMaterial({ vertexColors: true }));
     car.rotation.y = 0.75;
     scene.add(car);
@@ -194,38 +214,24 @@ function canvasTexture(w: number, h: number, draw: (g: CanvasRenderingContext2D)
   return t;
 }
 
-/** Wall neon: where the tubes stand (x in m) and their colours. */
-const TUBES: [number, number][] = [[-9.5, 0x22e6ff], [9.5, 0xff2bd6]];
 const WALL_Z = -14;
 
-/** The polished floor: lighter under the turntable, darker away, with the wall tubes' glow streaking towards us. */
+/** The floor: charcoal, lighter in a soft pool under the turntable (it fades out before the wall). */
 function floorTexture(): THREE.Texture {
   const s = 1024;
   return canvasTexture(s, s, (g) => {
-    g.fillStyle = '#07051a';
+    g.fillStyle = '#141518';
     g.fillRect(0, 0, s, s);
-    const pool = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s * 0.34);
-    pool.addColorStop(0, '#2a2156');
-    pool.addColorStop(0.45, '#17123a');
-    pool.addColorStop(1, 'rgba(7,5,26,0)');
+    const pool = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s * 0.2);
+    pool.addColorStop(0, '#4a4c52');
+    pool.addColorStop(0.5, '#2c2e33');
+    pool.addColorStop(1, 'rgba(20,21,24,0)');
     g.fillStyle = pool;
     g.fillRect(0, 0, s, s);
-    // Reflections of the wall tubes: soft vertical streaks from the wall (top of the texture) towards the camera.
-    const px = s / 80;
-    for (const [x, col] of TUBES) {
-      const cx = s / 2 + x * px;
-      const top = s / 2 + WALL_Z * px;
-      const hex = `#${col.toString(16).padStart(6, '0')}`;
-      const streak = g.createLinearGradient(0, top, 0, top + 16 * px);
-      streak.addColorStop(0, hex + '88');
-      streak.addColorStop(1, hex + '00');
-      g.fillStyle = streak;
-      g.fillRect(cx - 0.9 * px, top, 1.8 * px, 16 * px);
-    }
   });
 }
 
-/** The back wall: dark panels, a ribbed roller door in the middle with a light strip over it, two neon tubes. */
+/** The back wall: dark, with a wide slatted shutter behind the car. */
 function backWall(): THREE.Group {
   const group = new THREE.Group();
   const W = 60;
@@ -234,53 +240,19 @@ function backWall(): THREE.Group {
     const w = 2048;
     const h = 410;
     const m = w / W;
-    g.fillStyle = '#100c26';
+    g.fillStyle = '#121316';
     g.fillRect(0, 0, w, h);
-    // Wall panels.
-    g.strokeStyle = 'rgba(255,255,255,0.05)';
-    g.lineWidth = 3;
-    for (let x = 0; x < W; x += 4) g.strokeRect(x * m, 0, 4 * m, h);
-    // Roller door: 14 m wide, 6 m tall, ribbed.
-    const dx = (W / 2 - 7) * m;
-    const dw = 14 * m;
-    const dh = 6 * m;
-    const door = g.createLinearGradient(0, h - dh, 0, h);
-    door.addColorStop(0, '#2a2450');
-    door.addColorStop(1, '#171230');
-    g.fillStyle = door;
+    // Shutter: 18 m wide, 7 m tall, horizontal slats.
+    const dx = (W / 2 - 9) * m;
+    const dw = 18 * m;
+    const dh = 7 * m;
+    g.fillStyle = '#17181c';
     g.fillRect(dx, h - dh, dw, dh);
-    g.fillStyle = 'rgba(0,0,0,0.35)';
-    for (let y = h - dh; y < h; y += 0.4 * m) g.fillRect(dx, y, dw, 3);
-    // Light strip over the door.
-    g.fillStyle = '#bff6ff';
-    g.shadowColor = '#22e6ff';
-    g.shadowBlur = 30;
-    g.fillRect(dx, h - dh - 0.35 * m, dw, 0.15 * m);
-    g.shadowBlur = 0;
+    g.fillStyle = 'rgba(255,255,255,0.045)';
+    for (let y = h - dh; y < h; y += 0.42 * m) g.fillRect(dx, y, dw, 2);
   });
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tex }));
   wall.position.set(0, H / 2, WALL_Z);
   group.add(wall);
-  // Neon tubes: bright cores with a soft wide glow behind.
-  for (const [x, col] of TUBES) {
-    const tube = new THREE.Mesh(new THREE.BoxGeometry(0.22, 5.5, 0.22), new THREE.MeshBasicMaterial({ color: col, fog: false }));
-    tube.position.set(x, 3.4, WALL_Z + 0.2);
-    const glow = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 7), new THREE.MeshBasicMaterial({ map: glowTexture(), color: col, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
-    glow.position.set(x, 3.4, WALL_Z + 0.1);
-    group.add(glow, tube);
-  }
   return group;
-}
-
-let glowTex: THREE.Texture | null = null;
-/** A soft white blob, tinted by the material colour. */
-function glowTexture(): THREE.Texture {
-  return (glowTex ??= canvasTexture(64, 128, (g) => {
-    const r = g.createRadialGradient(32, 64, 0, 32, 64, 64);
-    r.addColorStop(0, 'rgba(255,255,255,1)');
-    r.addColorStop(1, 'rgba(255,255,255,0)');
-    g.setTransform(1, 0, 0, 2, 0, -64);
-    g.fillStyle = r;
-    g.fillRect(0, 0, 64, 128);
-  }));
 }

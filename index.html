@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-<meta name="theme-color" content="#0a0720" />
+<meta name="theme-color" content="#111214" />
 <title>Getaway (prototype)</title>
 <link rel="icon" href="./favicon.svg" />
 <link rel="manifest" href="./manifest.webmanifest" />
@@ -11,116 +11,138 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <style>
-/* Loading screen: inline so it shows before the game's script and styles arrive. Removed by main.ts once ready. */
-#loading { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: radial-gradient(ellipse at 50% 40%, #1d1450, #0a0720 70%); color: #fff; font-family: 'Arial Black', system-ui, sans-serif; transition: opacity 0.4s; }
+/* Loading screen (Night Shift): inline so it shows before the game's script and styles arrive. Removed by main.ts. */
+@font-face { font-family: 'Saira Condensed'; src: url('./fonts/saira-condensed-latin-900.woff2') format('woff2'); font-weight: 900; font-display: block; }
+#loading { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #111214; color: #f2f2f0; transition: opacity 0.4s; }
 #loading.done { opacity: 0; pointer-events: none; }
-#loading .l-title { font-style: italic; font-size: min(15vw, 84px); letter-spacing: 6px; transform: skewX(-12deg); text-shadow: 0 0 12px #ff2bd6, 0 0 30px #ff2bd6; }
-#loading .l-siren { width: min(60vw, 320px); height: 6px; border-radius: 3px; background: linear-gradient(90deg, #ff2b4a 0 50%, #2a7bff 50% 100%); box-shadow: 0 0 18px #ff2b4a, 0 0 18px #2a7bff; animation: l-siren 0.5s steps(1) infinite; }
-@keyframes l-siren { 50% { background: linear-gradient(90deg, #2a7bff 0 50%, #ff2b4a 50% 100%); } }
-#loading .l-bar { width: min(60vw, 320px); height: 10px; border: 1.5px solid rgba(34, 230, 255, 0.6); transform: skewX(-20deg); overflow: hidden; }
-#loading .l-fill { height: 100%; width: 8%; background: #22e6ff; box-shadow: 0 0 12px #22e6ff; transition: width 0.2s; }
-#loading .l-tip { font: 600 13px system-ui, sans-serif; color: rgba(255, 255, 255, 0.7); max-width: 80vw; text-align: center; min-height: 1.3em; }
+#loading .l-siren { display: flex; gap: 10px; }
+#loading .l-siren i { width: 26px; height: 6px; background: #ff3b30; transform: skewX(-20deg); animation: l-siren 0.5s steps(1) infinite; }
+#loading .l-siren i + i { background: #3d7bff; animation-delay: 0.25s; }
+@keyframes l-siren { 50% { opacity: 0.25; } }
+#loading .l-title { font: 900 min(24vh, 13vw, 104px)/0.8 'Saira Condensed', 'Arial Narrow', sans-serif; letter-spacing: 0.02em; transform: skewX(-8deg); }
+#loading .l-bar { width: min(60vw, 300px); height: 6px; margin-top: 18px; background: rgba(255, 255, 255, 0.12); transform: skewX(-20deg); overflow: hidden; }
+#loading .l-fill { height: 100%; width: 8%; background: #ffc629; transition: width 0.2s; }
+#loading .l-label { font: 900 13px 'Saira Condensed', sans-serif; letter-spacing: 0.2em; color: #a3a5ac; }
+#loading .l-tip { position: absolute; left: 0; right: 0; bottom: max(22px, env(safe-area-inset-bottom)); font: 500 13px system-ui, sans-serif; color: #a3a5ac; text-align: center; padding: 0 24px; min-height: 1.3em; }
+#loading .l-tip::before { content: 'TIP  '; font: 900 13px 'Saira Condensed', sans-serif; letter-spacing: 0.14em; color: #ffc629; }
 </style>
 </head>
 <body>
-<div id="loading"><div class="l-title">GETAWAY</div><div class="l-siren"></div><div class="l-bar"><div class="l-fill"></div></div><div class="l-tip">Loading the getaway car…</div></div>
+<div id="loading"><div class="l-siren"><i></i><i></i></div><div class="l-title">GETAWAY</div><div class="l-bar"><div class="l-fill"></div></div><div class="l-label">LOADING THE GETAWAY CAR</div><div class="l-tip"></div></div>
 <div id="game"></div>
 <div id="touch-hint"><div class="half left"><span>Hold to turn left</span></div><div class="half right"><span>Hold to turn right</span></div></div>
 <div id="hud" class="hidden">
-  <div class="top">
+  <div class="top fit">
     <div class="left">
-      <div class="hp-row"><i class="ico heart" data-icon="heart"></i><div class="bar hp"><div class="fill"></div><div class="ticks"></div></div></div>
-      <div class="stars"></div>
-      <div class="pills"><span class="pill money"><i class="ico" data-icon="cash"></i><b class="cash">0</b></span><span class="pill wrecks"><i class="ico" data-icon="wreck"></i><b class="takedowns">0</b></span></div>
+      <div class="hp-row plate"><i class="ico heart" data-icon="heart"></i><div class="bar hp"><div class="fill"></div><div class="ticks"></div></div></div>
+      <div class="stars plate"></div>
+      <div class="pills"><span class="pill money plate"><i class="ico" data-icon="cash"></i><b class="cash">0</b></span><span class="pill wrecks plate"><i class="ico" data-icon="wreck"></i><b class="takedowns">0</b></span></div>
       <div class="heat"></div>
     </div>
     <div class="right">
       <div class="right-row">
-        <span class="pill clock"><i class="ico" data-icon="clock"></i><b class="time">0:00</b></span>
-        <button class="icon round" id="btn-pause" aria-label="Pause"><i class="ico" data-icon="pause"></i></button>
+        <span class="pill clock plate"><i class="ico" data-icon="clock"></i><b class="time">0:00</b></span>
+        <button class="icon round plate" id="btn-pause" aria-label="Pause"><i class="ico" data-icon="pause"></i></button>
       </div>
-      <div class="goal-chip"><i class="ico" data-icon="flag"></i><b class="goal-kind">PARK</b><span class="goal-count"></span></div>
-      <div class="cp"><div class="fill"></div><span>CHECKPOINT</span></div>
-      <div class="bustbar"><div class="fill"></div><span>BUSTING</span></div>
+      <div class="goal-chip plate"><i class="ico" data-icon="flag"></i><b class="goal-kind">PARK</b><span class="goal-count"></span></div>
+      <div class="cp"><span>CHECKPOINT</span><div class="meter"><div class="fill"></div></div></div>
+      <div class="speedo"><b>0</b><span>KM/H</span><div class="meter"><i class="arc"></i></div></div>
     </div>
   </div>
+  <!-- Being boxed in: the one meter in the top middle (Keval, 10 Dec 2026: it's what you must not miss). -->
+  <div class="bust-top fit"><div class="bustbar"><span>BUSTING</span><div class="meter"><div class="fill"></div></div></div></div>
   <div class="goal-dist"></div>
   <div class="glows"></div>
   <div class="toast"></div>
-  <div class="powers"></div>
-  <div class="speedo"><svg viewBox="0 0 100 100" class="gauge"><path class="track" d="M18 78 A40 40 0 1 1 82 78" /><path class="arc" d="M18 78 A40 40 0 1 1 82 78" pathLength="100" /></svg><b>0</b><span>km/h</span></div>
-  <button class="turbo left" id="btn-turbo-l" aria-label="Turbo"><div class="ring"></div><div class="face"><i class="ico" data-icon="bolt"></i><span>TURBO</span></div></button>
-  <button class="turbo right" id="btn-turbo-r" aria-label="Turbo"><div class="ring"></div><div class="face"><i class="ico" data-icon="bolt"></i><span>TURBO</span></div></button>
+  <div class="powers fit"></div>
+  <button class="turbo left fit" id="btn-turbo-l" aria-label="Turbo"><div class="ring"></div><div class="face"><i class="ico" data-icon="bolt"></i><span>TURBO</span></div></button>
+  <button class="turbo right fit" id="btn-turbo-r" aria-label="Turbo"><div class="ring"></div><div class="face"><i class="ico" data-icon="bolt"></i><span>TURBO</span></div></button>
   <div class="combo"></div>
   <div class="arrows"></div>
   <div class="flash"></div>
   <pre class="perf"></pre>
 </div>
 
-<div class="screen" id="garage">
+<div class="screen fit" id="garage">
+  <div class="g-scene"></div>
+  <div class="g-stage" id="g-stage"></div>
   <div class="g-top">
-    <div class="g-level"><div class="g-badge"><span class="lvlnum">1</span></div><div><div class="xpbar"><div class="fill"></div></div><div class="lvl">Level 1</div></div></div>
-    <div class="g-right"><span class="pill g-best"></span><span class="pill money"><i class="ico" data-icon="cash"></i><b class="g-cash">0</b></span><button class="icon round" id="btn-settings" aria-label="Settings"><i class="ico" data-icon="gear"></i></button></div>
+    <div class="g-level"><div class="g-badge"><span class="lvlnum">1</span></div><div class="g-lvlinfo"><div class="lvl">Level 1</div><div class="meter xpbar"><div class="fill"></div></div></div></div>
+    <nav class="g-steps"><button data-step="car"><i>1</i>Car</button><button data-step="tune"><i>2</i>Tune-up</button><button data-step="world"><i>3</i>World</button></nav>
+    <div class="g-right"><span class="g-chip g-best plate"><i class="ico" data-icon="trophy"></i><b></b></span><span class="g-chip g-money plate"><i class="ico" data-icon="cash"></i><b class="g-cash">0</b></span><button class="g-chip g-icon plate" id="btn-settings" aria-label="Settings"><i class="ico" data-icon="gear"></i></button></div>
   </div>
-  <nav class="g-steps"><button data-step="car">1 Car</button><i>›</i><button data-step="tune">2 Tune-up</button><i>›</i><button data-step="world">3 World</button></nav>
-  <div class="g-stage" id="g-stage">
-    <button class="g-nav prev" aria-label="Previous">‹</button>
-    <div class="g-row" id="g-row"></div>
-    <button class="g-nav next" aria-label="Next">›</button>
-    <div class="g-dots"></div>
-  </div>
-  <div class="g-missions hidden" id="g-missions-panel"><h3>Missions</h3><div id="g-missions"></div><button class="secondary small" id="btn-missions-close">Close</button></div>
+  <div class="g-row" id="g-row"></div>
+  <button class="g-nav prev" aria-label="Previous"><i class="ico" data-icon="chevron"></i></button>
+  <button class="g-nav next" aria-label="Next"><i class="ico" data-icon="chevron"></i><span class="g-nextname"></span></button>
+  <div class="g-dots"></div>
   <p class="g-tip chase-tip">Reach the checkpoints and stay in the circle. Drift to shake the police. Hold Turbo for speed.</p>
   <p class="g-tip heist-tip">Grab the gold crates. Lose the police to cool down. Don't get boxed in.</p>
   <div class="g-bottom">
-    <button class="g-btn g-back" id="btn-gback"><span>Missions</span></button>
+    <span class="g-backwrap"><button class="secondary g-back" id="btn-gback"><span>Missions</span></button><b class="g-badge-count"></b></span>
     <span class="g-gap"></span>
-    <button class="g-btn g-next" id="btn-gnext"><span>Next ›</span></button>
+    <button class="secondary g-next" id="btn-gnext"><span>Tune-up</span></button>
     <button class="primary g-drive" id="btn-drive">Drive</button>
   </div>
+  <div class="g-shade hidden"></div>
+  <section class="g-missions hidden" id="g-missions-panel">
+    <div class="g-mhead"><h2>Missions</h2><button class="g-close" id="btn-missions-close" aria-label="Close"><i class="ico" data-icon="close"></i></button></div>
+    <div class="g-msub">Rewards go up every 3 done</div>
+    <div id="g-missions"></div>
+  </section>
 </div>
 
 <div id="wrecked" class="hidden"><b class="w-text">Wrecked</b><span class="w-sub"></span></div>
 <div class="screen hidden" id="busted">
-  <div class="r-wrap">
-    <h1 class="bad r-title">Wrecked</h1>
-    <div class="r-tiles"></div>
-    <div class="r-main">
-      <div class="r-cash"><span>Cash banked</span><b class="r-cashnum">$0</b></div>
-      <div class="r-score"><span>Score</span><b class="r-scorenum">0</b><i class="r-best">NEW BEST</i></div>
-    </div>
-    <div class="r-xp"><div class="g-badge"><span class="r-lvl">1</span></div><div class="r-xpbar"><div class="fill"></div></div><b class="r-xpgain">+0 XP</b><i class="r-levelup">LEVEL UP!</i></div>
-    <div class="unlocks"></div>
-    <div class="r-buttons"><button class="secondary" id="btn-garage">Garage</button><button class="primary" id="btn-again">Drive again</button></div>
+  <div class="r-wrap fit">
+    <section class="r-left">
+      <span class="r-cause"></span>
+      <h1 class="r-title">Wrecked</h1>
+      <div class="r-tiles"></div>
+    </section>
+    <section class="r-right">
+      <span class="r-label">Cash banked</span>
+      <b class="r-cashnum">$0</b>
+      <div class="r-score"><i class="r-best">NEW BEST</i><span class="r-label">Score</span><b class="r-scorenum">0</b></div>
+      <div class="r-xp"><div class="r-badge"><span class="r-lvl">1</span></div><div class="meter r-xpbar"><div class="fill"></div></div><b class="r-xpgain">+0 XP</b></div>
+      <i class="r-levelup">LEVEL UP!</i>
+      <div class="unlocks"></div>
+    </section>
+    <div class="r-buttons"><span class="r-gap"></span><button class="secondary" id="btn-garage">Garage</button><button class="primary" id="btn-again">Drive again</button></div>
   </div>
 </div>
 
 <div class="screen hidden" id="pause">
-  <div class="panel">
-    <h2 class="pause-title">Paused</h2>
+  <div class="p-wrap fit">
+    <h1 class="pause-title">Paused</h1>
+    <nav class="p-tabs"><button data-tab="camera" class="on">Camera</button><button data-tab="game">Game</button><button data-tab="exp">Experiments</button><button data-tab="progress">Progress</button></nav>
     <div class="settings">
-      <div class="row"><span>Camera tilt</span><div class="seg" data-key="tilt"><button data-v="90">Top</button><button data-v="60">60°</button><button data-v="45">45°</button></div></div>
-      <div class="row"><span>Camera turns with car</span><div class="seg" data-key="rotate"><button data-v="false">Off</button><button data-v="true">On</button></div></div>
-      <div class="row"><span>Zoom</span><div class="seg" data-key="zoom"><button data-v="near">Near</button><button data-v="mid">Mid</button><button data-v="far">Far</button></div></div>
-      <div class="row"><span>Graphics</span><div class="seg" data-key="quality"><button data-v="high">High</button><button data-v="low">Low</button></div></div>
-      <div class="row"><span>Screen shake</span><div class="seg" data-key="shake"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
-      <div class="row"><span>Performance stats</span><div class="seg" data-key="stats"><button data-v="false">Off</button><button data-v="true">On</button></div></div>
-      <div class="row"><span>Share anonymous play stats</span><div class="seg" data-key="share"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
-      <h3 class="wide">Experiments <span class="slots">(from the next run)</span></h3>
-      <div class="row"><span>Game mode</span><div class="seg" data-key="mode"><button data-v="chase">Chase</button><button data-v="heist">Heist</button></div></div>
-      <div class="row"><span>Drift steering</span><div class="seg" data-key="drift"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
-      <div class="row"><span>Lakes</span><div class="seg" data-key="lakes"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
-      <div class="row"><span>Pebble bumps</span><div class="seg" data-key="pebbles"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
-      <div class="row"><span>Rocks and trees</span><div class="seg" data-key="obstacles"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
-      <div class="row"><span>Car models</span><div class="seg" data-key="models"><button data-v="kenney">New</button><button data-v="classic">Old</button></div></div>
-      <div class="row"><span>Roof gun</span><div class="seg" data-key="gun"><button data-v="false">Off</button><button data-v="true">On</button></div></div>
-      <div class="progress">
-        <h3>Progress</h3>
+      <div class="p-panel" data-tab="camera">
+        <div class="row"><span>Camera tilt</span><div class="seg" data-key="tilt"><button data-v="90">Top</button><button data-v="60">60°</button><button data-v="45">45°</button></div></div>
+        <div class="row"><span>Camera turns with car</span><div class="seg" data-key="rotate"><button data-v="false">Off</button><button data-v="true">On</button></div></div>
+        <div class="row"><span>Zoom</span><div class="seg" data-key="zoom"><button data-v="near">Near</button><button data-v="mid">Mid</button><button data-v="far">Far</button></div></div>
+        <div class="row"><span>Screen shake</span><div class="seg" data-key="shake"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
+      </div>
+      <div class="p-panel" data-tab="game">
+        <div class="row"><span>Graphics</span><div class="seg" data-key="quality"><button data-v="high">High</button><button data-v="low">Low</button></div></div>
+        <div class="row"><span>Performance stats</span><div class="seg" data-key="stats"><button data-v="false">Off</button><button data-v="true">On</button></div></div>
+        <div class="row"><span>Share anonymous play stats</span><div class="seg" data-key="share"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
+      </div>
+      <div class="p-panel" data-tab="exp">
+        <div class="p-note">Changes apply from the next run</div>
+        <div class="row"><span>Game mode</span><div class="seg" data-key="mode"><button data-v="chase">Chase</button><button data-v="heist">Heist</button></div></div>
+        <div class="row"><span>Drift steering</span><div class="seg" data-key="drift"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
+        <div class="row"><span>Lakes</span><div class="seg" data-key="lakes"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
+        <div class="row"><span>Pebble bumps</span><div class="seg" data-key="pebbles"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
+        <div class="row"><span>Rocks and trees</span><div class="seg" data-key="obstacles"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
+        <div class="row"><span>Car models</span><div class="seg" data-key="models"><button data-v="kenney">New</button><button data-v="classic">Old</button></div></div>
+        <div class="row"><span>Roof gun</span><div class="seg" data-key="gun"><button data-v="false">Off</button><button data-v="true">On</button></div></div>
+      </div>
+      <div class="p-panel progress" data-tab="progress">
         <div class="row"><span>Sell back every purchase (full cash back)</span><button class="secondary small" id="btn-refund">Reset purchases</button></div>
         <div class="row"><span>Wipe cash, level and purchases</span><button class="secondary small danger" id="btn-wipe">Start over</button></div>
       </div>
     </div>
-    <div class="r-buttons"><button class="secondary" id="btn-quit">End run</button><button class="primary" id="btn-resume">Resume</button></div>
+    <div class="r-buttons"><button class="secondary" id="btn-quit">End run</button><span class="r-gap"></span><button class="primary" id="btn-resume">Resume</button></div>
   </div>
 </div>
 <div id="rotate"><div class="rot-phone"></div><b>Turn your phone sideways</b><span>Getaway plays in landscape</span></div>
