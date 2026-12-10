@@ -8,7 +8,7 @@ import { stayAwake } from './core/wakeLock';
 import { fitUi } from './core/fit';
 import { loadProfile, saveProfile } from './core/Profile';
 import { loadSettings, type Settings } from './core/Settings';
-import { bankRun, buyCar, buyWorld, nextWorld, worldOpen, buyWeapon, loadoutOf, pickCar, toggleEquip, xpToNext } from './sim/garage';
+import { bankRun, buyCar, buyWorld, claimMission, nextWorld, worldOpen, buyWeapon, loadoutOf, pickCar, toggleEquip, xpToNext } from './sim/garage';
 import { newRun, scoreOf, type CarUpgradeId, type Run, type WeaponId } from './sim/state';
 import { step } from './sim/step';
 import { inWater } from './sim/lakes';
@@ -87,6 +87,10 @@ function showGarage(fresh = true): void {
     else if (a.kind === 'equip') toggleEquip(profile, a.id as WeaponId);
     else if (a.kind === 'pick') pickCar(profile, a.id as CarId);
     else if (a.kind === 'buyWorld') buyWorld(profile, a.id as WorldId);
+    else if (a.kind === 'claim') {
+      const paid = claimMission(profile, Number(a.id));
+      if (paid) tel.log('earn', 'mission', paid);
+    }
     else if (a.kind === 'world') profile.world = a.id && worldOpen(profile, a.id as WorldId) ? (a.id as WorldId) : nextWorld(profile);
     else buyCar(profile, a.id as CarUpgradeId);
     if (profile.cash < cash) tel.log('spend', `${a.kind === 'pick' ? 'car' : a.kind === 'car' ? 'upgrade' : a.kind === 'buyWorld' ? 'world' : a.kind}:${a.id}`, cash - profile.cash);
@@ -132,25 +136,24 @@ function endRun(): void {
   wreckT = 0;
   const score = scoreOf(run, SCORE.perSecond, SCORE.perTakedown, SCORE.perCash);
   const levelBefore = profile.level;
-  const { levels, unlocked, worlds, missions } = bankRun(profile, run, score);
+  const { levels, unlocked, worlds } = bankRun(profile, run, score);
   saveProfile(profile);
-  logRunEnd(score, levelBefore, missions.map((m) => m.reward));
+  logRunEnd(score, levelBefore);
   fillResults(run, {
     score, best: profile.best, levels, level: profile.level, xp: profile.xp, xpNext: xpToNext(profile.level),
-    unlocked: unlocked.filter((id) => !hiddenWeapons().includes(id)), worlds, missions,
+    unlocked: unlocked.filter((id) => !hiddenWeapons().includes(id)), worlds,
   });
   const takedowns = `${run.takedowns} takedown${run.takedowns === 1 ? '' : 's'}`;
   hud.wrecked(run.bustedBy ?? 'damage', `${Math.floor(run.time / 60)}:${String(Math.floor(run.time) % 60).padStart(2, '0')}  ·  ${takedowns}`, !!WORLDS[run.options.world ?? 'grass'].lava);
 }
 
 /** Play statistics for a finished run: how it went, what it paid, and the frame rate over it. */
-function logRunEnd(score: number, levelBefore: number, rewards: number[]): void {
+function logRunEnd(score: number, levelBefore: number): void {
   const world = run.options.world ?? 'grass';
   tel.log('run_end', quitting ? 'quit' : run.bustedBy ?? 'damage', run.time, run.checkpoints, {
     stars: run.maxStars, takedowns: run.takedowns, cash: run.cash, score, world, car: run.loadout.carId, level: levelBefore, combo: run.bestCombo,
   });
   tel.log('earn', 'run', run.cash, undefined, { xp: run.xp });
-  for (const r of rewards) tel.log('earn', 'mission', r);
   for (let l = levelBefore + 1; l <= profile.level; l++) tel.log('level_up', undefined, l);
   if (frameMs.length > 30) {
     const sorted = [...frameMs].sort((a, b) => a - b);

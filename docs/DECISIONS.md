@@ -5,6 +5,7 @@ Keval and add a new row (don't delete the old one).
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 10 Dec 2026 | Done missions wait in the garage's missions panel with a Claim button (paid on claim, then replaced); not shown on the results screen | Keval: a claim feels better and keeps the results screen clean |
 | 10 Dec 2026 | Worlds unlock by level, then are bought with cash (Autumn $300 up to Volcano $5000); ramps are solid from the wrong side; air bonus $6/s (max $12 a flight, none from hitting scenery); checkpoint kind on the arrow; screen kept awake; speedometer without bar | Keval's playtest list: unlocking every couple of levels was too easy; passing through ramps felt wrong; jumps should pay |
 | 10 Dec 2026 | Frozen Lake, Volcano, Sunny Beach and Junkyard are final worlds. Unlock levels: Grass 1, Autumn 3, Beach 4, Desert 6, Junkyard 8, Snow 10, Frozen Lake 12, Moon 14, Volcano 16 | Keval: "all worlds are final"; new ones slot between the old so nobody loses a world they unlocked |
 | 10 Dec 2026 | Handbrake as an experiment: hold both sides slows the car to half speed, never to a stop; no full brake | The car never stopping keeps the chase tense; a handbrake helps tight spots, ramps and roadblock gaps without letting you park and wait |

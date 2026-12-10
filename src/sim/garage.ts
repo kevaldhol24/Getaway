@@ -57,6 +57,25 @@ function fillMissions(list: Mission[], done: number): Mission[] {
   return list;
 }
 
+/** True if mission `m` is done and waiting to be claimed. */
+export const missionReady = (m: Mission) => m.progress >= m.goal;
+
+/**
+ * Claims a done mission (Keval, 10 Dec 2026: a Claim button in the missions panel, not paid on the results screen):
+ * pays its reward and deals a new mission in its place. Returns the cash paid (0 if it wasn't done).
+ */
+export function claimMission(p: Profile, at: number): number {
+  const m = p.missions[at];
+  if (!m || !missionReady(m)) return 0;
+  p.cash += m.reward;
+  p.missionsDone++;
+  p.missions.splice(at, 1);
+  // Never the same kind again straight away, nor one already on the list.
+  const next = newMission([...p.missions.map((o) => o.kind), m.kind], p.missionsDone);
+  p.missions.splice(at, 0, next);
+  return m.reward;
+}
+
 /** No upgrades: a car's levels before any are bought. */
 export const noUpgrades = (): Record<CarUpgradeId, number> => ({ health: 0, armour: 0, engine: 0, grip: 0, turbo: 0 });
 
@@ -82,16 +101,13 @@ export function loadoutOf(p: Profile): Loadout {
   return { carId: p.carId, weapons, car: partsOf(p), level: p.level };
 }
 
-/** Banks a finished run: cash, XP, level-ups, best score. Returns the weapons that unlocked. */
+/**
+ * Banks a finished run: cash, XP, level-ups, best score, mission progress. Returns what unlocked and the missions
+ * this run finished (they wait in the garage to be claimed: `claimMission`).
+ */
 export function bankRun(p: Profile, run: Run, score: number): { levels: number; unlocked: WeaponId[]; worlds: WorldId[]; missions: Mission[] } {
   p.cash += run.cash;
-  // Missions: pay the done ones and deal new ones.
   const missions = countRun(p.missions, run);
-  for (const m of missions) {
-    p.cash += m.reward;
-    p.missionsDone++;
-  }
-  p.missions = fillMissions(p.missions.filter((m) => !missions.includes(m)), p.missionsDone);
   p.xp += run.xp;
   p.runs++;
   p.best = Math.max(p.best, score);

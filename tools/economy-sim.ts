@@ -5,7 +5,7 @@
  * it then drives; it saves for a car once the car costs no more than 3 (`SAVE=n`) of the cheapest upgrades) until it can't. Prints when each car was bought, how many runs went by between purchases, and cash
  * per run as the career goes on. Concept target: something new every 2-3 runs, no grind wall on cars.
  */
-import { bankRun, carPrice, CAR_ORDER, buyCar, loadoutOf, newProfile, partsOf, pickCar, type Profile } from '../src/sim/garage';
+import { bankRun, claimMission, missionReady, carPrice, CAR_ORDER, buyCar, loadoutOf, newProfile, partsOf, pickCar, type Profile } from '../src/sim/garage';
 import { newRun, scoreOf, type CarUpgradeId } from '../src/sim/state';
 import { step } from '../src/sim/step';
 import { CAR_IDS, CARS, SCORE, type CarId } from '../src/sim/Tuning';
@@ -46,7 +46,10 @@ function career(c: number) {
       step(run);
       run.events.length = 0;
     }
-    const { missions } = bankRun(p, run, scoreOf(run, SCORE.perSecond, SCORE.perTakedown, SCORE.perCash));
+    bankRun(p, run, scoreOf(run, SCORE.perSecond, SCORE.perTakedown, SCORE.perCash));
+    // The player claims every done mission in the garage.
+    let missionCash = 0;
+    for (let at = 0; at < p.missions.length; at++) if (missionReady(p.missions[at])) missionCash += claimMission(p, at);
     const bought: string[] = [];
     for (let next = options(p)[0]; next && next.price <= p.cash; next = options(p)[0]) {
       if (next.kind === 'car') {
@@ -59,7 +62,7 @@ function career(c: number) {
       }
     }
     if (!allAt && !options(p).length) allAt = i;
-    log.push({ run: i, time: run.time, cash: run.cash, missions: missions.reduce((a, m) => a + m.reward, 0), level: p.level, bought });
+    log.push({ run: i, time: run.time, cash: run.cash, missions: missionCash, level: p.level, bought });
   }
   return { log, carAt, allAt };
 }

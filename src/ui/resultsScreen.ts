@@ -1,5 +1,4 @@
 import { WORLDS, type WorldId } from '../sim/Tuning';
-import { missionText, type Mission } from '../sim/missions';
 import type { Run, WeaponId } from '../sim/state';
 import { WEAPON_INFO } from '../sim/garage';
 import { ICONS } from './icons';
@@ -22,7 +21,6 @@ export interface Results {
   xpNext: number;
   unlocked: WeaponId[];
   worlds: WorldId[];
-  missions: Mission[];
 }
 
 /**
@@ -63,7 +61,6 @@ export function fillResults(run: Run, r: Results): void {
   $('#busted .r-levelup').style.display = r.levels > 0 ? '' : 'none';
 
   const lines: string[] = [];
-  for (const m of r.missions) lines.push(`<span class="mdone">Mission done: ${missionText(m)} +$${m.reward}</span>`);
   // The police get better as you level up: say so when they move up a rank.
   if (r.levels > 0 && chase && policeName(r.level) !== policeName(r.level - r.levels))
     lines.push(`<span class="cops">The police are getting smarter: ${policeName(r.level)}</span>`);

@@ -13,6 +13,18 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-10: Claim missions in the garage (v0.44.0)
+
+- Done: Keval: mission completion shouldn't show on the results screen; show it in the missions panel with a Claim
+  button. A finished mission now stays on the list (it stops counting), shows "Claim $N", and only pays when claimed
+  (`claimMission` in garage.ts); a new mission of another kind takes its slot. The Missions badge counts missions
+  ready to claim (no badge when none). Results screen no longer lists missions. Economy bot claims after every run
+  (SAVE=8: Bolt ~run 57, as before). Fingerprint unchanged.
+- Decided: missions pay on Claim in the garage (in DECISIONS.md).
+- Unfinished / broken: nothing known.
+- Build: PR on branch claude/project-thread-9j3x02, live once merged.
+- Pick up here: Keval's next list.
+
 ## 2026-12-10: Ramp crashes, air bonus, buy worlds, HUD tidy, screen awake (v0.43.0)
 
 - Done (Keval's list):
