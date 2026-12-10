@@ -13,6 +13,20 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-10: Four new cars (v0.35.0)
+
+- Done: Keval asked for more Kenney cars ("based on your thoughts"). Added four from the Car Kit we already had
+  (models copied to public/models/car-kit): Cabbie (taxi, $450, a touch quicker than the Getaway), Mule (pickup,
+  $1,300, tough and heavy), Hauler (delivery truck, $3,000, slow and very tough), Comet (open-wheel racer, $9,000, the
+  fastest and sharpest, fragile). Nine cars now, in price order. Economy sim (6 careers x 90 runs): Cabbie ~run 4,
+  Zippy ~10, Mule ~15, Brute ~24, Hauler ~42, Bolt ~58, Rhino ~70, Comet ~82; a purchase every ~1.6 runs early,
+  ~3 runs mid-career. Median run 2.9 min.
+- Decided: the four cars and prices (DECISIONS).
+- Unfinished / broken: other unused kit vehicles (suv, truck-flat, delivery-flat, ambulance, firetruck, garbage truck,
+  tractors, karts) left out; the driving feel of the new cars is untested on a phone.
+- Build: PR on branch claude/project-thread-9j3x02, live once merged.
+- Pick up here: Keval's verdict on the new cars; ops Worker when the secrets arrive.
+
 ## 2026-12-10: Shield dome (v0.34.0)
 
 - Done: Keval: v0.33.0 holds a steady 60 fps with the new smoke and flame; asked to redesign the shield bubble. It was a

@@ -39,7 +39,7 @@ const WEAPON_ICON = (t: string) => `<svg viewBox="0 0 24 24"><circle cx="12" cy=
 /** What each part improves (the big title on the Tune-up step). */
 const PART_TITLE: Record<CarUpgradeId, string> = { engine: 'Top speed', grip: 'Grip', turbo: 'Turbo refill', health: 'Health', armour: 'Armour' };
 /** A short class for each car, shown under its name. */
-const CAR_CLASS: Record<CarId, string> = { getaway: 'All-rounder', zippy: 'Hatchback', brute: 'Muscle car', bolt: 'Supercar', rhino: 'Armoured truck' };
+const CAR_CLASS: Record<CarId, string> = { getaway: 'All-rounder', cabbie: 'Taxi', zippy: 'Hatchback', mule: 'Pickup', brute: 'Muscle car', hauler: 'Delivery truck', bolt: 'Supercar', rhino: 'Armoured truck', comet: 'Racer' };
 /** Mission icons (from the HUD's icon set). */
 const MISSION_ICON: Record<string, IconName> = { takedowns: 'wreck', checkpoints: 'flag', drift: 'drift', smash: 'smash', grab: 'grab', stars: 'star', survive: 'clock', combo: 'bolt', cash: 'cash' };
 

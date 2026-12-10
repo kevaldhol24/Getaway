@@ -12,10 +12,14 @@ import { INTERCEPTOR_CAR, PATROL_CAR, carGeometry, crateGeometry, vanGeometry } 
 /** Our cars: Kenney body shape per car, repainted in our own colours (CARS[id].look.body). */
 const PLAYER_MODEL: Record<CarId, KenneyModel> = {
   getaway: 'sedan-sports',
+  cabbie: 'taxi',
   zippy: 'hatchback-sports',
+  mule: 'truck',
   brute: 'sedan',
+  hauler: 'delivery',
   bolt: 'race-future',
   rhino: 'suv-luxury',
+  comet: 'race',
 };
 
 /** Police: patrols as the kit has them; interceptors dark navy; armoured vans dark grey. */
