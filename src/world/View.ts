@@ -29,6 +29,11 @@ const DEBRIS = { pieces: 6, speed: 9, life: 4, max: 60, scale: 1.3 };
  * that side, `spread` m towards each end of the car.
  */
 const CONE = { out: 2.1, spread: 1.1 };
+/**
+ * Turning camera: how fast it follows the car's heading (per second), and after a crash spin or a flight, for `settle`
+ * s, it swings back no faster than `backRate` rad/s.
+ */
+const CAM = { follow: 3, settle: 1.2, backRate: 1.6 };
 /** Busted cinematic: how much closer the camera ends (0.55 = 55% nearer) and how far it circles (radians). */
 const CINE_ZOOM = 0.55;
 const CINE_TURN = 0.5;
@@ -120,6 +125,8 @@ export class View {
   private chunkVersion = -1;
   private camTarget = new THREE.Vector3();
   private camYaw = -Math.PI / 2;
+  /** Seconds left of the gentle swing back after a spin or a flight (CAM). */
+  private camSettle = 0;
   private shake = 0;
   /** A pebble bump: seconds left of the jolt and how hard (the car bounces and rocks a little). */
   private bumpT = 0;
@@ -466,8 +473,16 @@ export class View {
     // The camera sits "behind": south when north-up, behind the car when it turns with it.
     let yaw = Math.PI / 2;
     if (s.rotate) {
-      const target = car.heading + Math.PI;
-      this.camYaw += Math.atan2(Math.sin(target - this.camYaw), Math.cos(target - this.camYaw)) * Math.min(1, dt * 3);
+      // A crash spin or a flight (Keval, 10 Dec 2026: the camera whirled with the car): the camera holds its angle
+      // while the car is out of control or in the air, then swings back gently, never faster than CAM.backRate.
+      if (car.spin > 0 || car.y > 0) this.camSettle = CAM.settle;
+      else {
+        this.camSettle = Math.max(0, this.camSettle - dt);
+        const target = car.heading + Math.PI;
+        let turn = Math.atan2(Math.sin(target - this.camYaw), Math.cos(target - this.camYaw)) * Math.min(1, dt * CAM.follow);
+        if (this.camSettle > 0) turn = Math.max(-CAM.backRate * dt, Math.min(CAM.backRate * dt, turn));
+        this.camYaw += turn;
+      }
       yaw = this.camYaw + CINE_TURN * cine;
     } else this.camYaw = car.heading + Math.PI;
     const flat = s.tilt >= 89 ? 0.01 : Math.cos(tilt) * dist;

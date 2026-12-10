@@ -431,9 +431,9 @@ export const PEBBLES = { perChunk: [4, 7] as [number, number], size: [0.3, 0.5] 
 
 export type WorldId = 'grass' | 'autumn' | 'desert' | 'snow' | 'moon';
 /** The worlds in the garage, in order. Experiment worlds join only when switched on (`openExperimentWorlds`). */
-export const WORLD_ORDER: WorldId[] = ['grass', 'autumn', 'desert', 'snow'];
-/** Worlds still on trial (Settings → Experiments, `?exp`): the Moon (Keval, 10 Dec 2026). */
-export const EXPERIMENT_WORLDS: WorldId[] = ['moon'];
+export const WORLD_ORDER: WorldId[] = ['grass', 'autumn', 'desert', 'snow', 'moon'];
+/** Worlds still on trial (Settings → Experiments, `?exp`). The Moon passed its trial on 10 Dec 2026. */
+export const EXPERIMENT_WORLDS: WorldId[] = [];
 /**
  * Each world's feel. `gravity` and `lift` scale CRASH_PHYSICS for everything (you and police): lower gravity floats
  * cars thrown up by a crash for longer, more lift throws them up from smaller hits. `water: false` = no lakes there.
@@ -443,8 +443,8 @@ export const WORLDS: Record<WorldId, { name: string; level: number; grip: number
   autumn: { name: 'Autumn Woods', level: 3, grip: 1, rocks: [1, 3], trees: [6, 10], gravity: 1, lift: 1, water: true, about: 'Orange woods, more trees to weave through.' },
   desert: { name: 'Red Desert', level: 6, grip: 0.92, rocks: [5, 8], trees: [2, 4], gravity: 1, lift: 1, water: true, about: 'Sand, cacti and big red rocks.' },
   snow: { name: 'Snow Peaks', level: 10, grip: 0.75, rocks: [2, 5], trees: [4, 8], gravity: 1, lift: 1, water: true, about: 'Snow and pines. Slippery: drifts go wide.' },
-  // Experiment: open from level 1 while on trial; give it a late level when it ships.
-  moon: { name: 'The Moon', level: 1, grip: 0.85, rocks: [5, 8], trees: [0, 0], gravity: 0.3, lift: 1.5, water: false, about: 'Low gravity: a hard hit sends cars floating. Dusty, a bit slidey.' },
+  // Keval kept it after the trial (10 Dec 2026); the last world to unlock.
+  moon: { name: 'The Moon', level: 14, grip: 0.85, rocks: [5, 8], trees: [0, 0], gravity: 0.3, lift: 1.5, water: false, about: 'Low gravity: a hard hit sends cars floating. Dusty, a bit slidey.' },
 };
 
 /** Adds (or removes) the experiment worlds to the garage list. */

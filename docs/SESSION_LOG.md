@@ -13,6 +13,17 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-10: Calm camera on spins; the Moon is a real world (v0.38.0)
+
+- Done: Keval: the turning camera whirled with the car when a hit spun it. Now the camera holds its angle while your
+  car is spun out or in the air, then swings back gently (at most 1.6 rad/s for 1.2 s; `CAM` in View.ts). Keval kept
+  the Moon ("we'll move forward with this"): it's world 5 for everyone, unlocking at level 14; its Experiments switch
+  is gone (`EXPERIMENT_WORLDS` is empty, the mechanism stays for the next one). Fingerprint unchanged.
+- Decided: Moon kept, level 14; camera holds during spins and flights (DECISIONS).
+- Unfinished / broken: the camera feel is only checked in screenshots; craters still only looks.
+- Build: PR on branch claude/project-thread-9j3x02, live once merged.
+- Pick up here: Keval's verdict on the camera; ops Worker when the secrets arrive.
+
 ## 2026-12-10: Moon world experiment (v0.37.0)
 
 - Done: Keval's idea: a Moon world with low gravity. Behind Settings → Experiments → Moon world (`?exp`; off and locked
