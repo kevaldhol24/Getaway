@@ -174,7 +174,9 @@ export type SimEvent =
   /** Your car went over a pebble (`k` how hard, 0..1). */
   | { type: 'bump'; x: number; z: number; k: number }
   /** Your car went off a jump ramp. */
-  | { type: 'jump'; x: number; z: number };
+  | { type: 'jump'; x: number; z: number }
+  /** Your car landed after a flight that paid the air bonus. */
+  | { type: 'air'; secs: number; cash: number };
 
 export interface Run {
   seed: number;
@@ -227,6 +229,10 @@ export interface Run {
   pebbleCheck: Checkpoint | null;
   ramps: Map<string, Ramp[]>;
   rampCheck: Checkpoint | null;
+  /** Seconds your car has been in the air this flight (air bonus). */
+  airTime: number;
+  /** This flight came from hitting a rock or tree: no air bonus (crashing into scenery mustn't pay). */
+  airVoid: boolean;
   bumpCool: number;
   /** Goes up whenever chunks are added or dropped (the view rebuilds its obstacles then). */
   chunkVersion: number;
@@ -299,6 +305,8 @@ export function newRun(seed: number, loadout: Loadout = EMPTY_LOADOUT, options: 
     pebbleCheck: null,
     ramps: new Map(),
     rampCheck: null,
+    airTime: 0,
+    airVoid: false,
     bumpCool: 0,
     chunkVersion: 0,
     loot: [],

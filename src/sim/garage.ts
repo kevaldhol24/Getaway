@@ -22,8 +22,10 @@ export interface Profile {
   /** Three missions at a time, and how many have been done (sets how hard new ones are). */
   missions: Mission[];
   missionsDone: number;
-  /** The world picked for the next run (must be unlocked: `WORLDS[id].level`). */
+  /** The world picked for the next run (must be open: `worldOpen`). */
   world: WorldId;
+  /** Worlds bought (Keval, 10 Dec 2026: reach a world's level, then buy it). Green Hills is always yours. */
+  worlds: WorldId[];
 }
 
 export const WEAPON_ORDER: WeaponId[] = ['oil', 'gun', 'mines', 'emp'];
@@ -46,7 +48,7 @@ export const CAR_INFO: Record<CarUpgradeId, { name: string; about: string }> = {
 };
 
 export function newProfile(): Profile {
-  return { version: 2, cash: 0, xp: 0, level: 1, weapons: {}, equipped: [], upgrades: {}, best: 0, runs: 0, cars: ['getaway'], carId: 'getaway', missions: fillMissions([], 0), missionsDone: 0, world: 'grass' };
+  return { version: 2, cash: 0, xp: 0, level: 1, weapons: {}, equipped: [], upgrades: {}, best: 0, runs: 0, cars: ['getaway'], carId: 'getaway', missions: fillMissions([], 0), missionsDone: 0, world: 'grass', worlds: ['grass'] };
 }
 
 /** Tops the list up to three missions. */
@@ -103,8 +105,19 @@ export function bankRun(p: Profile, run: Run, score: number): { levels: number; 
   return { levels: p.level - before, unlocked, worlds, missions };
 }
 
-/** True if the player's level has unlocked world `id`. */
-export const worldOpen = (p: Profile, id: WorldId) => p.level >= WORLDS[id].level;
+/** True if the player's level has reached world `id` (it can be bought). */
+export const worldReached = (p: Profile, id: WorldId) => p.level >= WORLDS[id].level;
+/** True if world `id` can be driven in: reached and bought (Green Hills is free). */
+export const worldOpen = (p: Profile, id: WorldId) => worldReached(p, id) && (WORLDS[id].price === 0 || p.worlds.includes(id));
+
+/** Buys a reached world and picks it for the next run. False if it can't be bought (level, cash, or owned). */
+export function buyWorld(p: Profile, id: WorldId): boolean {
+  if (!worldReached(p, id) || worldOpen(p, id) || p.cash < WORLDS[id].price) return false;
+  p.cash -= WORLDS[id].price;
+  p.worlds.push(id);
+  p.world = id;
+  return true;
+}
 
 /** Picks the next unlocked world after the current one (round the list). */
 export function nextWorld(p: Profile): WorldId {
@@ -164,7 +177,7 @@ export function toggleEquip(p: Profile, id: WeaponId): void {
   }
 }
 
-/** Cash spent so far on weapons and car upgrades. */
+/** Cash spent so far on weapons, cars, car upgrades and worlds. */
 export function spent(p: Profile): number {
   let total = 0;
   for (const id of WEAPON_ORDER) {
@@ -174,6 +187,7 @@ export function spent(p: Profile): number {
   for (const car of Object.keys(p.upgrades) as CarId[])
     for (const id of CAR_ORDER) for (let l = 0; l < partsOf(p, car)[id]; l++) total += upgradeCost(car, id, l);
   for (const id of p.cars) total += CARS[id].price;
+  for (const id of p.worlds) total += WORLDS[id].price;
   return total;
 }
 
@@ -186,6 +200,8 @@ export function refundAll(p: Profile): number {
   p.upgrades = {};
   p.cars = ['getaway'];
   p.carId = 'getaway';
+  p.worlds = ['grass'];
+  p.world = 'grass';
   return back;
 }
 

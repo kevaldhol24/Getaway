@@ -4,10 +4,11 @@ import './ui/garage.css';
 import './ui/screens.css';
 import { Input } from './core/Input';
 import { autoFullscreen, goFullscreen } from './core/fullscreen';
+import { stayAwake } from './core/wakeLock';
 import { fitUi } from './core/fit';
 import { loadProfile, saveProfile } from './core/Profile';
 import { loadSettings, type Settings } from './core/Settings';
-import { bankRun, buyCar, nextWorld, worldOpen, buyWeapon, loadoutOf, pickCar, toggleEquip, xpToNext } from './sim/garage';
+import { bankRun, buyCar, buyWorld, nextWorld, worldOpen, buyWeapon, loadoutOf, pickCar, toggleEquip, xpToNext } from './sim/garage';
 import { newRun, scoreOf, type CarUpgradeId, type Run, type WeaponId } from './sim/state';
 import { step } from './sim/step';
 import { inWater } from './sim/lakes';
@@ -97,10 +98,11 @@ function showGarage(fresh = true): void {
     if (a.kind === 'weapon') buyWeapon(profile, a.id as WeaponId);
     else if (a.kind === 'equip') toggleEquip(profile, a.id as WeaponId);
     else if (a.kind === 'pick') pickCar(profile, a.id as CarId);
+    else if (a.kind === 'buyWorld') buyWorld(profile, a.id as WorldId);
     else if (a.kind === 'world') profile.world = a.id && worldOpen(profile, a.id as WorldId) ? (a.id as WorldId) : nextWorld(profile);
     else buyCar(profile, a.id as CarUpgradeId);
     if (profile.cash < cash) sound.play('buy', 0.7);
-    if (profile.cash < cash) tel.log('spend', `${a.kind === 'pick' ? 'car' : a.kind === 'car' ? 'upgrade' : a.kind}:${a.id}`, cash - profile.cash);
+    if (profile.cash < cash) tel.log('spend', `${a.kind === 'pick' ? 'car' : a.kind === 'car' ? 'upgrade' : a.kind === 'buyWorld' ? 'world' : a.kind}:${a.id}`, cash - profile.cash);
     if (a.kind === 'world') tel.log('world', profile.world);
     saveProfile(profile);
     showGarage(false);
@@ -236,6 +238,7 @@ document.getElementById('btn-quit')!.addEventListener('click', () => {
 });
 document.addEventListener('visibilitychange', () => document.hidden && pause(true));
 autoFullscreen();
+stayAwake();
 // Turning the phone upright mid-run pauses it (the rotate cover is showing).
 matchMedia('(orientation: portrait) and (pointer: coarse)').addEventListener('change', (e) => e.matches && pause(true));
 
@@ -330,7 +333,7 @@ run.events.length = 0;
 // Load the Kenney models first (a second or so); the game falls back to its own models if they fail.
 const loading = document.getElementById('loading')!;
 const loadFill = loading.querySelector<HTMLElement>('.l-fill')!;
-const TIPS = ['Drift through corners to shake the police.', 'Lure the police into lakes. Just don\'t follow them in.', 'Hold Turbo with one thumb, steer with the other.', 'Takedowns pay. Rocks don\'t.', 'New worlds unlock as you level up.'];
+const TIPS = ['Drift through corners to shake the police.', 'Lure the police into lakes. Just don\'t follow them in.', 'Hold Turbo with one thumb, steer with the other.', 'Takedowns pay. Rocks don\'t.', 'New worlds open as you level up. Then buy them in the garage.'];
 loading.querySelector('.l-tip')!.textContent = TIPS[Math.floor(Math.random() * TIPS.length)];
 await loadKenney((k) => (loadFill.style.width = `${10 + k * 90}%`));
 showGarage();

@@ -67,7 +67,7 @@ export function fillResults(run: Run, r: Results): void {
   // The police get better as you level up: say so when they move up a rank.
   if (r.levels > 0 && chase && policeName(r.level) !== policeName(r.level - r.levels))
     lines.push(`<span class="cops">The police are getting smarter: ${policeName(r.level)}</span>`);
-  for (const id of r.worlds) lines.push(`<span class="mdone">New world unlocked: ${WORLDS[id].name}! Pick it in the garage.</span>`);
+  for (const id of r.worlds) lines.push(`<span class="mdone">New world: ${WORLDS[id].name}! Buy it in the garage.</span>`);
   for (const id of r.unlocked) lines.push(`${WEAPON_INFO[id].name} unlocked: buy it in the garage.`);
   $('#busted .unlocks').innerHTML = lines.join('<br />');
 }

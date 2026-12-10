@@ -2,13 +2,13 @@ import { CAR_IDS, CARS, GARAGE, POLICE_SKILL, WORLDS, WORLD_ORDER, type CarId } 
 import { missionText } from '../sim/missions';
 import { policeSkill, type CarUpgradeId, type RunOptions, type WeaponId } from '../sim/state';
 import {
-  CAR_INFO, CAR_ORDER, MAX_LEVEL, WEAPON_INFO, WEAPON_ORDER, carPrice, partsOf, weaponPrice, weaponState, worldOpen, xpToNext, type Profile,
+  CAR_INFO, CAR_ORDER, MAX_LEVEL, WEAPON_INFO, WEAPON_ORDER, carPrice, partsOf, weaponPrice, weaponState, worldOpen, worldReached, xpToNext, type Profile,
 } from '../sim/garage';
 import type { Showroom } from '../world/Showroom';
 import { ICONS, fillIcons, type IconName } from './icons';
 
 /** What a garage button asks for: buy/upgrade a weapon, (un)equip one, upgrade the car, pick (buy) a car, pick a world. */
-export type GarageAct = { kind: 'weapon' | 'equip' | 'car' | 'pick' | 'world'; id: string };
+export type GarageAct = { kind: 'weapon' | 'equip' | 'car' | 'pick' | 'world' | 'buyWorld'; id: string };
 
 /** The garage's three steps (Keval, 9 Dec 2026: option C, like a hill-climb game's garage in our look). */
 type Step = 'car' | 'tune' | 'world';
@@ -270,14 +270,19 @@ export class GarageScreen {
       const wid = WORLD_ORDER[(k + n) % n];
       const wd = WORLDS[wid];
       const open = worldOpen(p, wid);
+      const reached = worldReached(p, wid);
       const mid = flip === 0;
-      const lock = open ? '' : `<div class="g-lock">${ico('lock')}<span>Level ${wd.level}</span></div>`;
+      // Locked: the level it needs; reached but not bought: its price.
+      const lock = open ? '' : `<div class="g-lock">${ico('lock')}<span>${reached ? money(wd.price) : `Level ${wd.level}`}</span></div>`;
       const tag = mid && open ? '<span class="g-tag y">Selected</span>' : '';
-      const about = mid ? `<span>${open ? wd.about : `Unlocks at level ${wd.level}`}</span>` : '';
+      const about = mid ? `<span>${open || reached ? wd.about : `Unlocks at level ${wd.level}`}</span>` : '';
       return `<div class="g-world ${mid ? 'g-mid' : ''} ${open ? '' : 'locked'}"${mid ? '' : ` data-flip="${flip}"`}><img src="worlds/${wid}.jpg" alt="">${lock}${tag}<div class="g-wname"><b>${wd.name}</b>${about}</div></div>`;
     };
     const grip = w.grip >= 1 ? 'Normal' : w.grip >= 0.9 ? 'Sandy' : 'Slippery';
-    return `<div class="g-worlds">${card(i - 1, -1)}${card(i, 0)}${card(i + 1, 1)}</div><div class="g-wmeta"><span>World <b>${i + 1}/${n}</b></span><span>Grip <b>${grip}</b></span><span>Unlocks <b>Level ${w.level}</b></span></div>`;
+    // Reached but not bought: Buy sits in the bottom bar (like a car's).
+    if (worldReached(p, id) && !worldOpen(p, id)) $('#garage .g-ctaslot').innerHTML = this.button(`Buy ${money(w.price)}`, { kind: 'buyWorld', id }, p.cash < w.price);
+    const cost = w.price === 0 ? 'Free' : worldOpen(p, id) ? 'Owned' : money(w.price);
+    return `<div class="g-worlds">${card(i - 1, -1)}${card(i, 0)}${card(i + 1, 1)}</div><div class="g-wmeta"><span>World <b>${i + 1}/${n}</b></span><span>Grip <b>${grip}</b></span><span>Unlocks <b>Level ${w.level}</b></span><span>Price <b>${cost}</b></span></div>`;
   }
 
   /** On the Car step a slow drag turns the turntable; on every step a quick flick flips the carousel. */

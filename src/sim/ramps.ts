@@ -6,9 +6,13 @@
  * rocks and trees, water, the start and the current checkpoint.
  */
 import { cellSeed, mulberry32 } from '../util/rng';
-import { CHASE, RAMPS, WORLD, WORLDS } from './Tuning';
+import { CARS, CHASE, CRASH, CRASH_PHYSICS as CP, RAMPS, WORLD, WORLDS } from './Tuning';
+import { SHAPE, contactCircle, resolve } from './collide';
+import { carShape, chaseMode, impact, policeMass } from './common';
+import { hurt, takedown } from './damage';
 import { dry } from './lakes';
-import type { Ramp, Run } from './state';
+import { still } from './motion';
+import type { Police, Ramp, Run } from './state';
 
 /** Mixed into the run's seed so ramps have their own random numbers. */
 const SALT = 0x2f6b1c3d;
@@ -46,7 +50,7 @@ function keepRamps(run: Run, n: [number, number]): void {
   }
 }
 
-interface Body { x: number; z: number; vx: number; vz: number; y: number; vy: number; spinRate: number }
+interface Body { x: number; z: number; vx: number; vz: number; y: number; vy: number; spinRate: number; heading: number }
 
 /**
  * A car driving up a ramp fast enough rides its surface with the upward speed it leaves the lip with (so it climbs,
@@ -66,7 +70,8 @@ function launch(run: Run, b: Body): boolean {
       if (b.y > surface + 0.05) return false; // flying over it
       // Too slow, or across or down it: the car just rolls over (a stopped car must never be stuck on a ramp).
       const up = b.vx * c + b.vz * s;
-      if (up < RAMPS.from) return false;
+      // ...and facing up it (a car bounced backwards off the lip mustn't take off).
+      if (up < RAMPS.from || Math.cos(b.heading - r.dir) < 0.5) return false;
       const started = b.y <= 0 && b.vy <= 0;
       b.y = Math.max(0.001, surface);
       b.vy = Math.min(RAMPS.max, up * RAMPS.perSpeed);
@@ -76,10 +81,55 @@ function launch(run: Run, b: Body): boolean {
   return false;
 }
 
+/**
+ * The ramp's raised part is solid for a car on the ground that isn't driving up it (hit from the back, the sides, or
+ * too slow): two circles along its upper part (the low end stays open so a slow car just bumps the slope). Calls
+ * `fn` with how hard each contact hit; the car is pushed out.
+ */
+const WALLS = [0, RAMPS.length * 0.27];
+type Shape = (typeof SHAPE)['player'];
+type Mover = Parameters<typeof contactCircle>[0];
+function walls(run: Run, b: Mover, shape: Shape, mass: number, fn: (closing: number, x: number, z: number, up: boolean) => void): void {
+  if (b.y > 0) return; // riding up it, or flying
+  for (const list of run.ramps.values())
+    for (const r of list) {
+      if (Math.abs(b.x - r.x) > RAMPS.length + 3 || Math.abs(b.z - r.z) > RAMPS.length + 3) continue;
+      for (const at of WALLS) {
+        const ox = r.x + Math.cos(r.dir) * at, oz = r.z + Math.sin(r.dir) * at;
+        const c = contactCircle(b, shape, ox, oz, RAMPS.width / 2);
+        if (!c) continue;
+        // Going up the slope (too slow to ride it): a bump, never damage.
+        const up = b.vx * Math.cos(r.dir) + b.vz * Math.sin(r.dir) > 0;
+        const hit = resolve(still(ox, oz), { half: 0, r: RAMPS.width / 2 }, Infinity, b, shape, mass, c, CP.wallBounce);
+        fn(hit.closing, c.px, c.pz, up);
+      }
+    }
+}
+
 export function ramps(run: Run): void {
   const n = WORLDS[run.options.world ?? 'grass'].ramps;
   if (!n || !run.options.obstacles) return;
   keepRamps(run, n);
-  if (run.sink === 0 && launch(run, run.car)) run.events.push({ type: 'jump', x: run.car.x, z: run.car.z });
-  for (const p of run.police) if (p.wreck <= 0) launch(run, p);
+  const car = run.car;
+  if (run.sink === 0 && launch(run, car)) run.events.push({ type: 'jump', x: car.x, z: car.z });
+  // Hitting one the wrong way hurts like a rock.
+  walls(run, car, carShape(run), CP.playerMass * CARS[run.loadout.carId].mass, (closing, x, z, up) => {
+    if (closing <= 4 || up) return;
+    hurt(run, impact(closing) * (chaseMode(run) ? CHASE.rockDamage : 1), 'obstacle');
+    run.events.push({ type: 'crash', x, z });
+    run.airVoid = true;
+  });
+  for (const p of run.police) {
+    if (p.wreck > 0) continue;
+    launch(run, p);
+    walls(run, p, SHAPE[p.kind], policeMass(run, p), (closing, _x, _z, up) => !up && wreck(run, p, closing));
+  }
+}
+
+/** A police car that hits a ramp hard is wrecked (like hitting a rock). */
+function wreck(run: Run, p: Police, closing: number): void {
+  if (closing <= CRASH.wreckSpeed || p.wreck > 0) return;
+  takedown(run, p);
+  p.vx *= 0.2;
+  p.vz *= 0.2;
 }

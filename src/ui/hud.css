@@ -77,12 +77,9 @@
 @keyframes throb { to { transform: scale(1.06); } }
 
 /* Speedometer: under the goal (top right): the number, km/h, and a thin bar. */
-.speedo { display: flex; flex-direction: column; align-items: flex-end; margin-top: 2px; text-shadow: var(--edge); }
+.speedo { display: flex; align-items: baseline; justify-content: flex-end; gap: 5px; margin-top: 2px; text-shadow: var(--edge); }
 .speedo b { font-weight: 900; font-size: 38px; line-height: 0.9; color: var(--ink); font-variant-numeric: tabular-nums; }
 .speedo span { font-weight: 800; font-size: 12px; letter-spacing: 0.16em; color: #d7d9de; }
-.speedo .meter { width: 96px; height: 4px; margin-top: 3px; background: rgba(0, 0, 0, 0.45); }
-.speedo .meter i { background: var(--ink); transition: width 0.1s; }
-.speedo.boost .meter i { background: var(--y); }
 .speedo.boost b { color: var(--y); }
 
 /* Pause: a charcoal parallelogram next to the clock. */
