@@ -39,7 +39,7 @@ export function announce(run: Run, hud: Hud): void {
     else if (e.type === 'heli') hud.toast(`${run.options.world === 'moon' ? 'Lander' : 'Helicopter'}! Dodge the red rings`, 'bad');
     else if (e.type === 'star' && e.stars === 0) hud.toast('Lost them!', 'cool');
     else if (e.type === 'oil') hud.toast('Your own oil!', 'bad');
-    else if (e.type === 'jump') hud.toast('Big air!', 'cool');
+    else if (e.type === 'air') hud.toast(`${e.secs >= 1.5 ? 'Huge air' : 'Big air'}! +$${e.cash}`, 'cool');
     else if (e.type === 'power') hud.toast(POWER_NEWS[e.kind], 'cool');
   }
 }

@@ -13,6 +13,30 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-10: Ramp crashes, air bonus, buy worlds, HUD tidy, screen awake (v0.43.0)
+
+- Done (Keval's list):
+  - Ramps are solid when you don't drive up them (from the back, the side, or bounced backwards): two circles along
+    the raised part, hurt like a rock; police wreck on them. A slow car going up the slope only bumps. Taking off
+    also needs the car facing up the ramp.
+  - Air bonus (`src/sim/air.ts`, AIR in Tuning): every flight of 0.6 s+ pays $6 a second, max $12, on landing,
+    counted at world gravity (the Moon pays per Earth second). Flights from hitting a rock, tree or ramp wall pay
+    nothing (`Run.airVoid`). Toast "Big air! +$N" / "Huge air!". A full-speed ramp jump pays ~$4.
+  - The arrow by the car says what the checkpoint is: "PARK · 87 m".
+  - Screen stays awake (`src/core/wakeLock.ts`, Screen Wake Lock API, asked again on every tap and when the page
+    comes back).
+  - Speed: no bar, KM/H on the same line as the number.
+  - Worlds: reach the level, then buy (WORLDS.price: Autumn 300, Beach 600, Desert 1000, Junkyard 1500, Snow 2200,
+    Frozen Lake 3000, Moon 4000, Volcano 5000; Green Hills free). `Profile.worlds`, `worldReached`, `buyWorld`;
+    Buy in the bottom bar on the World step; the card shows the price once reached. Old saves keep every world
+    they had reached. Refund sells worlds back too.
+- Sim (30 runs): grass 3.0 min $183, Junkyard 3.2 min, Moon 3.8 min $196 (was $328 before gravity scaling).
+  Fingerprint changed (air bonus adds cash): new hash 5fe5b1c8.
+- Unfinished / broken: the economy bot doesn't buy worlds, so world prices aren't in its timeline; wake lock is not
+  in every browser (older iPhones).
+- Build: PR on branch claude/project-thread-9j3x02, live once merged.
+- Pick up here: Keval's check of world prices (whether they feel "a little hard").
+
 ## 2026-12-10: All nine worlds final (v0.42.0)
 
 - Done: Keval: "all worlds are final, move them off the experiment". Frozen Lake, Volcano, Sunny Beach and Junkyard

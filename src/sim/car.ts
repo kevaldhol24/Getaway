@@ -91,6 +91,7 @@ function carObstacles(run: Run): void {
     if (hit.closing > 4) {
       hurt(run, chaseMode(run) ? impact(hit.closing) * CHASE.rockDamage : DAMAGE.obstacle, 'obstacle');
       run.events.push({ type: 'crash', x: c.px, z: c.pz });
+      run.airVoid = true;
     }
   });
 }
