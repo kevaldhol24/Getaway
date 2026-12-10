@@ -13,6 +13,13 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-10: Buy button off the stats (v0.32.1)
+
+- Done: Keval: in the garage the Buy button (under the car's stats) overlapped Missions. Buy / Select now sits in the
+  bottom bar next to Missions. Checked at 844x390, 740x360, 1024x768. Everything else in v0.32.0 he called perfect.
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.32.1)
+- Pick up here: next ROADMAP item (deploy the ops Worker, frame rate check, privacy policy, Android build).
+
 ## 2026-12-10: Night Shift look for every screen (v0.32.0)
 
 - Done: Keval found the Neon Street look "AI slop", not professional. Three restrained directions went on a design
