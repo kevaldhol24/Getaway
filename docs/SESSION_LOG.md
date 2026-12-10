@@ -13,6 +13,26 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-10: Pebbles retuned, garage car centred (v0.32.2)
+
+- Done: Keval: pebbles were oversized (drawn ~1.5-2.6 m wide while the hit circle was ~0.5 m, so the car looked like
+  it drove through them), too many, and the bump did almost nothing (only the nose turned; the drift kept the car's
+  travel). Now 4-7 per chunk (was 10-16), drawn 0.5-0.8 m with a hit circle that matches, and a bump turns the car's
+  nose and travel together up to ~4 degrees and loses 3% speed. Garage car step: the car now sits centred between the
+  prev and next arrows. Sim: median chase run 3.02 min (baseline 3.0), so balance is unchanged. Fingerprint changes
+  (pebbles are on by default).
+- Decided: pebble tuning above (DECISIONS).
+- Unfinished / broken: the pebble feel is only checked by numbers; Keval to judge it on his phone.
+- Build: PR on branch claude/project-thread-9j3x02 (with v0.32.1), live once merged.
+- Pick up here: Keval's verdict on the pebbles; then the next ROADMAP item.
+
+## 2026-12-10: Buy button off the stats (v0.32.1)
+
+- Done: Keval: in the garage the Buy button (under the car's stats) overlapped Missions. Buy / Select now sits in the
+  bottom bar next to Missions. Checked at 844x390, 740x360, 1024x768. Everything else in v0.32.0 he called perfect.
+- Build: https://kevaldhol24.github.io/Getaway/ (v0.32.1)
+- Pick up here: next ROADMAP item (deploy the ops Worker, frame rate check, privacy policy, Android build).
+
 ## 2026-12-10: Night Shift look for every screen (v0.32.0)
 
 - Done: Keval found the Neon Street look "AI slop", not professional. Three restrained directions went on a design

@@ -5,6 +5,7 @@ Keval and add a new row (don't delete the old one).
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 10 Dec 2026 | Pebbles (amends 9 Dec): fewer (4-7 per chunk), small (0.5-0.8 m, hit circle matches the drawing), and a bump turns the car's travel as well as its nose, slightly (up to ~4 degrees), losing 3% speed | Keval: they looked oversized, the car seemed to pass through them, and the effect was negligible; he wants small rocks that change direction "slightly, not much" |
 | 10 Dec 2026 | UI look: Night Shift (replaces Neon Street, 8 Dec). Charcoal plates, one police-tape yellow for actions and progress, white values, grey labels; red and blue only for police; parallelogram shapes, Saira Condensed, no glows or gradients on controls. Garage backdrop: dark showroom with a grey turntable | Keval: Neon Street felt "AI slop", not professional; picked Night Shift from three mock-ups and approved the full set after comments |
 | 10 Dec 2026 | HUD: the BUSTING meter sits in the top middle; the speedometer moves to the top right under the goal chip (bottom right is just Turbo). Amends "top and bottom middle stay clear" for this one meter | Keval's comment on the mock-up: being boxed in is the thing you must not miss |
 | 10 Dec 2026 | Every screen is drawn for 844 x 390 and scaled by `--fit` = min(h/390, w/844), clamped 0.8-2.2, through CSS zoom; middle content re-centres on taller screens | Keval: "all devices have different sizes so all fit well"; one design size keeps phones, tablets and PCs looking the same |

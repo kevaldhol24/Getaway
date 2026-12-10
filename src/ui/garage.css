@@ -59,6 +59,7 @@
 .segs i { display: block; width: 10px; height: 9px; background: rgba(255, 255, 255, 0.16); }
 .segs i.on { background: var(--ink); }
 .g-cta { margin-top: 14px; align-self: flex-start; height: 44px; padding: 0 22px; font-size: 20px; }
+.g-ctaslot .g-cta { margin: 0 0 2px; height: 46px; }
 .g-cta::after { display: none; }
 
 /* Arrows either side of the car (Car and World steps). */

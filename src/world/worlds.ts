@@ -61,7 +61,7 @@ export const WORLD_LOOKS: Record<WorldId, WorldLook> = {
     trees: ['cactus_tall', 'cactus_short', 'tree_palmTall', 'tree_palmBend', 'cactus_tall'],
     stones: ['rock_tallA', 'rock_largeA', 'rock_tallE', 'rock_largeC'],
     plants: ['plant_flatShort', 'cactus_short', 'rock_smallA', 'rock_smallFlatA', 'grass'],
-    plantWeights: [3, 0, 0, 0, 2], plantsPerChunk: 14, pebbles: ['rock_smallA', 'rock_smallFlatA'], pebbleScale: 0.5,
+    plantWeights: [3, 0, 0, 0, 2], plantsPerChunk: 14, pebbles: ['rock_smallA', 'rock_smallFlatA'], pebbleScale: 1,
     paint: { leafsGreen: 0x5f9e4a, woodBark: 0x9a6a3e, dirt: 0xc46e3e, grass: 0xd9a35c }, dust: 0xf0d49c, skid: 0x7a5530,
   },
   snow: {
@@ -71,7 +71,7 @@ export const WORLD_LOOKS: Record<WorldId, WorldLook> = {
     trees: ['tree_pineDefaultA', 'tree_pineTallA', 'tree_pineRoundB', 'tree_pineSmallA', 'tree_pineTallA'],
     stones: ['stone_largeB', 'stone_largeC', 'stone_largeD', 'stone_largeF'],
     plants: ['plant_bushSmall', 'stone_smallA', 'rock_smallFlatA', 'grass'],
-    plantWeights: [3, 0, 0, 1], plantsPerChunk: 10, pebbles: ['stone_smallA', 'rock_smallFlatA'], pebbleScale: 0.6,
+    plantWeights: [3, 0, 0, 1], plantsPerChunk: 10, pebbles: ['stone_smallA', 'rock_smallFlatA'], pebbleScale: 1,
     paint: { leafsDark: 0x2f6f55, woodBarkDark: 0x5e3f28, stone: 0xb9c4cd, grass: 0x6f9a7c, dirt: 0x8f9aa3 },
     snowTop: 0xf4f8fb, dust: 0xffffff, skid: 0x8fa6ba,
   },

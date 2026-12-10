@@ -180,12 +180,13 @@ export class GarageScreen {
     this.showroom.frame(this.step);
 
     const row = $('#g-row');
+    $('#garage .g-ctaslot').innerHTML = '';
     if (this.step === 'car') row.innerHTML = this.carStep();
     else if (this.step === 'tune') row.innerHTML = this.tuneStep();
     else row.innerHTML = this.worldStep();
     row.querySelectorAll<HTMLElement>('[data-flip]').forEach((el) => el.addEventListener('click', () => this.flip(Number(el.dataset.flip))));
     row.querySelectorAll<HTMLElement>('[data-at]').forEach((el) => el.addEventListener('click', () => { this.tuneAt = Number(el.dataset.at); this.draw(); }));
-    row.querySelectorAll<HTMLButtonElement>('[data-kind]').forEach((b) =>
+    document.querySelectorAll<HTMLButtonElement>('#g-row [data-kind], #garage .g-ctaslot [data-kind]').forEach((b) =>
       b.addEventListener('click', () => this.last!.act({ kind: b.dataset.kind as GarageAct['kind'], id: b.dataset.id! })),
     );
   }
@@ -213,8 +214,10 @@ export class GarageScreen {
     const tag = p.carId === id ? '<span class="g-tag">Driving</span>' : own ? '<span class="g-tag">Owned</span>' : '';
     let cta = '';
     if (p.carId !== id) cta = own ? this.button('Select', { kind: 'pick', id }) : this.button(`Buy ${money(c.price)}`, { kind: 'pick', id }, p.cash < c.price);
+    // Buy / Select sits in the bottom bar next to Missions (Keval, 10 Dec 2026: under the stats it hit Missions).
+    $('#garage .g-ctaslot').innerHTML = cta;
     return `<section class="g-info"><div class="g-kicker">Car ${at + 1}/${CAR_IDS.length}${tag}</div><h1>${c.name}</h1><div class="g-class">${CAR_CLASS[id]}</div>
-      <div class="g-stats">${stat('Speed', (c.speed + c.accel) / 2)}${stat('Handling', c.turn)}${stat('Tough', (c.hp + c.mass) / 2)}</div>${cta}</section>`;
+      <div class="g-stats">${stat('Speed', (c.speed + c.accel) / 2)}${stat('Handling', c.turn)}${stat('Tough', (c.hp + c.mass) / 2)}</div></section>`;
   }
 
   /** Tune-up step: the parts list (and weapons in Heist), and what the picked one does next. */
