@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getaway sound board</title>
+<meta name="claude:search" content="A sound board for a top-down police chase game: play every music track and sound effect, raise the wanted level to hear the chase music build, and compare variants of drift, crash, power-up and button sounds side by side. Dark charcoal page with yellow slanted buttons, like the game's own menus. Pick favourites and copy the list.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800;900&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a game's own menu, confident and terse, made for thumbs.
+   IDEA: the game's Night Shift pit board: charcoal panels, one yellow, slanted chips.
+   PICTURE: the chase track's five-star meter that lights its layers as you raise the stars.
+   COLOUR and TYPE: charcoal #111214, panel #1b1d21, yellow #FFC629, red/blue police accents; Saira Condensed + Inter.
+   LAYOUT: header, music band (chase cards with star meter, garage cards), variant rows, every other sound, picks bar. */
+:root{color-scheme:dark;--bg:#111214;--panel:#1b1d21;--line:#2a2d33;--ink:#f2f2ef;--mute:#9a9ea6;--y:#FFC629;--red:#ff4d4d;--blue:#4d8dff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:120px}
+h1,h2,h3,.chip,.btn{font-family:'Saira Condensed',Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+h1{font-weight:900;font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0}
+h2{font-weight:900;font-size:30px;margin:0 0 4px}
+h3{font-weight:800;font-size:22px;margin:0}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.lede{color:var(--mute);max-width:62ch;margin:8px 0 0}
+.top{background:linear-gradient(90deg,rgba(255,77,77,.14),transparent 30%,transparent 70%,rgba(77,141,255,.14));border-bottom:1px solid var(--line)}
+.top .band{display:flex;flex-wrap:wrap;gap:18px;align-items:end;justify-content:space-between}
+.btn{border:0;background:var(--panel);color:var(--ink);font-weight:800;font-size:17px;padding:10px 18px;min-height:44px;cursor:pointer;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);transition:background .15s}
+.btn:hover{background:#262930}.btn:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+.btn.y{background:var(--y);color:#111214}.btn.on{background:var(--y);color:#111214}
+.btn.picked{box-shadow:inset 0 -4px 0 var(--y)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px;margin-top:16px}
+.card .btn{background:#2c3037}.card .btn.on{background:var(--y)}
+.card{background:var(--panel);border:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:12px}
+.card .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sub{color:var(--mute);font-size:14px}
+.stars{display:flex;gap:6px}
+.star{width:44px;height:44px;border:0;background:#26292f;cursor:pointer;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.star.on{background:var(--y)}
+.star.zero{clip-path:none;width:auto;padding:0 12px;font:800 15px 'Saira Condensed',sans-serif;color:var(--ink);background:#26292f}
+.star.zero.on{background:var(--y);color:#111214}
+.layers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.layer{font:800 14px 'Saira Condensed',sans-serif;text-transform:uppercase;text-align:center;padding:8px 4px;background:#24272d;color:var(--mute);transition:background .3s,color .3s}
+.layer.on{background:rgba(255,198,41,.18);color:var(--y)}
+.vrow{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.vrow .opts{display:flex;flex-wrap:wrap;gap:8px}
+.vrow b{font:800 20px 'Saira Condensed',sans-serif;text-transform:uppercase}
+.pick{font:600 13px Inter,sans-serif;color:var(--mute);background:none;border:1px solid var(--line);padding:6px 10px;min-height:32px;cursor:pointer}
+.pick.on{color:#111214;background:var(--y);border-color:var(--y)}
+.opt{display:flex;align-items:center;gap:4px}
+.all{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+input[type=range]{accent-color:var(--y);width:min(260px,100%);height:44px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#0b0c0d;border-top:2px solid var(--y);padding:10px max(5vw,16px);display:flex;gap:12px;align-items:center;flex-wrap:wrap;z-index:5}
+.bar .list{flex:1 1 240px;font-size:14px;color:var(--mute)}
+.bar .list strong{color:var(--ink)}
+.load{font:600 14px Inter;color:var(--mute)}
+@media(max-width:600px){.vrow{grid-template-columns:1fr}.star{width:38px;height:38px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="band">
+  <div><h1>Getaway sound board</h1>
+  <p class="lede">Every track and sound in the game, plus new versions to compare. <b>A</b> is what's in the game now. Tap to listen, tap <b>Pick</b> on the ones you like, then copy your picks at the bottom.</p></div>
+  <span class="load" id="load">Loading sounds…</span>
+</div></header>
+
+<section class="band" id="music">
+  <h2>Chase music</h2>
+  <p class="sub">Press play, then raise the stars: layers come in at 1, 2 and 3 stars, just like in a run. Before you're wanted (0) it plays muffled.</p>
+  <div class="grid" id="chase"></div>
+  <h2 style="margin-top:28px">Garage music</h2>
+  <div class="grid" id="garage"></div>
+</section>
+
+<section class="band">
+  <h2>Sounds to refine</h2>
+  <p class="sub">Drift squeal plays while it's on; tap again to stop.</p>
+  <div id="variants"></div>
+</section>
+
+<section class="band">
+  <h2>Every other sound in the game</h2>
+  <div class="all" id="others"></div>
+  <h3 style="margin-top:22px">Engine</h3>
+  <div class="row" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn" id="engine">Engine</button><label class="sub">Speed <input type="range" id="rpm" min="0" max="100" value="40"></label></div>
+  <div class="all" id="loops"></div>
+</section>
+
+<div class="bar"><div class="list" id="picks">No picks yet.</div><button class="btn y" id="copy">Copy picks</button></div>
+
+<script>
+{
+const DATA = /*BOARD*/null;
+const LABEL = { tap: 'Button tap', buy: 'Buy', screech: 'Drift squeal', crash: 'Crash (big)', knock: 'Hit (small)', takedown: 'Takedown', repair: 'Repair pick-up', boostPick: 'Boost pick-up', shieldUp: 'Shield pick-up', starDrop: 'Star drop pick-up' };
+const OTHERS = { crate: 'Crates', splash: 'Splash', boom: 'Bomb', spikes: 'Spikes', cash: 'Cash', checkpoint: 'Checkpoint done', cpNew: 'New checkpoint', cpMissed: 'Grab missed', blocked: 'Shield blocks', starUp: 'Star up', starDown: 'Star down', busted: 'Busted', bump: 'Pebble bump', jump: 'Jump', levelUp: 'Level up' };
+const GAME_LOOPS = { turbo: 'Turbo', siren: 'Siren', rotor: 'Helicopter' };
+let ctx = null, bus = null, tone = null;
+const buffers = new Map();
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+function audio() {
+  if (!ctx) {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    tone = ctx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 20000;
+    bus = ctx.createGain(); bus.connect(ctx.destination);
+    tone.connect(bus);
+  }
+  if (ctx.state !== 'running') ctx.resume().catch(() => {});
+  return ctx;
+}
+async function load(file) {
+  if (buffers.has(file)) return buffers.get(file);
+  const p = fetch(`a/${file}.mp3`).then((r) => r.arrayBuffer()).then((b) => audio().decodeAudioData(b));
+  buffers.set(file, p);
+  return p;
+}
+async function play(file) {
+  const b = await load(file);
+  const s = ctx.createBufferSource(); s.buffer = b; s.connect(bus); s.start();
+}
+/** A seamless loop (files carry the loop plus `pad` seconds; trims the MP3 lead-in if the browser kept it). */
+async function loop(file, loopLen, out, at, gain = 1) {
+  const b = await load(file);
+  const lead = b.duration - (loopLen + DATA.pad) > 0.012 ? 1105 / 44100 : 0;
+  const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = lead; s.loopEnd = lead + loopLen;
+  const g = ctx.createGain(); g.gain.value = gain; s.connect(g).connect(out || bus);
+  s.start(at || ctx.currentTime, lead);
+  return { s, g, stop() { g.gain.setTargetAtTime(0, ctx.currentTime, 0.08); s.stop(ctx.currentTime + 0.4); } };
+}
+
+// ---------- picks ----------
+let picks = {};
+try { picks = JSON.parse(localStorage.getItem('getaway-board-picks') || '{}'); } catch {}
+function savePicks() {
+  try { localStorage.setItem('getaway-board-picks', JSON.stringify(picks)); } catch {}
+  const list = Object.entries(picks).filter(([, v]) => v);
+  $('picks').innerHTML = list.length ? '<strong>Your picks:</strong> ' + list.map(([k, v]) => `${esc(k)}: <strong>${esc(v)}</strong>`).join(' · ') : 'No picks yet.';
+  document.querySelectorAll('.pick').forEach((b) => b.classList.toggle('on', picks[b.dataset.group] === b.dataset.name));
+}
+const pickBtn = (group, name) => `<button class="pick" data-group="${esc(group)}" data-name="${esc(name)}">Pick</button>`;
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.pick');
+  if (!b) return;
+  picks[b.dataset.group] = picks[b.dataset.group] === b.dataset.name ? null : b.dataset.name;
+  savePicks();
+});
+$('copy').addEventListener('click', async () => {
+  const text = Object.entries(picks).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n') || 'No picks';
+  try { await navigator.clipboard.writeText(text); $('copy').textContent = 'Copied'; } catch { $('copy').textContent = 'Copy failed'; }
+  setTimeout(() => ($('copy').textContent = 'Copy picks'), 1500);
+});
+
+// ---------- music ----------
+const STEM_FROM = { base: 0, drums: 1, arp: 2, lead: 3 };
+const STEM_NAME = { base: 'Bass + pad', drums: 'Drums', arp: 'Arp / stabs', lead: 'Lead tune' };
+const chaseTracks = [{ id: 'chase-a', name: 'Chase A: in the game now', files: { base: 'game-chase-base', drums: 'game-chase-drums', arp: 'game-chase-arp', lead: 'game-chase-lead' }, loop: DATA.gameLoops['chase-base'].loop }, ...DATA.music.filter((m) => m.id.startsWith('chase'))];
+const garageTracks = [{ id: 'garage-a', name: 'Garage A: in the game now', files: { mix: 'game-garage' }, loop: DATA.gameLoops.garage.loop }, ...DATA.music.filter((m) => m.id.startsWith('garage'))];
+let playing = null; // { id, nodes, stars }
+
+function stopMusic() {
+  if (!playing) return;
+  playing.nodes.forEach((n) => n.stop());
+  document.querySelector(`[data-play="${playing.id}"]`).textContent = 'Play';
+  document.querySelector(`[data-play="${playing.id}"]`).classList.remove('on');
+  playing = null;
+  tone && tone.frequency.setTargetAtTime(20000, ctx.currentTime, 0.1);
+}
+function setStars(id, stars) {
+  const card = document.querySelector(`[data-card="${id}"]`);
+  card.dataset.stars = stars;
+  card.querySelectorAll('.star').forEach((s) => s.classList.toggle('on', +s.dataset.s <= stars && (+s.dataset.s > 0 || stars === 0)));
+  card.querySelectorAll('.layer').forEach((l) => l.classList.toggle('on', stars >= STEM_FROM[l.dataset.stem] && (l.dataset.stem === 'base' || stars > 0)));
+  if (playing && playing.id === id) {
+    playing.nodes.forEach((n) => n.g.gain.setTargetAtTime(n.stem === 'base' || (stars > 0 && stars >= STEM_FROM[n.stem]) ? 0.95 : 0, ctx.currentTime, 0.4));
+    tone.frequency.setTargetAtTime(stars > 0 ? 20000 : 900, ctx.currentTime, 0.2);
+  }
+}
+async function playTrack(t, chase) {
+  const was = playing && playing.id;
+  stopMusic();
+  if (was === t.id) return;
+  audio();
+  const btn = document.querySelector(`[data-play="${t.id}"]`);
+  btn.textContent = 'Loading…';
+  await Promise.all(Object.values(t.files).map(load));
+  const at = ctx.currentTime + 0.1;
+  const nodes = [];
+  for (const [stem, file] of Object.entries(t.files)) {
+    const n = await loop(file, t.loop, chase ? tone : bus, at, chase ? 0 : 0.9);
+    n.stem = stem;
+    nodes.push(n);
+  }
+  playing = { id: t.id, nodes };
+  btn.textContent = 'Stop';
+  btn.classList.add('on');
+  if (chase) setStars(t.id, +document.querySelector(`[data-card="${t.id}"]`).dataset.stars);
+}
+$('chase').innerHTML = chaseTracks.map((t) => `
+  <div class="card" data-card="${esc(t.id)}" data-stars="1">
+    <div class="row" style="justify-content:space-between"><h3>${esc(t.name)}</h3>${pickBtn('Chase music', t.name.split(':')[0])}</div>
+    <div class="row"><button class="btn" data-play="${esc(t.id)}">Play</button>
+      <div class="stars"><button class="star zero" data-s="0" aria-label="0 stars">0</button>${[1, 2, 3, 4, 5].map((s) => `<button class="star" data-s="${s}" aria-label="${s} stars"></button>`).join('')}</div></div>
+    <div class="layers">${Object.keys(STEM_FROM).map((s) => `<div class="layer" data-stem="${s}">${STEM_NAME[s]}</div>`).join('')}</div>
+  </div>`).join('');
+$('garage').innerHTML = garageTracks.map((t) => `
+  <div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(t.name)}</h3>${pickBtn('Garage music', t.name.split(':')[0])}</div>
+  <div class="row"><button class="btn" data-play="${esc(t.id)}">Play</button><span class="sub">${Math.round(t.loop)} s loop</span></div></div>`).join('');
+chaseTracks.forEach((t) => {
+  const card = document.querySelector(`[data-card="${t.id}"]`);
+  card.querySelector('[data-play]').addEventListener('click', () => playTrack(t, true));
+  card.querySelectorAll('.star').forEach((s) => s.addEventListener('click', () => setStars(t.id, +s.dataset.s)));
+  setStars(t.id, 1);
+});
+garageTracks.forEach((t) => document.querySelector(`[data-play="${t.id}"]`).addEventListener('click', () => playTrack(t, false)));
+
+// ---------- variants ----------
+const loopsOn = new Map();
+async function toggleLoop(btn, file, len, gain = 0.8) {
+  audio();
+  if (loopsOn.has(btn)) { loopsOn.get(btn).stop(); loopsOn.delete(btn); btn.classList.remove('on'); return; }
+  const n = await loop(file, len, bus, 0, gain);
+  loopsOn.set(btn, n);
+  btn.classList.add('on');
+  return n;
+}
+$('variants').innerHTML = Object.keys(LABEL).map((group) => {
+  const isLoop = group === 'screech';
+  const opts = [{ name: 'A in game', file: `game-${group}`, loop: isLoop ? DATA.gameLoops.screech.loop : undefined }, ...(DATA.variants[group] || [])];
+  return `<div class="vrow"><b>${esc(LABEL[group])}</b><div class="opts">${opts.map((o) => `<span class="opt"><button class="btn" data-file="${esc(o.file)}" ${o.loop ? `data-loop="${o.loop}"` : ''}>${esc(o.name)}</button>${pickBtn(LABEL[group], o.name.split(' ')[0])}</span>`).join('')}</div></div>`;
+}).join('');
+$('variants').querySelectorAll('[data-file]').forEach((b) => b.addEventListener('click', () => {
+  audio();
+  if (b.dataset.loop) toggleLoop(b, b.dataset.file, +b.dataset.loop);
+  else play(b.dataset.file);
+}));
+
+// ---------- everything else ----------
+$('others').innerHTML = Object.entries(OTHERS).map(([k, v]) => `<button class="btn" data-file="game-${k}">${esc(v)}</button>`).join('');
+$('others').querySelectorAll('[data-file]').forEach((b) => b.addEventListener('click', () => { audio(); play(b.dataset.file); }));
+$('loops').innerHTML = Object.entries(GAME_LOOPS).map(([k, v]) => `<button class="btn" data-loop="${k}">${esc(v)}</button>`).join('');
+$('loops').querySelectorAll('[data-loop]').forEach((b) => b.addEventListener('click', () => toggleLoop(b, `game-${b.dataset.loop}`, DATA.gameLoops[b.dataset.loop].loop, 0.5)));
+// Engine with the game's pretend gears.
+let engine = null;
+const rate = () => { const k = +$('rpm').value / 100, gear = Math.min(2, Math.floor(k * 3)); return 0.62 + 0.24 * gear + 0.42 * (k * 3 - gear); };
+$('engine').addEventListener('click', async () => {
+  const n = await toggleLoop($('engine'), 'game-engine', DATA.gameLoops.engine.loop, 0.6);
+  engine = n || null;
+  if (engine) engine.s.playbackRate.value = rate();
+});
+$('rpm').addEventListener('input', () => engine && engine.s.playbackRate.setTargetAtTime(rate(), ctx.currentTime, 0.05));
+
+savePicks();
+// Warm the cache: small sounds first, so the first taps are instant.
+const small = [...document.querySelectorAll('[data-file]')].map((b) => b.dataset.file);
+let done = 0;
+Promise.all(small.map((f) => fetch(`a/${f}.mp3`).then(() => ($('load').textContent = `Loading sounds… ${++done} of ${small.length}`)).catch(() => {}))).then(() => ($('load').textContent = 'Ready. Tap anything to listen.'));
+}
+</script>
+</body>
+</html>

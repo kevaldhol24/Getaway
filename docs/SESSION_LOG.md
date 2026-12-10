@@ -13,6 +13,19 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-10: Sound board with variants (no game change)
+
+- Done: Keval likes the sounds but wants to hear everything without playing, and to refine the UI taps, drift squeal,
+  crashes and hits, power-ups and the garage music, plus more run music variants. New `tools/make-board.ts` builds a
+  sound board page (`tools/board.html`) with every sound and track in the game and new variants made in
+  `tools/audio/sfxVariants.ts` and `tools/audio/musicVariants.ts`: chase B "Night run" (140 bpm, D minor) and C
+  "Breakout" (112 bpm breakbeat, E minor), both in the same 4 stems; garage B "Lo-fi" and C "Night garage"; 3-4
+  variants each for tap, buy, drift squeal, crash, hit, takedown and the four power-ups. Picks are saved on the page and
+  copied as text. Published as an artifact: https://claude.ai/artifact/6uq3P5L8FJtMh2g1m2uXMn
+- Unfinished: Keval's picks; then wire the chosen ones into tools/audio/sfx.ts / music.ts and `npm run audio`.
+- Build: none (game unchanged).
+- Pick up here: Keval's picks from the board.
+
 ## 2026-12-10: Music and sound effects, first pass (v0.44.0)
 
 - Done: Keval asked for music; started the audio pass. Tried fetching Kenney's CC0 sound packs through the
