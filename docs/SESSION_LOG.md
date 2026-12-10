@@ -13,6 +13,25 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-10: Music and sound effects, first pass (v0.44.0)
+
+- Done: Keval asked for music; started the audio pass. Tried fetching Kenney's CC0 sound packs through the
+  fetch-assets workflow: kenney.nl now answers the runner with 403, so the workflow was put back as it was and
+  everything is made in code instead. `tools/make-audio.ts` (`npm run audio`, needs ffmpeg) with `tools/audio/`
+  (dsp, instruments, music, sfx) writes 25 one-shots, 5 loops and the music into `public/audio/` (~1.9 MB MP3) plus
+  `audio.json` (loop lengths; loops carry 0.25 s extra so they loop exactly whether or not the browser trims the MP3
+  lead-in; Chrome trims). Game side `src/audio/`: `Sound.ts` (one AudioContext, music and sound buses, limiter,
+  unlock on first tap, suspend when hidden, loads after the garage shows), `music.ts` (garage track; chase track in 4
+  stems by stars, muffled before you're wanted and when paused), `runSounds.ts` (engine with pretend gears, tyre
+  squeal by slide, turbo, the two nearest sirens louder as they close, helicopter rotor, one-shots for sim events,
+  panned by screen side). Button taps, buy and level-up sounds. Settings → Sound: Music and Sound effects
+  Off/Low/Mid/High (defaults Mid/High).
+- Decided: audio made in code, stems by stars (in DECISIONS.md).
+- Unfinished / broken: nobody has listened yet (no speakers in the cloud); levels and the sounds themselves need
+  Keval's ears. No sound for lava vs water (both splash).
+- Build: PR on branch claude/project-thread-2nw4sm, live once merged.
+- Pick up here: Keval's verdict on the music and each sound; tune levels in `src/audio/music.ts` (MUSIC) and
+  `src/audio/runSounds.ts` (SFX), or the sounds in `tools/audio/` then `npm run audio`.
 ## 2026-12-10: Ramp crashes, air bonus, buy worlds, HUD tidy, screen awake (v0.43.0)
 
 - Done (Keval's list):

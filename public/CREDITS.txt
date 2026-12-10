@@ -11,4 +11,6 @@ Nature models: Nature Kit by Kenney (www.kenney.nl). Creative Commons CC0 1.0. L
   public/models/nature-kit/License.txt. Used: trees (green, autumn, pine, palm), cacti, boulders and rocks, grass, bushes, flowers, mushrooms.
   Repainted in code.
 
+Music and sound effects: made in code for this game (tools/make-audio.ts and tools/audio/), no samples.
+
 Everything else (world, icons, effects, the old toy cars) is made in code for this game.
