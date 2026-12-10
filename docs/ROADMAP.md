@@ -78,7 +78,7 @@ sound last. Details in `CONCEPT.md` → Planned.
   - [x] (v0.24.0) Kenney Nature Kit trees and boulders, ground plants and dirt patches, warmer light
   - [x] Effects (dust, skid marks, turbo exhaust; Graphics High/Low), v0.29.0. Phone frame rate still to measure
   - [x] (v0.33.0) Drift smoke and turbo flame back as soft camera-facing sprites (one draw call each); Keval: ~60 fps on high
-  - [x] (v0.44.0) Missions claimed in the garage (Claim button), not on the results screen
+  - [x] (v0.45.0) Missions claimed in the garage (Claim button), not on the results screen
   - [x] (v0.43.0) Buy worlds after reaching their level; ramp crashes; air bonus; arrow shows checkpoint kind; screen awake; speedo tidy
   - [x] (v0.42.0) Nine worlds final, a new one every ~2 levels up to Volcano at 16
   - [x] (v0.41.0) Handbrake experiment (hold both sides), behind `?exp`
@@ -100,7 +100,7 @@ sound last. Details in `CONCEPT.md` → Planned.
 - [ ] Menus polish: title, settings (sound, shake, quality), pause, results (loading screen and quality setting done v0.29.0)
 - [ ] Save (and cloud backup) from Fart Rafting's kit
 - [x] Telemetry: run length, bust cause, stars, checkpoint kinds (v0.29.0), plus an admin page with live tuning (`server/`). Deploy needs the Cloudflare secrets
-- [ ] Audio pass (last): engine, sirens, crashes, chase music, garage music; `public/CREDITS.txt`
+- [ ] Audio pass (last): engine, sirens, crashes, chase music, garage music; `public/CREDITS.txt` (first pass v0.44.0, all made in code; waiting on Keval's ears)
 
 ## Phase 3: Launch (~1 week)
 

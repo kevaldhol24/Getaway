@@ -24,6 +24,9 @@ import { View } from './world/View';
 import { loadKenney } from './world/kenney';
 import { LiveConfig } from './core/LiveConfig';
 import { Telemetry } from './core/Telemetry';
+import { Sound } from './audio/Sound';
+import { Music } from './audio/music';
+import { RunSounds } from './audio/runSounds';
 
 const gameEl = document.getElementById('game')!;
 const view = new View(gameEl);
@@ -33,6 +36,13 @@ const garage = new GarageScreen(showroom, () => settings.models === 'kenney');
 const input = new Input(gameEl);
 const settings: Settings = loadSettings();
 openExperimentWorlds(settings.trialWorlds);
+/** Audio: music and sounds (src/audio/), volumes from Settings → Sound. Files load in the background after boot. */
+const sound = new Sound();
+sound.setVolumes(settings.music, settings.sound);
+const music = new Music(sound);
+const runSounds = new RunSounds(sound);
+// Every button taps (the buy sound replaces it when a purchase goes through).
+addEventListener('pointerdown', (e) => (e.target as Element | null)?.closest?.('button') && sound.play('tap', 0.5), { capture: true });
 /** Live tuning from the admin page (applied now, and between runs when a new one comes), and play statistics. */
 const live = new LiveConfig();
 const tel = new Telemetry(() => settings.share);
@@ -55,6 +65,8 @@ let wreckT = 0;
 let acc = 0;
 let last = performance.now();
 let firstRun = true;
+/** The last run raised the level (the results screen plays a fanfare). */
+let levelledUp = false;
 /** The run was left from the pause menu (for the statistics), and its frame times (ms, for the frame rate report). */
 let quitting = false;
 const frameMs: number[] = [];
@@ -93,12 +105,14 @@ function showGarage(fresh = true): void {
     }
     else if (a.kind === 'world') profile.world = a.id && worldOpen(profile, a.id as WorldId) ? (a.id as WorldId) : nextWorld(profile);
     else buyCar(profile, a.id as CarUpgradeId);
+    if (profile.cash < cash) sound.play('buy', 0.7);
     if (profile.cash < cash) tel.log('spend', `${a.kind === 'pick' ? 'car' : a.kind === 'car' ? 'upgrade' : a.kind === 'buyWorld' ? 'world' : a.kind}:${a.id}`, cash - profile.cash);
     if (a.kind === 'world') tel.log('world', profile.world);
     saveProfile(profile);
     showGarage(false);
   }, fresh);
   hud.show('garage');
+  if (fresh) music.toGarage();
 }
 
 function start(): void {
@@ -119,6 +133,8 @@ function start(): void {
   input.clearTouches();
   phase = 'playing';
   hud.show(null);
+  music.toChase();
+  runSounds.start();
   acc = 0;
   quitting = false;
   frameMs.length = 0;
@@ -133,12 +149,15 @@ function start(): void {
 /** Busted: the run is banked at once (so closing the tab loses nothing), then the cinematic plays. */
 function endRun(): void {
   phase = 'wrecked';
+  runSounds.stop(1.2);
+  music.bust();
   wreckT = 0;
   const score = scoreOf(run, SCORE.perSecond, SCORE.perTakedown, SCORE.perCash);
   const levelBefore = profile.level;
   const { levels, unlocked, worlds } = bankRun(profile, run, score);
   saveProfile(profile);
   logRunEnd(score, levelBefore);
+  levelledUp = profile.level > levelBefore;
   fillResults(run, {
     score, best: profile.best, levels, level: profile.level, xp: profile.xp, xpNext: xpToNext(profile.level),
     unlocked: unlocked.filter((id) => !hiddenWeapons().includes(id)), worlds,
@@ -171,12 +190,15 @@ function showResults(): void {
   // The score card sits over the grey, close-up world.
   document.body.classList.add('wrecked');
   hud.show('busted');
+  music.toGarage();
+  if (levelledUp) sound.play('levelUp', 0.8, 0, 1, 0.3);
 }
 addEventListener('pointerdown', () => phase === 'wrecked' && wreckT > WRECK.skipAfter && showResults());
 
 // ---------- pause and settings ----------
 
 const menu = settingsMenu(settings, profile, hud, (key, value) => {
+  if (key === 'music' || key === 'sound') sound.setVolumes(settings.music, settings.sound);
   if (key === 'trialWorlds') openExperimentWorlds(settings.trialWorlds);
   tel.log('setting', key, undefined, undefined, { to: String(value) });
 });
@@ -184,10 +206,14 @@ const menu = settingsMenu(settings, profile, hud, (key, value) => {
 function pause(on: boolean): void {
   if (on && phase === 'playing') {
     phase = 'paused';
+    runSounds.stop(0.1);
+    music.pause(true);
     menu.open('run');
   } else if (!on && phase === 'paused') {
     phase = 'playing';
     hud.show(null);
+    music.pause(false);
+    runSounds.start();
     input.clearTouches();
   }
 }
@@ -241,6 +267,8 @@ function frame(now: number): void {
     }
     if (steps >= 6) acc = 0;
     announce(run, hud);
+    music.update(run.stars, run.alerted && run.stars > 0);
+    runSounds.update(run, settings.rotate);
     for (const e of run.events) {
       if (e.type === 'checkpoint') tel.log('cp', run.lastKind ?? '?', run.time, run.stars);
       else if (e.type === 'power') tel.log('power', e.kind);
@@ -315,5 +343,7 @@ showGarage();
 tel.log('load', 'boot', performance.now());
 tel.log('start', undefined, undefined, undefined, deviceInfo());
 loading.classList.add('done');
+// Sounds and music load after the garage is up, so they never hold up the start.
+void sound.load();
 setTimeout(() => loading.remove(), 500);
 requestAnimationFrame(frame);
