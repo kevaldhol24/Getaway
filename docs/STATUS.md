@@ -7,7 +7,7 @@
 | Stage | Kill gate passed (7 Dec). Phase 2: v1 content for Chase mode, step by step (ROADMAP). Refactor done |
 | Live build | https://kevaldhol24.github.io/Getaway/ (add `?stats` for fps) |
 | Engine | Three.js + TypeScript + Vite |
-| Version | 0.33.0 (Night Shift look, scales to any device; experiments locked; drift smoke and turbo flame) |
+| Version | 0.34.0 (Night Shift look, scales to any device; experiments locked; drift smoke and turbo flame; shield dome) |
 | Ops / admin | Worker `getaway-ops` in `server/`, admin at https://getaway-ops.keval-dhol08.workers.dev/admin once deployed (needs repo secrets CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, ADMIN_KEY, then a push to `deploy/ops`) |
 | Kill gate | Passed 7 Dec 2026 ("it is fun", 90 fps on his phone) |
 

@@ -6,6 +6,7 @@ import { LakeMesh } from './lakeMesh';
 /** How deep (m) your car sinks while drowning. */
 const SINK_DEPTH = 1.8;
 import type { Settings } from '../core/Settings';
+import { ShieldFx } from './shield';
 import { Trails } from './trails';
 import { PLANT_SLOTS, STONE_SLOTS, TREE_SLOTS, natureGeometry, obstacleModel, patchGeometry, patches, plants } from './nature';
 import { WORLD_LOOKS } from './worlds';
@@ -137,7 +138,7 @@ export class View {
   private heliShadow: THREE.Mesh;
   private time = 0;
   private tmp = new THREE.Vector3();
-  private bubble: THREE.Mesh;
+  private shield = new ShieldFx();
   private puColours = { repair: new THREE.Color(POWER_COLOUR.repair), boost: new THREE.Color(POWER_COLOUR.boost), shield: new THREE.Color(POWER_COLOUR.shield), star: new THREE.Color(POWER_COLOUR.star) };
 
   constructor(parent: HTMLElement) {
@@ -177,13 +178,8 @@ export class View {
     this.playerShadow = new THREE.Mesh(shadowGeo, shadowMat);
     this.playerShadow.scale.set(5, 1, 3.2);
     this.scene.add(this.playerMesh, this.playerShadow);
-    // Shield power-up: a see-through bubble round the car while it lasts.
-    this.bubble = new THREE.Mesh(
-      new THREE.SphereGeometry(1, 20, 14),
-      new THREE.MeshBasicMaterial({ color: POWER_COLOUR.shield, transparent: true, opacity: 0.28, depthWrite: false, blending: THREE.AdditiveBlending }),
-    );
-    this.bubble.visible = false;
-    this.scene.add(this.bubble);
+    // Shield power-up: an energy dome round the car while it lasts (src/world/shield.ts).
+    this.scene.add(this.shield.group);
     // Chase mode: a green arrow on the ground beside the car, always pointing at the next checkpoint.
     const arrowShape = new THREE.Shape();
     arrowShape.moveTo(0, 1.1);
@@ -384,7 +380,10 @@ export class View {
       else if (e.type === 'power') {
         this.rings.push({ x: e.x, z: e.z, r: 5, t: 0, max: 0.4, color: POWER_COLOUR[e.kind] });
         this.burst(e.x, e.z, 16, [POWER_COLOUR[e.kind], 0xffffff], 8);
-      } else if (e.type === 'blocked') this.burst(e.x, e.z, 8, [POWER_COLOUR.shield, 0xffffff], 6);
+      } else if (e.type === 'blocked') {
+        this.shield.flare();
+        this.burst(e.x, e.z, 8, [POWER_COLOUR.shield, 0xffffff], 6);
+      }
     }
   }
 
@@ -520,11 +519,9 @@ export class View {
     this.playerShadow.position.set(car.x, 0.04, car.z);
     this.playerShadow.visible = run.sink < 0.2;
     // Shield: blinks in its last 1.5 s so you know it's running out.
-    this.bubble.visible = run.shield > 0 && (run.shield > 1.5 || Math.floor(this.time * 8) % 2 === 0);
-    if (this.bubble.visible) {
+    {
       const look = CARS[this.carId].look;
-      this.bubble.position.set(car.x, car.y + 0.8, car.z);
-      this.bubble.scale.set(((look.length ?? 3.6) / 2) * 1.25, 1.6, ((look.length ?? 3.6) / 2) * 1.25);
+      this.shield.update(car.x, car.y - run.sink * SINK_DEPTH, car.z, car.heading, look.length ?? 3.6, look.width ?? 1.95, run.shield, this.frameDt);
     }
     this.playerShadow.rotation.y = -car.heading;
 
