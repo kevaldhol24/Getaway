@@ -13,6 +13,21 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-10: Moon world experiment (v0.37.0)
+
+- Done: Keval's idea: a Moon world with low gravity. Behind Settings → Experiments → Moon world (`?exp`; off and locked
+  for players). Worlds now have `gravity`, `lift` and `water` (Tuning WORLDS); the crash code reads them per step
+  (`worldPhysics` in collide.ts), so you and police float after hard hits (gravity x0.3, lift x1.5). Moon look: grey
+  dust, grey boulders, craters for ground patches (`craterGeometry`), black sky, no trees, plants or lakes; grip 0.85.
+  The helicopter is a police lander there (`landerGeometry`, thruster flame, "Lander!" toast); same behaviour. Garage
+  card picture `public/worlds/moon.jpg` (game capture). Open from level 1 while on trial. `npm run sim` gained `WORLD=`
+  and prints air time. Sim (30 runs): grass unchanged (fingerprint same); moon median 3.8 min, ~40 s of your car in the
+  air per run, police ~20 s.
+- Unfinished / broken: craters are only looks (no slowdown); no Earth in the sky (the camera barely sees the sky).
+  Floating may be too frequent (lift 1.5): tune `WORLDS.moon.lift` / `gravity` after Keval plays.
+- Build: PR on branch claude/project-thread-9j3x02, live once merged; Keval opens the game with `?exp` and turns Moon on.
+- Pick up here: Keval's verdict on the Moon (keep, tune, or drop); then a late unlock level if it stays.
+
 ## 2026-12-10: Upgrades per car (v0.36.0)
 
 - Done: Keval: upgrades were shared by every car; now each car keeps its own levels (`Profile.upgrades`, `partsOf`).

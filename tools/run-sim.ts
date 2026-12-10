@@ -7,6 +7,7 @@
 import { EMPTY_LOADOUT, newRun, type Loadout } from '../src/sim/state';
 import { step } from '../src/sim/step';
 import { makeBot } from './bot';
+import { STEP, type WorldId } from '../src/sim/Tuning';
 
 const runs = Number(process.argv[2] ?? 20);
 const skill = Number(process.argv[3] ?? 0.7);
@@ -22,7 +23,8 @@ const LOADOUTS: Record<string, Loadout> = {
 };
 /** `LEVEL=n`: the player level (sets how good the police are; POLICE_SKILL). Default 1. */
 const loadout = { ...LOADOUTS[process.env.LOADOUT ?? 'none'], level: Number(process.env.LEVEL ?? 1) };
-const options = { mode: (process.env.MODE ?? 'chase') as 'chase' | 'heist', obstacles: process.env.OBSTACLES !== '0', drift: process.env.DRIFT !== '0', pebbles: process.env.PEBBLES === '1' };
+const options = { mode: (process.env.MODE ?? 'chase') as 'chase' | 'heist', obstacles: process.env.OBSTACLES !== '0', drift: process.env.DRIFT !== '0', pebbles: process.env.PEBBLES === '1', world: (process.env.WORLD ?? 'grass') as WorldId };
+/** `WORLD=moon` etc.: which world (its grip, rocks and gravity). Air = seconds your car spent in the air. */
 
 function play(seed: number) {
   const run = newRun(seed, loadout, options);
@@ -31,10 +33,13 @@ function play(seed: number) {
   const drive = makeBot({ skill, evade: !!process.env.EVADE });
   const dmg: Record<string, number> = {};
   let selfWrecks = 0;
+  let air = 0, policeAir = 0;
   const powers: Record<string, number> = {};
   while (run.mode !== 'busted' && run.time < MAX_TIME) {
     drive(run);
     step(run);
+    if (run.car.y > 0) air += STEP;
+    for (const p of run.police) if (p.y > 0) policeAir += STEP;
     for (const e of run.events) {
       if (e.type === 'hit') dmg[e.source] = Math.round((dmg[e.source] ?? 0) + e.amount);
       if (e.type === 'wreck') selfWrecks++;
@@ -42,11 +47,11 @@ function play(seed: number) {
     }
     run.events.length = 0;
   }
-  return { powers, selfWrecks, cps: run.checkpoints, by: run.bustedBy, time: run.time, stars: run.maxStars, robs: run.robberies, takedowns: run.takedowns, cash: run.cash, xp: run.xp, dmg };
+  return { air, policeAir, powers, selfWrecks, cps: run.checkpoints, by: run.bustedBy, time: run.time, stars: run.maxStars, robs: run.robberies, takedowns: run.takedowns, cash: run.cash, xp: run.xp, dmg };
 }
 
 const results = Array.from({ length: runs }, (_, i) => play(1000 + i));
 const med = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 for (const r of results)
-  console.log(`${(r.time / 60).toFixed(1).padStart(5)} min  ${String(r.by).padEnd(8)} max ${r.stars}*  robs ${String(r.robs).padStart(2)}  cps ${String(r.cps).padStart(2)}  takedowns ${String(r.takedowns).padStart(3)}  self-wrecks ${String(r.selfWrecks).padStart(3)}  cash ${String(r.cash).padStart(4)}  xp ${String(r.xp).padStart(3)}  dmg ${JSON.stringify(r.dmg)}  power-ups ${JSON.stringify(r.powers)}`);
+  console.log(`${(r.time / 60).toFixed(1).padStart(5)} min  ${String(r.by).padEnd(8)} max ${r.stars}*  robs ${String(r.robs).padStart(2)}  cps ${String(r.cps).padStart(2)}  takedowns ${String(r.takedowns).padStart(3)}  self-wrecks ${String(r.selfWrecks).padStart(3)}  cash ${String(r.cash).padStart(4)}  xp ${String(r.xp).padStart(3)}  air ${r.air.toFixed(1)}s (police ${r.policeAir.toFixed(1)}s)  dmg ${JSON.stringify(r.dmg)}  power-ups ${JSON.stringify(r.powers)}`);
 console.log(`\n[${options.mode} ${process.env.LOADOUT ?? 'none'} level ${loadout.level}] median run ${(med(results.map((r) => r.time)) / 60).toFixed(2)} min, checkpoints ${med(results.map((r) => r.cps))}, robs ${med(results.map((r) => r.robs))}, takedowns ${med(results.map((r) => r.takedowns))}, self-wrecks ${med(results.map((r) => r.selfWrecks))}, cash ${med(results.map((r) => r.cash))}, xp ${med(results.map((r) => r.xp))}, max stars ${med(results.map((r) => r.stars))}, cornered ${results.filter((r) => r.by === 'cornered').length}/${runs}`);

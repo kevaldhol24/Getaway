@@ -429,11 +429,29 @@ export const LAKES = {
  */
 export const PEBBLES = { perChunk: [4, 7] as [number, number], size: [0.3, 0.5] as [number, number], radius: 0.8, reach: 0.95, from: 5, slow: 0.03, kick: 0.07, cool: 0.25 };
 
-export type WorldId = 'grass' | 'autumn' | 'desert' | 'snow';
+export type WorldId = 'grass' | 'autumn' | 'desert' | 'snow' | 'moon';
+/** The worlds in the garage, in order. Experiment worlds join only when switched on (`openExperimentWorlds`). */
 export const WORLD_ORDER: WorldId[] = ['grass', 'autumn', 'desert', 'snow'];
-export const WORLDS: Record<WorldId, { name: string; level: number; grip: number; rocks: [number, number] | null; trees: [number, number] | null; about: string }> = {
-  grass: { name: 'Green Hills', level: 1, grip: 1, rocks: null, trees: null, about: 'Grass, trees and lakes.' },
-  autumn: { name: 'Autumn Woods', level: 3, grip: 1, rocks: [1, 3], trees: [6, 10], about: 'Orange woods, more trees to weave through.' },
-  desert: { name: 'Red Desert', level: 6, grip: 0.92, rocks: [5, 8], trees: [2, 4], about: 'Sand, cacti and big red rocks.' },
-  snow: { name: 'Snow Peaks', level: 10, grip: 0.75, rocks: [2, 5], trees: [4, 8], about: 'Snow and pines. Slippery: drifts go wide.' },
+/** Worlds still on trial (Settings → Experiments, `?exp`): the Moon (Keval, 10 Dec 2026). */
+export const EXPERIMENT_WORLDS: WorldId[] = ['moon'];
+/**
+ * Each world's feel. `gravity` and `lift` scale CRASH_PHYSICS for everything (you and police): lower gravity floats
+ * cars thrown up by a crash for longer, more lift throws them up from smaller hits. `water: false` = no lakes there.
+ */
+export const WORLDS: Record<WorldId, { name: string; level: number; grip: number; rocks: [number, number] | null; trees: [number, number] | null; gravity: number; lift: number; water: boolean; about: string }> = {
+  grass: { name: 'Green Hills', level: 1, grip: 1, rocks: null, trees: null, gravity: 1, lift: 1, water: true, about: 'Grass, trees and lakes.' },
+  autumn: { name: 'Autumn Woods', level: 3, grip: 1, rocks: [1, 3], trees: [6, 10], gravity: 1, lift: 1, water: true, about: 'Orange woods, more trees to weave through.' },
+  desert: { name: 'Red Desert', level: 6, grip: 0.92, rocks: [5, 8], trees: [2, 4], gravity: 1, lift: 1, water: true, about: 'Sand, cacti and big red rocks.' },
+  snow: { name: 'Snow Peaks', level: 10, grip: 0.75, rocks: [2, 5], trees: [4, 8], gravity: 1, lift: 1, water: true, about: 'Snow and pines. Slippery: drifts go wide.' },
+  // Experiment: open from level 1 while on trial; give it a late level when it ships.
+  moon: { name: 'The Moon', level: 1, grip: 0.85, rocks: [5, 8], trees: [0, 0], gravity: 0.3, lift: 1.5, water: false, about: 'Low gravity: a hard hit sends cars floating. Dusty, a bit slidey.' },
 };
+
+/** Adds (or removes) the experiment worlds to the garage list. */
+export function openExperimentWorlds(on: boolean): void {
+  for (const id of EXPERIMENT_WORLDS) {
+    const at = WORLD_ORDER.indexOf(id);
+    if (on && at < 0) WORLD_ORDER.push(id);
+    if (!on && at >= 0) WORLD_ORDER.splice(at, 1);
+  }
+}

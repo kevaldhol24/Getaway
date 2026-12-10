@@ -94,6 +94,26 @@ export function heliGeometry(): THREE.BufferGeometry {
   ]);
 }
 
+/**
+ * The police lander (the Moon's helicopter: no air for rotors). Same size and job; a navy and white body on four
+ * legs with a thruster underneath. Centred like the helicopter (the view adds the thruster flame).
+ */
+export function landerGeometry(): THREE.BufferGeometry {
+  const legs: THREE.BufferGeometry[] = [];
+  for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+    legs.push(box(0.14, 1.5, 0.14, x * 1.35, -0.85, z * 1.1, 0x2a2a2a).rotateX(-z * 0.35).rotateZ(x * 0.35));
+    legs.push(box(0.5, 0.08, 0.5, x * 1.75, -1.55, z * 1.45, 0x2a2a2a));
+  }
+  return merge([
+    painted(new THREE.CylinderGeometry(1.5, 1.7, 1.2, 8), 0x1b2a4e),
+    painted(new THREE.CylinderGeometry(1.05, 1.5, 0.6, 8).translate(0, 0.9, 0), 0xe8eef8),
+    painted(new THREE.SphereGeometry(0.75, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, 1.2, 0), 0x9fd0ff),
+    painted(new THREE.CylinderGeometry(0.35, 0.6, 0.6, 8).translate(0, -0.9, 0), 0x3a3d45),
+    box(3.4, 0.12, 0.3, 0, 0.1, 0, 0xe8eef8),
+    ...legs,
+  ]);
+}
+
 /** One half of a police light bar (instanced twice: red and blue, flashing in turn). */
 export const LIGHT = () => new THREE.BoxGeometry(0.34, 0.2, 0.55);
 

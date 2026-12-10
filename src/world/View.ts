@@ -8,13 +8,13 @@ const SINK_DEPTH = 1.8;
 import type { Settings } from '../core/Settings';
 import { ShieldFx } from './shield';
 import { Trails } from './trails';
-import { PLANT_SLOTS, STONE_SLOTS, TREE_SLOTS, natureGeometry, obstacleModel, patchGeometry, patches, plants } from './nature';
+import { PLANT_SLOTS, STONE_SLOTS, TREE_SLOTS, craterGeometry, natureGeometry, obstacleModel, patchGeometry, patches, plants } from './nature';
 import { WORLD_LOOKS } from './worlds';
 import type { WorldId } from '../sim/Tuning';
 import { DEBRIS_MODELS, lightBar, playerCarGeometry, policeGeometry, propGeometry, type DebrisModel, type PoliceModel } from './vehicles';
 import {
   INTERCEPTOR_CAR, LIGHT, PATROL_CAR, PLAYER_CAR, blobTexture, grassTexture, mineGeometry, rockGeometry,
-  spikeGeometry, treasureGeometry, treeGeometry, heliGeometry, vanGeometry, crateGeometry, bagGeometry,
+  spikeGeometry, treasureGeometry, treeGeometry, heliGeometry, landerGeometry, vanGeometry, crateGeometry, bagGeometry,
   POWER_COLOUR, repairGeometry, boostGeometry, shieldGeometry, starGeometry } from './models';
 
 const dummy = new THREE.Object3D();
@@ -136,6 +136,10 @@ export class View {
   private rotor: THREE.Mesh;
   private rotor2: THREE.Mesh;
   private heliShadow: THREE.Mesh;
+  /** On the Moon the helicopter is a lander: its body, and a flickering thruster flame. */
+  private heliBody: THREE.Mesh;
+  private landerBody: THREE.Mesh;
+  private flame: THREE.Mesh;
   private time = 0;
   private tmp = new THREE.Vector3();
   private shield = new ShieldFx();
@@ -198,7 +202,11 @@ export class View {
     this.scene.add(this.pointer);
     // The helicopter (chase, 5 stars): body, a spinning rotor and its shadow.
     this.heli = new THREE.Group();
-    this.heli.add(new THREE.Mesh(heliGeometry(), matte()));
+    this.heliBody = new THREE.Mesh(heliGeometry(), matte());
+    this.landerBody = new THREE.Mesh(landerGeometry(), matte());
+    this.flame = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.6, 10).rotateX(Math.PI).translate(0, -2.0, 0), new THREE.MeshBasicMaterial({ color: 0x7fd8ff, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending }));
+    this.landerBody.visible = this.flame.visible = false;
+    this.heli.add(this.heliBody, this.landerBody, this.flame);
     this.rotor = new THREE.Mesh(new THREE.BoxGeometry(9, 0.08, 0.45), new THREE.MeshLambertMaterial({ color: 0x222222 }));
     this.rotor.position.y = 1.45;
     this.rotor2 = this.rotor.clone();
@@ -603,7 +611,9 @@ export class View {
     this.heli.visible = this.heliShadow.visible = !!h;
     if (h) {
       this.heli.position.set(h.x, HELI.height + Math.sin(this.time * 2) * 0.3, h.z);
-      this.heli.rotation.set(0, -h.heading, 0.12);
+      const moon = this.world === 'moon';
+      this.heli.rotation.set(0, -h.heading, moon ? 0 : 0.12);
+      this.flame.scale.set(1, 0.8 + Math.random() * 0.4, 1);
       this.rotor.rotation.y = this.time * 25;
       this.rotor2.rotation.y = this.time * 25 + Math.PI / 2;
       this.heliShadow.position.set(h.x, 0.05, h.z);
@@ -732,6 +742,15 @@ export class View {
     this.lakeGround.setLook(this.lakeTex, look.shore, look.water);
     this.patchColours = look.patches.map((c) => new THREE.Color(c));
     this.trails.setDust(look.dust);
+    // The Moon: craters instead of patches, and the helicopter becomes a lander.
+    const patch = this.pools.patch.mesh;
+    patch.geometry.dispose();
+    patch.geometry = look.craters ? craterGeometry() : patchGeometry();
+    (patch.material as THREE.MeshLambertMaterial).vertexColors = !!look.craters;
+    (patch.material as THREE.MeshLambertMaterial).needsUpdate = true;
+    const moon = world === 'moon';
+    this.heliBody.visible = this.rotor.visible = this.rotor2.visible = !moon;
+    this.landerBody.visible = this.flame.visible = moon;
     (this.pools.skid.mesh.material as THREE.MeshBasicMaterial).color.setHex(look.skid);
     this.natureModels();
     this.chunkVersion = -1;

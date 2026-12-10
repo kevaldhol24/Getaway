@@ -6,7 +6,7 @@
  * sink ~1.5 m into another). Hits are rigid-body impulses: pushed apart fully, momentum swapped by mass with some
  * bounce, a hit off the middle sets the car spinning (torque), and a big enough hit throws it into the air.
  */
-import { CRASH_PHYSICS as K } from './Tuning';
+import { CRASH_PHYSICS as K, WORLDS, type WorldId } from './Tuning';
 
 export interface Shape { half: number; r: number }
 
@@ -101,6 +101,17 @@ export function resolve(a: Body, sa: Shape, ma: number, b: Body, sb: Shape, mb: 
   return { closing, dva: j * wa, dvb: j * wb };
 }
 
+/**
+ * The world's gravity and lift (WORLDS: the Moon floats cars). Set once per step by `worldPhysics` so the crash code
+ * below needn't pass the run around; every run steps alone, so this is safe and stays deterministic.
+ */
+const phys = { gravity: 1, lift: 1 };
+export function worldPhysics(world: WorldId | undefined): void {
+  const w = WORLDS[world ?? 'grass'];
+  phys.gravity = w.gravity;
+  phys.lift = w.lift;
+}
+
 /** After a hit: spin from the torque, and up into the air if the speed change was big. */
 function knock(o: Body, dw: number, dv: number): void {
   if (!isFinite(dv) || dv === 0) return;
@@ -109,7 +120,8 @@ function knock(o: Body, dw: number, dv: number): void {
     o.spinRate = Math.abs(w) > K.spinFrom ? w : o.spinRate || (dw < 0 ? -1 : 1) * K.spinFrom;
     o.spin = Math.max(o.spin, Math.min(K.spinMax, K.spinBase + dv * K.spinPerSpeed));
   }
-  if (dv > K.liftFrom) o.vy = Math.max(o.vy, Math.min(K.liftMax, (dv - K.liftFrom) * K.liftPerSpeed));
+  const from = K.liftFrom / phys.lift;
+  if (dv > from) o.vy = Math.max(o.vy, Math.min(K.liftMax * Math.min(phys.lift, 1.2), (dv - from) * K.liftPerSpeed * phys.lift));
 }
 
 /**
@@ -132,7 +144,7 @@ export function skid(o: Body, dt: number): void {
 /** Height: up and back down; a hard landing kills a little speed. Returns true on landing. */
 export function fall(o: Body, dt: number): boolean {
   if (o.y <= 0 && o.vy <= 0) return false;
-  o.vy -= K.gravity * dt;
+  o.vy -= K.gravity * phys.gravity * dt;
   o.y += o.vy * dt;
   if (o.y > 0) return false;
   o.y = 0;
