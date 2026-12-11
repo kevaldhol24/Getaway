@@ -160,3 +160,4 @@ Proven pieces (Android CI, portal layer, save, telemetry, touch controls, econom
 | `docs/CONCEPT.md` | The game design (the spec) |
 | `docs/ROADMAP.md` | Phases with tick boxes: prototype, kill gate, v1, launch |
 | `docs/REUSE.md` | What to copy from Fart Rafting and how |
+| `docs/ANDROID.md` | Android app: build, version, signing secrets |

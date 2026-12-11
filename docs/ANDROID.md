@@ -1,10 +1,10 @@
-# Android app
+# Android app (Hightail)
 
 The Android app is the web game wrapped by Capacitor. Nothing Android lives in git except the settings that make it:
 
 | File | What |
 | --- | --- |
-| `capacitor.config.json` | App id (`com.kditlabs.getaway`), app name, launch colour |
+| `capacitor.config.json` | App id (`com.kditlabs.hightail`), app name, launch colour |
 | `tools/android/patch.mjs` | Turns Capacitor's stock project into ours: landscape lock, full screen, version, signing |
 | `tools/android/MainActivity.java` | Full screen (bars hidden, swipe to peek), drawn under the notch, screen kept awake |
 | `tools/android/res/` | Optional: app icon (`mipmap-*` folders). When present it replaces Capacitor's default icon |
@@ -16,15 +16,15 @@ The `android/` folder is made fresh in every build (`npm run android` locally, N
 
 Push to the `release` branch (or Actions → Android release → Run workflow). About 5-8 minutes later:
 
-- On `release`: a GitHub Release **Android vX.Y.Z** with `getaway-X.Y.Z.apk` (install on a phone) and
-  `getaway-X.Y.Z.aab` (upload to Google Play).
+- On `release`: a GitHub Release **Android vX.Y.Z** with `hightail-X.Y.Z.apk` (install on a phone) and
+  `hightail-X.Y.Z.aab` (upload to Google Play).
 - Every run: the same files as a run artifact (Actions → the run → Artifacts), kept 14 days.
 
 Version: `versionName` is `package.json`'s version; `versionCode` is major×10000 + minor×100 + patch (0.45.0 → 4500).
 Google Play needs a higher code for every upload, so bump the version before each Play build.
 
-**The app id can't change after the first Play upload.** Settle the final name before then (the id need not match the
-name, but it's forever).
+**The app id `com.kditlabs.hightail` can't change after the first Play upload.** The game's name is Hightail
+(Keval, 11 Dec 2026).
 
 ## Signing (upload key)
 
@@ -44,11 +44,12 @@ secret):
 Without `ANDROID_KEYSTORE_BASE64` the build still runs: debug-signed APK (installs for testing, not for Play) and an
 unsigned AAB.
 
-Making a key (one command, anywhere with Java, e.g. a GitHub Codespace on this repo):
+The upload key was made on 11 Dec 2026 (`hightail-upload.jks`, alias `upload`); Keval keeps the file and its passwords.
+Making a new one (one command, anywhere with Java, e.g. a GitHub Codespace on this repo):
 
 ```sh
-keytool -genkeypair -v -keystore getaway-upload.jks -storetype PKCS12 -alias upload -keyalg RSA -keysize 2048 \
-  -validity 10000 -dname "CN=KDIT Labs, O=KDIT Labs" && base64 -w0 getaway-upload.jks > getaway-upload.b64.txt
+keytool -genkeypair -v -keystore hightail-upload.jks -storetype PKCS12 -alias upload -keyalg RSA -keysize 2048 \
+  -validity 10000 -dname "CN=KDIT Labs, O=KDIT Labs" && base64 -w0 hightail-upload.jks > hightail-upload.b64.txt
 ```
 
 Never commit the `.jks` (git-ignored) or the passwords.
