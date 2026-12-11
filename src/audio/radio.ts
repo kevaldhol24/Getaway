@@ -56,7 +56,7 @@ export class Radio {
     this.last[line] = pick;
     const name = `radio-${line}-${pick}`;
     if (!this.s.has(name)) return;
-    this.s.play(name, RADIO.level, 0, 1, always ? 0.6 : 0);
+    this.s.play(name, RADIO.level, 0, 1, always ? 0.6 : 0, 'radio');
     this.quietUntil = now + RADIO.length + RADIO.gap;
     this.music.duck(true);
     clearTimeout(this.undock);

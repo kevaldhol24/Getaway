@@ -1,6 +1,6 @@
 import { RADIO_FILES } from './radio';
 /**
- * The game's audio: one AudioContext, a music bus and a sound bus (each with its own volume from Settings), the
+ * The game's audio: one AudioContext, music, sound, siren and radio buses (each with its own slider in Settings), the
  * sound files from public/audio/ (all made in code by tools/make-audio.ts) and helpers to play one-shots and loops.
  *
  * Browsers only let audio start after a tap or key, so the context starts suspended and `unlock` resumes it on the
@@ -8,8 +8,11 @@ import { RADIO_FILES } from './radio';
  * simply skipped. Hidden tab or app → everything is suspended (no sound in the background).
  */
 
-/** Volume steps for the Off / Low / Mid / High switches in Settings → Sound. */
-export const VOLUME_STEPS = [0, 0.3, 0.6, 1];
+/** A Settings → Sound slider (0-100) to a gain: squared, so the slider feels even to the ear. */
+const sliderGain = (v: number) => (Math.max(0, Math.min(100, v)) / 100) ** 2;
+
+/** The buses, each with its own slider: music, sound effects, police sirens, police radio. */
+export type Bus = 'music' | 'sfx' | 'siren' | 'radio';
 
 /** LAME's lead-in (encoder + decoder delay) in seconds, for browsers that keep it when decoding an MP3. */
 const MP3_LEAD_IN = 1105 / 44100;
@@ -29,6 +32,8 @@ export class Sound {
   readonly ctx: AudioContext | null;
   readonly music: GainNode | null;
   readonly sfx: GainNode | null;
+  readonly siren: GainNode | null;
+  readonly radio: GainNode | null;
   /** Low-pass on the music (closed a little in the pause menu). */
   readonly musicTone: BiquadFilterNode | null;
   private buffers = new Map<string, AudioBuffer>();
@@ -43,7 +48,7 @@ export class Sound {
     const AC = (globalThis as unknown as { AudioContext?: typeof AudioContext; webkitAudioContext?: typeof AudioContext }).AudioContext
       ?? (globalThis as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AC) {
-      this.ctx = this.music = this.sfx = this.musicTone = null;
+      this.ctx = this.music = this.sfx = this.siren = this.radio = this.musicTone = null;
       return;
     }
     this.ctx = new AC({ latencyHint: 'interactive' });
@@ -62,6 +67,10 @@ export class Sound {
     this.music.connect(this.musicTone).connect(limiter);
     this.sfx = this.ctx.createGain();
     this.sfx.connect(limiter);
+    this.siren = this.ctx.createGain();
+    this.siren.connect(limiter);
+    this.radio = this.ctx.createGain();
+    this.radio.connect(limiter);
     const wake = () => this.unlock();
     for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, wake, { capture: true });
     document.addEventListener('visibilitychange', () => {
@@ -71,12 +80,18 @@ export class Sound {
     });
   }
 
-  /** Volumes 0..3 (Off, Low, Mid, High). */
-  setVolumes(music: number, sound: number): void {
+  /** Slider values 0-100 from Settings → Sound. */
+  setVolumes(v: { volMusic: number; volSound: number; volSiren: number; volRadio: number }): void {
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
-    this.music!.gain.setTargetAtTime(VOLUME_STEPS[music] ?? 0.6, t, 0.05);
-    this.sfx!.gain.setTargetAtTime(VOLUME_STEPS[sound] ?? 1, t, 0.05);
+    this.music!.gain.setTargetAtTime(sliderGain(v.volMusic), t, 0.05);
+    this.sfx!.gain.setTargetAtTime(sliderGain(v.volSound), t, 0.05);
+    this.siren!.gain.setTargetAtTime(sliderGain(v.volSiren), t, 0.05);
+    this.radio!.gain.setTargetAtTime(sliderGain(v.volRadio), t, 0.05);
+  }
+
+  private bus(b: Bus): GainNode {
+    return b === 'music' ? this.music! : b === 'siren' ? this.siren! : b === 'radio' ? this.radio! : this.sfx!;
   }
 
   unlock(): void {
@@ -137,8 +152,8 @@ export class Sound {
     for (let i = 0; i < names.length; i += 4) await Promise.all(names.slice(i, i + 4).map(one));
   }
 
-  /** Plays a one-shot on the sound bus. `pan` -1..1; `rate` changes its pitch. */
-  play(name: string, gain = 1, pan = 0, rate = 1, delay = 0): void {
+  /** Plays a one-shot (on the sound bus unless told). `pan` -1..1; `rate` changes its pitch. */
+  play(name: string, gain = 1, pan = 0, rate = 1, delay = 0, bus: Bus = 'sfx'): void {
     const b = this.buffers.get(name);
     if (!this.ctx || !b || gain <= 0.01 || this.ctx.state !== 'running') return;
     const t = this.ctx.currentTime + delay;
@@ -157,12 +172,12 @@ export class Sound {
       out = p;
     }
     src.connect(g);
-    out.connect(this.sfx!);
+    out.connect(this.bus(bus));
     src.start(t);
   }
 
   /** Starts a loop on a bus (silent until `set`), from `at` (context time) so several can start in step. */
-  loop(name: string, bus: 'music' | 'sfx', at = 0, gain = 0): LoopHandle | null {
+  loop(name: string, bus: Bus, at = 0, gain = 0): LoopHandle | null {
     const b = this.buffers.get(name);
     const info = this.loopInfo.get(name);
     if (!this.ctx || !b || !info) return null;
@@ -175,7 +190,7 @@ export class Sound {
     const g = ctx.createGain();
     g.gain.value = gain;
     const p = ctx.createStereoPanner();
-    src.connect(g).connect(p).connect(bus === 'music' ? this.music! : this.sfx!);
+    src.connect(g).connect(p).connect(this.bus(bus));
     src.start(Math.max(at, ctx.currentTime), info.start);
     let stopped = false;
     return {

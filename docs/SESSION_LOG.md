@@ -22,6 +22,9 @@ Template:
   CC-BY-SA 3.0, credited), garage music "Lunar Strings" (cut to 4 min, crossfades into its own start; starts on the
   first tap). He kept the code-made spikes, star up/down, busted, jump, shield block and turbo. Second siren now starts
   4.7 s later (half the new loop).
+- Also (Keval): Settings → Sound has volume sliders (0-100, 0 = off) instead of Off/Low/Mid/High, with separate
+  sliders for music, sound effects, police sirens (own bus) and police radio (own bus; 0 replaces the on/off switch).
+  Old saves carry over (Low 40, Mid 75, High 100; radio off = 0). Sliders change the sound while dragged.
 - Decided: those picks (DECISIONS).
 - Unfinished: nothing known; nobody has heard it in a run yet.
 - Build: PR 22 on branch claude/project-thread-2nw4sm, not merged.

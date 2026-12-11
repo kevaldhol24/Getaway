@@ -17,7 +17,7 @@ export interface PrivacyHooks {
  * The settings / pause screen (`#pause` in index.html): the segmented switches (`.seg[data-key]`) write straight into
  * `settings` and save it; the Progress buttons reset purchases or wipe the save. Returns `open`, which shows it.
  */
-export function settingsMenu(settings: Settings, profile: Profile, hud: Hud, privacy: PrivacyHooks, onChange: (key: string, value: unknown) => void = () => {}): { open: (from: SettingsFrom) => void } {
+export function settingsMenu(settings: Settings, profile: Profile, hud: Hud, privacy: PrivacyHooks, onChange: (key: string, value: unknown, live?: boolean) => void = () => {}): { open: (from: SettingsFrom) => void } {
   const pauseEl = document.getElementById('pause')!;
 
   // Tabs: Camera, Sound, Game, Experiments, Progress (only from the garage), Privacy.
@@ -47,6 +47,20 @@ export function settingsMenu(settings: Settings, profile: Profile, hud: Hud, pri
         sync();
       }),
     );
+  });
+
+  // Volume sliders (Settings → Sound): the sound follows the thumb; saved when it's let go.
+  document.querySelectorAll<HTMLInputElement>('.vol input').forEach((input) => {
+    const key = input.dataset.key as 'volMusic' | 'volSound' | 'volSiren' | 'volRadio';
+    const label = input.nextElementSibling as HTMLElement;
+    const show = () => {
+      input.value = String(settings[key]);
+      label.textContent = settings[key] ? String(settings[key]) : 'Off';
+      input.style.setProperty('--v', `${settings[key]}%`);
+    };
+    show();
+    input.addEventListener('input', () => { settings[key] = Number(input.value); show(); onChange(key, settings[key], true); });
+    input.addEventListener('change', () => { saveSettings(settings); onChange(key, settings[key]); });
   });
 
   /** A button that needs a second tap within 3 s to act (so a stray tap can't wipe anything). */

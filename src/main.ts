@@ -39,11 +39,11 @@ const settings: Settings = loadSettings();
 openExperimentWorlds(settings.trialWorlds);
 /** Audio: music and sounds (src/audio/), volumes from Settings → Sound. Files load in the background after boot. */
 const sound = new Sound();
-sound.setVolumes(settings.music, settings.sound);
+sound.setVolumes(settings);
 const music = new Music(sound);
 const runSounds = new RunSounds(sound);
 const radio = new Radio(sound, music);
-radio.on = settings.radio;
+radio.on = settings.volRadio > 0;
 runSounds.onEvent = (ev) => radio.event(ev);
 // Every button taps: settings switches and tabs a lighter click than the rest.
 addEventListener('pointerdown', (e) => {
@@ -207,9 +207,11 @@ addEventListener('pointerdown', () => phase === 'wrecked' && wreckT > WRECK.skip
 
 // ---------- pause and settings ----------
 
-const menu = settingsMenu(settings, profile, hud, { shownId: () => tel.shownId(), forget: () => tel.forget() }, (key, value) => {
-  if (key === 'music' || key === 'sound') sound.setVolumes(settings.music, settings.sound);
-  if (key === 'radio') radio.on = settings.radio;
+const menu = settingsMenu(settings, profile, hud, { shownId: () => tel.shownId(), forget: () => tel.forget() }, (key, value, live) => {
+  if (key.startsWith('vol')) sound.setVolumes(settings);
+  radio.on = settings.volRadio > 0;
+  // A slider being dragged changes the sound at once; only where it lands is logged.
+  if (live) return;
   if (key === 'trialWorlds') openExperimentWorlds(settings.trialWorlds);
   tel.log('setting', key, undefined, undefined, { to: String(value) });
 });

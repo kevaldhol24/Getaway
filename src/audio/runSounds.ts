@@ -50,9 +50,9 @@ export class RunSounds {
       const h = this.s.loop(name === 'engine' ? engineFor(car) : name, 'sfx');
       if (h) this.loops[name] = h;
     }
-    const a = this.s.loop('siren', 'sfx');
+    const a = this.s.loop('siren', 'siren');
     // The second siren starts half way through its wail, so two cars never wail in step.
-    const b = this.s.loop('siren', 'sfx', this.s.now + 4.7);
+    const b = this.s.loop('siren', 'siren', this.s.now + 4.7);
     if (a) this.loops.siren = a;
     if (b) this.loops.siren2 = b;
   }
