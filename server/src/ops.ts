@@ -97,6 +97,20 @@ export class Ops extends DurableObject<Env> {
     await this.ctx.storage.setAlarm(Date.now() + 86_400_000);
   }
 
+  /**
+   * A player's "Delete my stats" (Settings → Privacy): everything kept for this install goes, if the key matches.
+   * An install we never heard of counts as deleted.
+   */
+  async forget(id: string, key: string): Promise<'ok' | 'wrong-key'> {
+    const inst = this.one(`SELECT key FROM installs WHERE id = ?`, id);
+    if (!inst) return 'ok';
+    if (inst.key !== (await hash(key))) return 'wrong-key';
+    this.sql.exec(`DELETE FROM events WHERE inst = ?`, id);
+    this.sql.exec(`DELETE FROM active WHERE inst = ?`, id);
+    this.sql.exec(`DELETE FROM installs WHERE id = ?`, id);
+    return 'ok';
+  }
+
   // ---- Config ----
 
   /** The config in use (null = none published: the game's built-in values). */

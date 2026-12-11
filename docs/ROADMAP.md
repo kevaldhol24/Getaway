@@ -108,7 +108,7 @@ sound last. Details in `CONCEPT.md` → Planned.
 - [ ] Android: Capacitor, release workflow, signing, icons; internal test on Keval's phone (Capacitor + signed APK/AAB workflow done 11 Dec, `docs/ANDROID.md`; icon and phone test to do)
 - [ ] CrazyGames and Playgama builds, their QA tools
 - [ ] Store listing: name check, icon, screenshots, video, description
-- [ ] Privacy policy page
+- [x] Privacy policy page (v0.46.0: Settings → Privacy + public privacy.html; contact email still to fill in, until then it points to the store page)
 - [ ] Release
 
 ## Later (only if v1 does well)

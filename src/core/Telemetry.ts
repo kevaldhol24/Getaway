@@ -132,6 +132,45 @@ export class Telemetry {
     }
   }
 
+  /** This install's stats id as shown in Settings → Privacy (null = none made yet). */
+  shownId(): string | null {
+    try {
+      const m = JSON.parse(localStorage.getItem(ID_KEY) ?? '{}');
+      return TEL_ID.test(m.id) ? m.id : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * "Delete my stats": asks the ops Worker to delete everything kept for this install, then forgets the id and what's
+   * waiting, so anything sent later starts a new, unlinked install. False if the server couldn't be reached.
+   */
+  async forget(): Promise<boolean> {
+    let m: { id: string; key: string } | null = null;
+    try {
+      const saved = JSON.parse(localStorage.getItem(ID_KEY) ?? '{}');
+      if (TEL_ID.test(saved.id) && TEL_KEY.test(saved.key)) m = saved;
+    } catch {
+      /* none */
+    }
+    if (m && OPS_URL) {
+      try {
+        const res = await fetch(`${OPS_URL}/forget`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(m) });
+        if (!res.ok) return false;
+      } catch {
+        return false;
+      }
+    }
+    this.clear();
+    try {
+      localStorage.removeItem(ID_KEY);
+    } catch {
+      /* fine */
+    }
+    return true;
+  }
+
   /** Statistics turned off: nothing waits any more. */
   clear(): void {
     this.queue = [];

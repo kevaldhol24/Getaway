@@ -115,7 +115,7 @@
 <div class="screen hidden" id="pause">
   <div class="p-wrap fit">
     <h1 class="pause-title">Paused</h1>
-    <nav class="p-tabs"><button data-tab="camera" class="on">Camera</button><button data-tab="sound">Sound</button><button data-tab="game">Game</button><button data-tab="exp">Experiments</button><button data-tab="progress">Progress</button></nav>
+    <nav class="p-tabs"><button data-tab="camera" class="on">Camera</button><button data-tab="sound">Sound</button><button data-tab="game">Game</button><button data-tab="exp">Experiments</button><button data-tab="progress">Progress</button><button data-tab="privacy">Privacy</button></nav>
     <div class="settings">
       <div class="p-panel" data-tab="camera">
         <div class="row"><span>Camera tilt</span><div class="seg" data-key="tilt"><button data-v="90">Top</button><button data-v="60">60°</button><button data-v="45">45°</button></div></div>
@@ -147,6 +147,10 @@
       <div class="p-panel progress" data-tab="progress">
         <div class="row"><span>Sell back every purchase (full cash back)</span><button class="secondary small" id="btn-refund">Reset purchases</button></div>
         <div class="row"><span>Wipe cash, level and purchases</span><button class="secondary small danger" id="btn-wipe">Start over</button></div>
+      </div>
+      <div class="p-panel privacy" data-tab="privacy">
+        <div class="row"><span>Your stats ID <small id="pp-id">none yet</small></span><button class="secondary small" id="btn-forget">Delete my stats</button></div>
+        <div class="pp-text" id="pp-text"></div>
       </div>
     </div>
     <div class="r-buttons"><button class="secondary" id="btn-quit">End run</button><span class="r-gap"></span><button class="primary" id="btn-resume">Resume</button></div>
