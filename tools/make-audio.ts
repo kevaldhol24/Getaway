@@ -20,7 +20,7 @@ const only = process.argv.slice(2);
  * Sounds now taken from recordings (tools/import-sounds.py, Keval's picks of 11 Dec 2026) are no longer made here, and
  * the code-made music is retired (the synth parts stay for the sound boards). Name one to make it anyway.
  */
-const RECORDED = ['crash', 'knock', 'takedown', 'boom', 'splash', 'tap', 'buy', 'engine', 'screech', 'rotor', 'cash', 'checkpoint', 'repair', 'boostPick', 'shieldUp', 'starDrop', 'chase', 'garage'];
+const RECORDED = ['crash', 'knock', 'takedown', 'boom', 'splash', 'tap', 'buy', 'engine', 'screech', 'rotor', 'cash', 'checkpoint', 'repair', 'boostPick', 'shieldUp', 'starDrop', 'chase', 'garage', 'crate', 'bump', 'levelUp', 'cpNew', 'siren'];
 const want = (name: string) => (only.length ? only.includes(name) : !RECORDED.includes(name));
 mkdirSync(OUT, { recursive: true });
 mkdirSync(TMP, { recursive: true });

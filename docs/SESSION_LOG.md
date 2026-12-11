@@ -13,6 +13,20 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-11: Sound board 3 picks and garage music (still v0.49.0)
+
+- Done: sound board 3 (https://claude.ai/artifact/5xYFEgU7EdrvmcfjgPX6j7; script in
+  /mnt/project-files/getaway/sound-board-3/) had the remaining code-made sounds, each row starting with the one in
+  the game, plus 14 garage tracks. Keval's picks, now in the game: siren "Siren mix C" (Sirens and Alarm Noise, 20-29.5 s,
+  looped), crate "Wood crack D", pebble bump "Rock hit", level-up "Glass bell", new checkpoint "Lap" (Stunt Rally,
+  CC-BY-SA 3.0, credited), garage music "Lunar Strings" (cut to 4 min, crossfades into its own start; starts on the
+  first tap). He kept the code-made spikes, star up/down, busted, jump, shield block and turbo. Second siren now starts
+  4.7 s later (half the new loop).
+- Decided: those picks (DECISIONS).
+- Unfinished: nothing known; nobody has heard it in a run yet.
+- Build: PR 22 on branch claude/project-thread-2nw4sm, not merged.
+- Pick up here: Keval's OK to put v0.49.0 live, then his ears on it.
+
 ## 2026-12-11: Recorded sounds and music, police radio (v0.49.0)
 
 - Done: Keval disliked every code-made sound (sound board 1). Allowed kenney.nl, opengameart.org, pixabay.com and

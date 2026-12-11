@@ -24,12 +24,20 @@ Recorded sounds and music (picked by Keval, 11 Dec 2026), all from OpenGameArt.o
   Helicopter Sounds by aquinn (CC0): helicopter. https://opengameart.org/content/helicopter-sounds
   Music: "Chase!" by Wolfgang_ (CC0) https://opengameart.org/content/chase ; "Cyber Runner" by Luis Zuno (ansimuz) (CC0)
   https://opengameart.org/content/cyber-runner-music ; "Vice Police" by Tausdei (CC-BY 3.0) https://opengameart.org/content/vice-police
+  Sound board 3 picks (11 Dec 2026):
+  Sirens and Alarm Noise by aquinn (CC0): police siren. https://opengameart.org/content/sirens-and-alarm-noise
+  35 wooden cracks/hits/destructions by Independent.nu (CC0): crate smash. https://opengameart.org/content/35-wooden-crackshitsdestructions
+  75 CC0 breaking / falling / hit sfx by rubberduck (CC0): pebble bump. https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+  Level up sound effects ("glassbell") by bart (CC-BY 3.0): level up. https://opengameart.org/content/level-up-sound-effects
+  Stunt Rally sounds ("lap") by Calinou / the Stunt Rally team (CC-BY-SA 3.0): new checkpoint. The cut file
+  public/audio/cpNew.mp3 is shared under CC-BY-SA 3.0 too. https://opengameart.org/content/stunt-rally-sounds
+  Garage music: "Lunar Strings" by Fato_Shadow_Music (CC-BY 4.0) https://opengameart.org/content/lunar-strings-chill-trance
   Cut, trimmed and levelled for the game (tools/import-sounds.py).
 
 Police radio voices: spoken by eSpeak NG (GPL) with the MBROLA us2/us3 voices (Faculte Polytechnique de Mons / BaBel
   Technology), then given a radio sound (tools/make-radio.sh).
 
-Other sound effects (siren, turbo, crates, spikes, stars, busted, bumps, jumps, level-up): made in code for this game
+Other sound effects (turbo, spikes, stars, busted, jumps, shield block, missed checkpoint): made in code for this game
   (tools/make-audio.ts and tools/audio/), no samples.
 
 Everything else (world, icons, effects, the old toy cars) is made in code for this game.

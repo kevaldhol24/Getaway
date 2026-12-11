@@ -1,14 +1,17 @@
 /**
  * Music. In a run: a playlist of the three chase tracks Keval picked (sound board 2, 11 Dec 2026), starting with a
  * different one each run and crossfading into the next when one ends. The stars set how full it sounds: muffled and
- * quieter before you're wanted, opening up and getting louder as the stars climb. The garage is quiet for now (none
- * of the garage tracks on the board won).
+ * quieter before you're wanted, opening up and getting louder as the stars climb. The garage plays Lunar Strings
+ * (Keval's pick, sound board 3), crossfading into its own start when it ends.
  */
 import type { Sound } from './Sound';
 
 export const MUSIC = {
   /** Files in public/audio/ (tools/import-sounds.py). */
   chase: ['music-chase', 'music-cyber', 'music-vice'],
+  garage: 'music-garage',
+  /** Garage and results: full and a little quieter than a run. */
+  garageLook: { tone: 20000, level: 0.6 },
   /** Low-pass cut-off (Hz) and level: before you're wanted, then by stars (index = stars, 1..5). */
   calm: { tone: 900, level: 0.55 },
   byStars: [
@@ -37,19 +40,23 @@ export class Music {
   private duckBy = 1;
   private stars = -1;
   private wanted = false;
-  private playing = false;
+  private mode: 'off' | 'garage' | 'chase' = 'off';
 
   constructor(private s: Sound) {}
 
-  /** Garage and results: no music for now; a run's track fades out. */
+  /** Garage and results: the garage track (a run's track fades out first). */
   toGarage(): void {
+    if (this.mode === 'garage' && this.track) return;
     this.stop(MUSIC.fade);
+    this.mode = 'garage';
+    this.paused = false;
+    this.start(MUSIC.garage);
   }
 
   /** A run starts: the next track in the playlist, muffled until you're wanted. */
   toChase(): void {
     this.stop(0.3);
-    this.playing = true;
+    this.mode = 'chase';
     this.paused = false;
     this.stars = -1;
     this.start(MUSIC.chase[this.next]);
@@ -57,24 +64,28 @@ export class Music {
   }
 
   private start(name: string): void {
-    this.next = (MUSIC.chase.indexOf(name) + 1) % MUSIC.chase.length;
+    if (this.mode === 'chase') this.next = (MUSIC.chase.indexOf(name) + 1) % MUSIC.chase.length;
     const t = this.s.stream(name);
     if (!t) return;
     this.track = t;
     t.el.addEventListener('timeupdate', () => {
-      // Near the end: crossfade into the next track.
-      if (this.track === t && this.playing && t.el.duration && t.el.duration - t.el.currentTime < MUSIC.crossfade) {
+      // Near the end: crossfade into the next chase track, or into the garage track's own start.
+      if (this.track === t && this.mode !== 'off' && t.el.duration && t.el.duration - t.el.currentTime < MUSIC.crossfade) {
         this.fadeOut(t, MUSIC.crossfade);
-        this.start(MUSIC.chase[this.next]);
+        this.start(this.mode === 'chase' ? MUSIC.chase[this.next] : name);
       }
     });
-    void t.el.play().catch(() => {});
+    // Before the first tap the browser refuses to play; the garage track then starts on that tap.
+    t.el.play().catch(() => {
+      const retry = () => { if (this.track === t) void t.el.play().catch(() => {}); };
+      for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, retry, { once: true, capture: true });
+    });
     this.apply(0.4);
   }
 
   /** Each frame of a run: the stars set the tone and level. */
   update(stars: number, wanted: boolean): void {
-    if (!this.playing || (stars === this.stars && wanted === this.wanted)) return;
+    if (this.mode !== 'chase' || (stars === this.stars && wanted === this.wanted)) return;
     this.stars = stars;
     this.wanted = wanted;
     this.apply(0.5);
@@ -99,7 +110,7 @@ export class Music {
   private apply(ease: number): void {
     const ctx = this.s.ctx;
     if (!ctx || !this.track) return;
-    const look = this.paused ? MUSIC.paused : this.wanted ? MUSIC.byStars[Math.min(5, Math.max(1, this.stars))] : MUSIC.calm;
+    const look = this.paused ? MUSIC.paused : this.mode === 'garage' ? MUSIC.garageLook : this.wanted ? MUSIC.byStars[Math.min(5, Math.max(1, this.stars))] : MUSIC.calm;
     this.track.gain.gain.setTargetAtTime(look.level * this.duckBy, ctx.currentTime, ease);
     this.s.musicTone?.frequency.setTargetAtTime(look.tone, ctx.currentTime, ease);
   }
@@ -116,7 +127,7 @@ export class Music {
   }
 
   private stop(fade: number): void {
-    this.playing = false;
+    this.mode = 'off';
     if (this.track) this.fadeOut(this.track, fade);
     this.track = null;
     const ctx = this.s.ctx;

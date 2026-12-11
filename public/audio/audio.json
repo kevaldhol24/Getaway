@@ -5,10 +5,10 @@
    "loop": 2.724013605442177
   },
   "siren": {
-   "loop": 4
+   "loop": 9.5
   },
   "rotor": {
-   "loop": 4
+   "loop": 4.0
   },
   "turbo": {
    "loop": 1
@@ -28,10 +28,13 @@
    "length": 76.8
   },
   "music-cyber": {
-   "length": 98
+   "length": 98.0
   },
   "music-vice": {
    "length": 156.082
+  },
+  "music-garage": {
+   "length": 240.0
   }
  }
 }

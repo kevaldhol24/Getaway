@@ -33,6 +33,13 @@ SOURCES = {
     'engine2':  ('racing-car-engine-sound-loops', ['loop_2_0.wav'], 'loop', {'fade': 0.06}),
     'engine4':  ('racing-car-engine-sound-loops', ['loop_4_0.wav'], 'loop', {'fade': 0.06}),
     'rotor':    ('helicopter-sounds', ['helicopter_0.mp3'], 'loop', {'start': 6, 'len': 4, 'fade': 0.6}),
+    # Sound board 3 (11 Dec 2026).
+    'crate':    ('35-wooden-crackshitsdestructions', ['pv_wood.mp3.ogg'], 'shot', {'start': 10.15, 'len': 0.9}),
+    'bump':     ('75-cc0-breaking-falling-hit-sfx', ['bfh1_rock_hit_01.ogg'], 'shot', {}),
+    'levelUp':  ('level-up-sound-effects', ['glassbell.wav'], 'shot', {'max': 4}),
+    'cpNew':    ('stunt-rally-sounds', ['lap.wav'], 'shot', {}),
+    'siren':    ('sirens-and-alarm-noise', ['siren_0.mp3'], 'loop', {'start': 20, 'len': 9.5, 'fade': 0.5}),
+    'music-garage': ('lunar-strings-chill-trance', ['fato_shadow_-_lunar_strings.ogg'], 'music', {'max': 240}),
     'music-chase':  ('chase', ['Chase.ogg'], 'music', {}),
     'music-cyber':  ('cyber-runner-music', ['cyber_runner.ogg'], 'music', {}),
     'music-vice':   ('vice-police', ['vice.mp3'], 'music', {}),
@@ -85,10 +92,17 @@ def main(root):
     for name, (page, files, kind, opt) in SOURCES.items():
         if kind == 'music':
             x = decode(find(root, files[0]), 2)
+            if 'max' in opt:
+                # A long track is cut short (smaller download) with a fade; the game crossfades it into its start.
+                x = x[: int(opt['max'] * SR)]
+                f = int(3 * SR)
+                x[-f:] *= np.linspace(1, 0, f)[:, None]
             encode(x, name, 112, 'loudnorm=I=-16:TP=-1.5:LRA=11')
             manifest.setdefault('music', {})[name] = {'length': round(len(x) / SR, 3)}
             continue
         layers = [decode(find(root, f)) for f in files]
+        if kind == 'shot' and 'start' in opt:
+            layers = [l[int(opt['start'] * SR): int((opt['start'] + opt['len']) * SR)] for l in layers]
         n = max(len(l) for l in layers)
         x = np.zeros((n, 1), np.float32)
         for l in layers:
@@ -97,7 +111,7 @@ def main(root):
             l = l[i:]
             x[:len(l)] += l
         if kind == 'shot':
-            x = x[: int(3 * SR)]
+            x = x[: int(opt.get('max', 3) * SR)]
             end = len(x) - int(np.argmax(np.abs(x[::-1, 0]) > 0.003))
             x = x[: end + int(0.02 * SR)]
             x *= loudness_gain(x, 0.2)
