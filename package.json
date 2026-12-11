@@ -10,12 +10,16 @@
     "sim": "tsx tools/run-sim.ts",
     "fingerprint": "tsx tools/fingerprint.ts",
     "economy": "tsx tools/economy-sim.ts",
-    "audio": "tsx tools/make-audio.ts"
+    "audio": "tsx tools/make-audio.ts",
+    "android": "cap add android && node tools/android/patch.mjs"
   },
   "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/core": "^9.1.1",
     "three": "^0.186.1"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.1.1",
     "@types/node": "^26.6.5",
     "@types/three": "^0.186.0",
     "puppeteer-core": "^25.19.0",

@@ -22,11 +22,27 @@ Template:
   time (`vite.config.ts`), so it's plain HTML. Ops Worker: `POST /forget` deletes one install's events if the key
   matches; `Telemetry.forget()` calls it and drops the local id. Name, studio, contact email in `src/core/brand.ts`.
 - Decided: one policy text for game and page; players can delete their stats (in DECISIONS.md).
-- Unfinished / broken: `CONTACT_EMAIL` in brand.ts is a placeholder until Keval gives the address. The Worker needs a
+- Unfinished / broken: `CONTACT_EMAIL` in brand.ts is empty until Keval gives the address (the policy then says to write through the store page or game site). Name set to Hightail. The Worker needs a
   push to `deploy/ops` for Delete my stats to work (until then it says "No connection: try later"). Not checked
   against the live Worker (this cloud session can't reach it).
 - Build: PR on branch claude/project-thread-w0n1qq, live once merged.
 - Pick up here: contact email, then deploy/ops; when ads come, update the policy first.
+## 2026-12-11: Signed Android release pipeline (Capacitor)
+
+- Done: Capacitor 9 Android app, made fresh in CI (`android/` git-ignored; settings in `capacitor.config.json` and
+  `tools/android/patch.mjs`): app id `com.kditlabs.hightail`, name Hightail, landscape lock (sensorLandscape), full
+  screen with bars hidden, under the notch, screen awake, charcoal launch screen, versionCode from the version
+  (0.45.0 → 4500). `.github/workflows/android-release.yml`: push to `release` (or run by hand) → signed APK + AAB, a
+  GitHub Release "Android vX.Y.Z"; without the secrets a debug APK + unsigned AAB. The web build skips its own
+  full-screen request inside the app. Checked in CI with a throwaway key: signed build OK in ~4 min, APK 3.9 MB,
+  AAB 4.2 MB. Upload key made (PKCS12, alias `upload`) and handed to Keval privately to paste as 4 repo secrets.
+  How-to: `docs/ANDROID.md`.
+- Decided: app id `com.kditlabs.hightail` (name Hightail); Claude made the upload key, Keval pastes the secrets
+  (in DECISIONS.md).
+- Unfinished / broken: not yet installed on a phone; app icon is Capacitor's default until `tools/android/res/`
+  gets the icon; the web title/manifest still say Getaway (name thread).
+- Build: none yet; first one after the PR merges, Keval adds the secrets and `main` is pushed to `release`.
+- Pick up here: after the secrets are in, push `main` to `release`, give Keval the Release link, he installs the APK.
 
 ## 2026-12-10: Claim missions in the garage (v0.45.0)
 

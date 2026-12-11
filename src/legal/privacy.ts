@@ -10,7 +10,7 @@ import { TEL_KEEP_DAYS } from '../net/telemetry';
 export const PRIVACY_UPDATED = '11 December 2026';
 
 export function privacyHtml(): string {
-  const mail = `<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`;
+  const mail = CONTACT_EMAIL ? `<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>` : '';
   return `
 <p class="pp-lead">${GAME_NAME} is a game by ${STUDIO}. You don't need an account to play, and we never ask for your name,
 email or anything else about you. This policy says what the game keeps, what it sends and how to turn it off or delete it.</p>
@@ -55,7 +55,7 @@ carries nothing about you.</p>
 <ul>
 <li><b>Turn it off:</b> Settings → Game → Share anonymous play stats → Off. Nothing more is sent, and statistics waiting on your device are deleted.</li>
 <li><b>Delete it:</b> Settings → Privacy → Delete my stats removes everything our server keeps for your stats ID, and the game
-starts a new, unlinked ID. You can also email us your stats ID (shown in Settings → Privacy) and we'll delete it.</li>
+starts a new, unlinked ID.${mail ? ` You can also email us your stats ID (shown in Settings → Privacy) and we'll delete it.` : ''}</li>
 </ul>
 
 <h2>Game sites</h2>
@@ -64,13 +64,13 @@ and show its own ads under its own privacy policy, which applies to you there as
 
 <h2>Children</h2>
 <p>${GAME_NAME} is made for everyone. Because it collects no personal information, it collects none from children either.
-If you're a parent and want your child's statistics deleted, use Delete my stats in the game or email us.</p>
+If you're a parent and want your child's statistics deleted, use Delete my stats in the game${mail ? ' or email us' : ''}.</p>
 
 <h2>Changes</h2>
 <p>If the game starts collecting anything new (for example if we add ads), we'll update this policy before that version
 comes out and change the date above. The latest version is always at <a href="${PRIVACY_URL}">${PRIVACY_URL}</a>.</p>
 
 <h2>Contact</h2>
-<p>${STUDIO}: ${mail}</p>
+<p>${mail ? `${STUDIO}: ${mail}` : `${STUDIO}: write to us through the store page or game site where you got ${GAME_NAME}.`}</p>
 `;
 }

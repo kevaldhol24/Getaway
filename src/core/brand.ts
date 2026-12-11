@@ -4,7 +4,8 @@
  */
 export const GAME_NAME = 'Hightail';
 export const STUDIO = 'KDIT Labs';
-/** Where players write to us (privacy requests, deletion). Shown in the privacy policy. */
-export const CONTACT_EMAIL = 'CONTACT_EMAIL_TBD';
+/** Where players write to us (privacy requests, deletion). Shown in the privacy policy; empty = not given yet (the
+ *  policy then points to the store or game site instead). */
+export const CONTACT_EMAIL = '';
 /** The public privacy policy page (the Play Store listing links here). */
 export const PRIVACY_URL = 'https://kevaldhol24.github.io/Getaway/privacy.html';

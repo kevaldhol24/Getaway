@@ -1,0 +1,106 @@
+name: Android release
+
+# Builds the Android app (Capacitor) and hands Keval a signed APK (install on a phone) and AAB (upload to Google Play).
+# Runs on every push to the `release` branch (Android builds only from there) or by hand from the Actions tab.
+# On `release` it also publishes a GitHub Release "Android vX.Y.Z" with both files, so Keval installs from a link.
+#
+# Signing uses the upload key from four repo secrets (Settings → Secrets and variables → Actions); how to make them:
+# docs/ANDROID.md. Without them the build still runs: the APK is debug-signed (installs fine for testing, can't go to
+# Play) and the AAB is unsigned.
+on:
+  push:
+    branches: [release]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-release
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24 # the Capacitor CLI needs Node 24+
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+
+      - run: npm ci
+      - run: npm run build
+      - name: Make the Android project
+        run: |
+          npx cap add android
+          node tools/android/patch.mjs
+          echo "VERSION=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
+
+      - name: Upload key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+            echo "SIGNED=1" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No ANDROID_KEYSTORE_BASE64 secret: debug APK and unsigned AAB only (see docs/ANDROID.md)"
+          fi
+
+      - name: Build APK and AAB
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          if [ -n "$SIGNED" ]; then
+            ./gradlew --no-daemon bundleRelease assembleRelease
+          else
+            ./gradlew --no-daemon bundleRelease assembleDebug
+          fi
+
+      - name: Collect and check the files
+        run: |
+          mkdir -p out
+          APKSIGNER="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner"
+          if [ -n "$SIGNED" ]; then
+            cp android/app/build/outputs/apk/release/app-release.apk "out/hightail-$VERSION.apk"
+            cp android/app/build/outputs/bundle/release/app-release.aab "out/hightail-$VERSION.aab"
+            "$APKSIGNER" verify --print-certs "out/hightail-$VERSION.apk" | grep -i "certificate DN"
+            jarsigner -verify "out/hightail-$VERSION.aab" | tail -1
+          else
+            cp android/app/build/outputs/apk/debug/app-debug.apk "out/hightail-$VERSION-debug.apk"
+            cp android/app/build/outputs/bundle/release/app-release.aab "out/hightail-$VERSION-unsigned.aab"
+          fi
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hightail-android-${{ env.VERSION }}
+          path: out/
+          retention-days: 14
+
+      - name: GitHub Release (release branch only)
+        if: github.ref == 'refs/heads/release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="android-v$VERSION"
+          NOTE="Install the APK on your phone. Upload the AAB to Google Play."
+          if [ -z "$SIGNED" ]; then NOTE="Test build: debug APK (installs, not for Play). Add the signing secrets for a Play build."; fi
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" out/* --clobber
+          else
+            gh release create "$TAG" out/* --target "$GITHUB_SHA" --title "Android v$VERSION" --notes "$NOTE" \
+              $([ -z "$SIGNED" ] && echo --prerelease)
+          fi
