@@ -65,6 +65,8 @@ sound last. Details in `CONCEPT.md` → Planned.
 - [x] (v0.17.0) Longer runs (target 3-6 min; bots and Keval last ~1-2): tune with the power-ups and the level-based police.
       Bot now ~3 min at level 1, ~1.9 at level 12; check against Keval's runs
 - [x] (v0.18.0) Economy: prices against earnings (`npm run economy`)
+- [x] (v0.47.0) Economy pass for a real progression: cars unlock by level, level bonus and level-up cash, prices for
+      7-8 hours to unlock every car and world
 - [ ] UI overhaul, mobile-first, landscape (Keval, 8 Dec 2026), three steps:
   - [x] (v0.19.0) Step 1: game look and the in-run HUD; (v0.19.1) restyled to Neon Street, Keval's pick of 3 mockups
   - [x] (v0.20.0) Step 2: garage with the car on a rotating turntable, swipe between cars, stat bars, upgrade cards, missions
