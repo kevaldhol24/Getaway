@@ -137,6 +137,13 @@ export class GarageScreen {
   private go(step: Step): void {
     this.step = step;
     this.missions(false);
+    // Tune-up and World are for a car you own (Keval, 11 Dec 2026: a car you hadn't bought looked tunable). An owned
+    // car on the turntable becomes the one you drive and tune; a car not bought goes back to the one you drive.
+    const p = this.last?.p;
+    if (p && step !== 'car' && this.viewed !== p.carId) {
+      if (p.cars.includes(this.viewed)) return this.last!.act({ kind: 'pick', id: this.viewed });
+      this.viewed = p.carId;
+    }
     this.draw();
   }
 
