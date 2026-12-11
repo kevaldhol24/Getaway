@@ -107,9 +107,9 @@ sound last. Details in `CONCEPT.md` → Planned.
 ## Phase 3: Launch (~1 week)
 
 - [ ] Ads: rewarded revive, double cash, between-run interstitials (portal layer)
-- [ ] Android: Capacitor, release workflow, signing, icons; internal test on Keval's phone (Capacitor + signed APK/AAB workflow done 11 Dec, `docs/ANDROID.md`; icon and phone test to do)
+- [ ] Android: Capacitor, release workflow, signing, icons; internal test on Keval's phone (Capacitor + signed APK/AAB workflow done 11 Dec, `docs/ANDROID.md`; Hightail icon done 11 Dec; phone test to do)
 - [ ] CrazyGames and Playgama builds, their QA tools
-- [ ] Store listing: name check, icon, screenshots, video, description
+- [ ] Store listing: ~~name check~~ (Hightail, 11 Dec), ~~icon~~ (11 Dec), screenshots, video, description
 - [x] Privacy policy page (v0.46.0: Settings → Privacy + public privacy.html; contact email still to fill in, until then it points to the store page)
 - [ ] Release
 

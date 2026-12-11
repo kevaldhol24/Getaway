@@ -1,4 +1,4 @@
-# Getaway (working title)
+# Hightail (repo name: Getaway)
 
 Solo top-down police-chase game. **Chase mode** is the game: drive to checkpoints (park, drift, smash, grab) while a
 pursuit that only grows (patrols, interceptors and spikes, vans and roadblocks, a helicopter) hunts you; police drift

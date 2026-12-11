@@ -13,6 +13,23 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-11: Name Hightail and app icon (v0.48.0)
+
+- Done: checked store/web clashes for a final name ("Getaway" is crowded: Reckless Getaway 2, Getaway Racer, Highway
+  Getaway, Last Getaway on CrazyGames). Shortlist Hightail / Siren Rush / Floor It / Skid & Seek; Keval picked
+  **Hightail** (store title "Hightail: Police Chase"). Renamed the page title, loading screen, rotate cover and web
+  manifest. Icon: three rounds of concepts (project files `getaway/name-icon/`, A-K); Keval picked **I** (A's night
+  drift + E's big hero car): the orange Getaway car (real Kenney model, black outline) front three-quarter on charcoal
+  with skid marks and a red and a blue police glow. Built: Android launcher icons in `tools/android/res/` (legacy,
+  round, adaptive foreground/background for every density; `tools/android/patch.mjs` copies them in), web icons in
+  `public/icons/` (favicon 32, apple-touch 180, 192, 512, maskable 512), manifest and both HTML pages point to them;
+  `public/favicon.svg` removed. Play Store 512 and a 1024 master in project files `getaway/name-icon/final/`.
+- Decided: name Hightail; icon I (in DECISIONS.md). The starter car keeps the name "Getaway"; repo name stays.
+- Unfinished / broken: icon sources are made by a scratch page (render the Kenney car with three.js, compose in
+  HTML, screenshot); not committed. Not yet seen in an Android build.
+- Build: PR on branch claude/project-thread-jjl2ku, live once merged.
+- Pick up here: check the icon on the first Android release build.
+
 ## 2026-12-11: Economy and progression pass (v0.47.0)
 
 - Done: reviewed the economy with bot careers (4 x 150 runs): flat income, worlds and cars on one wallet, Brute ~run 98,
