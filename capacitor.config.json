@@ -1,0 +1,6 @@
+{
+  "appId": "com.kditlabs.getaway",
+  "appName": "Getaway",
+  "webDir": "dist",
+  "android": { "backgroundColor": "#111214" }
+}
