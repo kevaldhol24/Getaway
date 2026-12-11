@@ -213,4 +213,4 @@ Online multiplayer; roads, cities and traffic; premium currency, loot boxes, gac
 
 ## Open questions
 
-- Final name ("Getaway" is a working title); check store names before launch.
+- ~~Final name~~ Hightail (11 Dec 2026, store title "Hightail: Police Chase").

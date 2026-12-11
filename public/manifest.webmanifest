@@ -1,6 +1,6 @@
 {
-  "name": "Getaway",
-  "short_name": "Getaway",
+  "name": "Hightail: Police Chase",
+  "short_name": "Hightail",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

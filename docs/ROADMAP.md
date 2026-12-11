@@ -107,7 +107,7 @@ sound last. Details in `CONCEPT.md` → Planned.
 - [ ] Ads: rewarded revive, double cash, between-run interstitials (portal layer)
 - [ ] Android: Capacitor, release workflow, signing, icons; internal test on Keval's phone
 - [ ] CrazyGames and Playgama builds, their QA tools
-- [ ] Store listing: name check, icon, screenshots, video, description
+- [ ] Store listing: ~~name check~~ (Hightail, 11 Dec), icon, screenshots, video, description
 - [ ] Privacy policy page
 - [ ] Release
 

@@ -13,6 +13,18 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-11: Game name Hightail (v0.46.0)
+
+- Done: checked store/web clashes for a final name ("Getaway" is crowded: Reckless Getaway 2, Getaway Racer, Highway
+  Getaway, Last Getaway on CrazyGames). Shortlist Hightail / Siren Rush / Floor It / Skid & Seek; Keval picked
+  **Hightail** (store title "Hightail: Police Chase"). Renamed the page title, loading screen, rotate cover and web
+  manifest. Four icon concepts (A Drift, B Pursuit, C Wanted, D Lights) rendered from the real Kenney car, in the
+  project files `getaway/name-icon/`.
+- Decided: name Hightail (in DECISIONS.md). The starter car keeps the name "Getaway"; repo name stays.
+- Unfinished / broken: icon pick pending; then build the final icon set (Android adaptive, favicon, PWA sizes).
+- Build: PR on branch claude/project-thread-jjl2ku, live once merged.
+- Pick up here: Keval picks an icon letter; build the icon set.
+
 ## 2026-12-10: Claim missions in the garage (v0.45.0)
 
 - Done: Keval: mission completion shouldn't show on the results screen; show it in the missions panel with a Claim
