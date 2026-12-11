@@ -108,7 +108,7 @@ sound last. Details in `CONCEPT.md` → Planned.
 - [ ] Android: Capacitor, release workflow, signing, icons; internal test on Keval's phone
 - [ ] CrazyGames and Playgama builds, their QA tools
 - [ ] Store listing: name check, icon, screenshots, video, description
-- [ ] Privacy policy page
+- [x] Privacy policy page (v0.46.0: Settings → Privacy + public privacy.html; contact email still to fill in)
 - [ ] Release
 
 ## Later (only if v1 does well)

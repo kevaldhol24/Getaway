@@ -55,4 +55,13 @@
 .p-panel { display: none; flex-direction: column; }
 .p-panel.on { display: flex; }
 .settings .row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 42px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); font: 600 14px var(--font); color: var(--ink); }
+.settings .row small { display: block; font: 500 11px ui-monospace, monospace; color: var(--mut); user-select: text; -webkit-user-select: text; }
+/* The privacy policy in Settings → Privacy (text from src/legal/privacy.ts). */
+.pp-text { padding: 4px 4px 10px 0; font: 400 13px/1.5 var(--font); color: #d2d3d6; user-select: text; -webkit-user-select: text; }
+.pp-text h2 { margin: 16px 0 4px; font: 800 15px var(--display); letter-spacing: 0.1em; text-transform: uppercase; color: var(--y); }
+.pp-text p, .pp-text ul { margin: 6px 0; }
+.pp-text ul { padding-left: 18px; }
+.pp-text .pp-lead { color: var(--ink); }
+.pp-text .pp-date { color: var(--mut); font-size: 12px; }
+.pp-text a { color: var(--y); }
 .p-note { font-weight: 800; font-size: 12px; letter-spacing: 0.14em; color: var(--mut); text-transform: uppercase; padding: 4px 0 6px; }

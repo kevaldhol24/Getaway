@@ -197,7 +197,7 @@ addEventListener('pointerdown', () => phase === 'wrecked' && wreckT > WRECK.skip
 
 // ---------- pause and settings ----------
 
-const menu = settingsMenu(settings, profile, hud, (key, value) => {
+const menu = settingsMenu(settings, profile, hud, { shownId: () => tel.shownId(), forget: () => tel.forget() }, (key, value) => {
   if (key === 'music' || key === 'sound') sound.setVolumes(settings.music, settings.sound);
   if (key === 'trialWorlds') openExperimentWorlds(settings.trialWorlds);
   tel.log('setting', key, undefined, undefined, { to: String(value) });

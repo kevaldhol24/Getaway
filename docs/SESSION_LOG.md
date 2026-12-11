@@ -13,6 +13,21 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-11: Privacy policy in game and on the web (v0.46.0)
+
+- Done: privacy policy for the store and portals. Text in `src/legal/privacy.ts` (true to what the game does:
+  local saves, anonymous stats with the exact fields, 120-day keep, Cloudflare + GitHub Pages see IPs but we don't
+  keep them, no ads or purchases yet, game sites' own policies, children, contact). Shown in Settings → Privacy (new
+  tab, with the stats ID and a two-tap Delete my stats) and at `privacy.html`, a second Vite page filled in at build
+  time (`vite.config.ts`), so it's plain HTML. Ops Worker: `POST /forget` deletes one install's events if the key
+  matches; `Telemetry.forget()` calls it and drops the local id. Name, studio, contact email in `src/core/brand.ts`.
+- Decided: one policy text for game and page; players can delete their stats (in DECISIONS.md).
+- Unfinished / broken: `CONTACT_EMAIL` in brand.ts is a placeholder until Keval gives the address. The Worker needs a
+  push to `deploy/ops` for Delete my stats to work (until then it says "No connection: try later"). Not checked
+  against the live Worker (this cloud session can't reach it).
+- Build: PR on branch claude/project-thread-w0n1qq, live once merged.
+- Pick up here: contact email, then deploy/ops; when ads come, update the policy first.
+
 ## 2026-12-10: Claim missions in the garage (v0.45.0)
 
 - Done: Keval: mission completion shouldn't show on the results screen; show it in the missions panel with a Claim

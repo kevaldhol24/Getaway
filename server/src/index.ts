@@ -6,6 +6,7 @@ import ADMIN_PAGE from './admin.html';
 /**
  * Getaway's ops Worker (adapted from Fart Rafting's relay, live-ops part only):
  * - `POST /events` anonymous play statistics from the game;
+ * - `POST /forget` deletes one install's statistics (the player's "Delete my stats");
  * - `GET /config` the published live tuning (cached a minute);
  * - `/admin` the admin page, and `/admin/api/...` behind the `ADMIN_KEY` secret.
  */
@@ -36,7 +37,7 @@ export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
     if (url.pathname === '/') return new Response('Getaway ops\n');
-    if (url.pathname === '/events' || url.pathname === '/config') return liveApi(req, env, url, req.headers.get('Origin') ?? '');
+    if (url.pathname === '/events' || url.pathname === '/config' || url.pathname === '/forget') return liveApi(req, env, url, req.headers.get('Origin') ?? '');
     if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) return adminApi(req, env, url);
     return new Response('Not found\n', { status: 404 });
   },
@@ -71,6 +72,10 @@ async function liveApi(req: Request, env: Env, url: URL, origin: string): Promis
     return reply({ error: 'bad' }, 400);
   }
   if (!TEL_ID.test(String(b.id)) || !TEL_KEY.test(String(b.key))) return reply({ error: 'bad-id' }, 400);
+  if (url.pathname === '/forget') {
+    const done = await ops(env).forget(b.id, b.key);
+    return done === 'ok' ? reply({ ok: true }) : reply({ error: done }, 403);
+  }
   const ok = await ops(env).take(b);
   return ok === 'wrong-key' ? reply({ error: ok }, 403) : reply({ ok: true, full: ok === 'full' });
 }
