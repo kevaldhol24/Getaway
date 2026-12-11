@@ -12,6 +12,8 @@ export interface Settings {
   /** Music and sound volumes: 0 off, 1 low, 2 mid, 3 high (src/audio/Sound.ts VOLUME_STEPS). */
   music: 0 | 1 | 2 | 3;
   sound: 0 | 1 | 2 | 3;
+  /** Police radio chatter in runs (src/audio/radio.ts). */
+  radio: boolean;
   /** Experiments (Settings → Experiments): apply from the next run. */
   mode: 'chase' | 'heist';
   drift: boolean;
@@ -30,7 +32,7 @@ export interface Settings {
 }
 
 const KEY = 'getaway.settings';
-export const DEFAULTS: Settings = { tilt: 45, rotate: true, zoom: 'far', shake: true, stats: false, share: true, quality: 'high', music: 2, sound: 3, mode: 'chase', drift: true, obstacles: true, gun: false, lakes: true, pebbles: true, handbrake: false, trialWorlds: false, models: 'kenney' };
+export const DEFAULTS: Settings = { tilt: 45, rotate: true, zoom: 'far', shake: true, stats: false, share: true, quality: 'high', music: 2, sound: 3, radio: true, mode: 'chase', drift: true, obstacles: true, gun: false, lakes: true, pebbles: true, handbrake: false, trialWorlds: false, models: 'kenney' };
 
 /**
  * Experiments locked for release (Keval, 10 Dec 2026): Chase, drift steering, lakes, pebbles, rocks and trees, new car

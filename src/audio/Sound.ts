@@ -1,3 +1,4 @@
+import { RADIO_FILES } from './radio';
 /**
  * The game's audio: one AudioContext, a music bus and a sound bus (each with its own volume from Settings), the
  * sound files from public/audio/ (all made in code by tools/make-audio.ts) and helpers to play one-shots and loops.
@@ -14,6 +15,9 @@ export const VOLUME_STEPS = [0, 0.3, 0.6, 1];
 const MP3_LEAD_IN = 1105 / 44100;
 
 interface Manifest { pad: number; loops: Record<string, { loop: number }> }
+
+/** One-shot files in public/audio/ (recorded ones from tools/import-sounds.py, the rest from tools/make-audio.ts). */
+const ONE_SHOTS = ['crash', 'knock', 'takedown', 'crate', 'splash', 'boom', 'spikes', 'cpNew', 'cpMissed', 'power', 'blocked', 'starUp', 'starDown', 'busted', 'bump', 'jump', 'shot', 'tap', 'tap2', 'buy', 'confirm', 'levelUp'];
 
 /** A playing loop: change its volume, pitch and pan smoothly; stop it. */
 export interface LoopHandle {
@@ -89,6 +93,20 @@ export class Sound {
     return this.buffers.has(name);
   }
 
+  /**
+   * A music track, streamed (never decoded whole: a few minutes of decoded music is tens of MB on a phone) through
+   * the music bus. Returns the element and its gain, or null without audio.
+   */
+  stream(name: string, base = './audio/'): { el: HTMLAudioElement; gain: GainNode } | null {
+    if (!this.ctx) return null;
+    const el = new Audio(`${base}${name}.mp3`);
+    el.preload = 'auto';
+    const gain = this.ctx.createGain();
+    gain.gain.value = 0;
+    this.ctx.createMediaElementSource(el).connect(gain).connect(this.music!);
+    return { el, gain };
+  }
+
   /** Loads every file in the background (a few at a time); missing or broken files are skipped. */
   async load(base = './audio/'): Promise<void> {
     if (!this.ctx) return;
@@ -98,9 +116,8 @@ export class Sound {
     } catch {
       return;
     }
-    const oneShots = ['crash', 'knock', 'takedown', 'crate', 'splash', 'boom', 'spikes', 'cash', 'checkpoint', 'cpNew', 'cpMissed', 'repair', 'boostPick', 'shieldUp', 'starDrop', 'blocked', 'starUp', 'starDown', 'busted', 'bump', 'jump', 'shot', 'tap', 'buy', 'levelUp'];
-    // Music first (the garage track plays as soon as it's in), then the run's loops, then the one-shots.
-    const names = ['garage', ...Object.keys(manifest.loops).filter((n) => n !== 'garage'), ...oneShots];
+    // The run's loops first (the engine and tyres are heard at once), then the one-shots and radio lines.
+    const names = [...Object.keys(manifest.loops), ...ONE_SHOTS, ...RADIO_FILES];
     const one = async (name: string) => {
       try {
         const data = await (await fetch(`${base}${name}.mp3`)).arrayBuffer();
@@ -116,9 +133,8 @@ export class Sound {
         /* skip it */
       }
     };
-    await one(names[0]);
     this.onReady();
-    for (let i = 1; i < names.length; i += 4) await Promise.all(names.slice(i, i + 4).map(one));
+    for (let i = 0; i < names.length; i += 4) await Promise.all(names.slice(i, i + 4).map(one));
   }
 
   /** Plays a one-shot on the sound bus. `pan` -1..1; `rate` changes its pitch. */

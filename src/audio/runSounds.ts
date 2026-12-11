@@ -4,6 +4,7 @@
  * and panned to the side of the screen they're on.
  */
 import type { Run, SimEvent } from '../sim/state';
+import { CARS, type CarId } from '../sim/Tuning';
 import type { LoopHandle, Sound } from './Sound';
 
 /** Levels and ranges (on the sound bus, under the player's Sound volume). */
@@ -19,16 +20,34 @@ export const SFX = {
   rotor: { level: 0.5, half: 30 },
 };
 
+/**
+ * Which recorded engine each car gets (tools/import-sounds.py): light, quick cars the bright one, heavy ones the deep
+ * one, the rest the middle one.
+ */
+function engineFor(id: CarId): string {
+  const c = CARS[id];
+  if (c.mass >= 1.35) return 'engine4';
+  if (c.mass < 0.9 || c.speed >= 1.15) return 'engine1';
+  return 'engine2';
+}
+/** Power-ups share one sound at different pitches. */
+const POWER_RATE = { repair: 1, boost: 1.15, shield: 0.9, star: 0.8 } as const;
+
 export class RunSounds {
   private loops: Partial<Record<'engine' | 'screech' | 'turbo' | 'siren' | 'siren2' | 'rotor', LoopHandle>> = {};
+
+  private car: CarId = 'getaway';
+  /** Police radio lines are told every event too. */
+  onEvent: (ev: SimEvent) => void = () => {};
 
   constructor(private s: Sound) {}
 
   /** A run starts (or comes back from pause): the car's loops start, silent until the first update. */
-  start(): void {
+  start(car: CarId = this.car): void {
+    this.car = car;
     this.stop(0.05);
     for (const name of ['engine', 'screech', 'turbo', 'rotor'] as const) {
-      const h = this.s.loop(name, 'sfx');
+      const h = this.s.loop(name === 'engine' ? engineFor(car) : name, 'sfx');
       if (h) this.loops[name] = h;
     }
     const a = this.s.loop('siren', 'sfx');
@@ -45,7 +64,7 @@ export class RunSounds {
 
   /** Per frame while playing: loops follow the car and the police; then the frame's events. */
   update(run: Run, rotate: boolean): void {
-    if (!this.loops.engine && this.s.has('engine')) this.start();
+    if (!this.loops.engine && this.s.has(engineFor(run.loadout.carId))) this.start(run.loadout.carId);
     const car = run.car;
     const speed = Math.hypot(car.vx, car.vz);
     // Screen-right of the car (for panning): with a turning camera it's the car's right, else +x.
@@ -96,7 +115,10 @@ export class RunSounds {
     } else this.loops.rotor?.set(0);
 
     let crashed = false;
-    for (const ev of run.events) crashed = this.event(ev, where, crashed) || crashed;
+    for (const ev of run.events) {
+      crashed = this.event(ev, where, crashed) || crashed;
+      this.onEvent(ev);
+    }
   }
 
   /** One sim event → its sound. Returns true for a crash (so a damage hit in the same frame doesn't play twice). */
@@ -116,7 +138,7 @@ export class RunSounds {
       case 'takedown': {
         const w = where(ev.x, ev.z);
         s.play('takedown', Math.max(0.5, w.att), w.pan, vary());
-        if (ev.cash > 0) s.play('cash', 0.6, 0, 1, 0.18);
+        if (ev.cash > 0) s.play('buy', 0.5, 0, 1, 0.25);
         return true;
       }
       case 'wreck': {
@@ -136,7 +158,7 @@ export class RunSounds {
       }
       case 'spikes': s.play('spikes', 0.9); break;
       case 'star': if (ev.up && ev.stars > 0) s.play('starUp', 0.7); else if (!ev.up) s.play('starDown', 0.6); break;
-      case 'checkpoint': s.play('checkpoint', 0.8); s.play('cash', 0.55, 0, 1, 0.3); break;
+      case 'checkpoint': s.play('confirm', 0.8); s.play('buy', 0.6, 0, 1, 0.2); break;
       case 'cpNew': s.play('cpNew', 0.55); break;
       case 'cpMissed': s.play('cpMissed', 0.7); break;
       case 'crate': {
@@ -145,7 +167,7 @@ export class RunSounds {
         break;
       }
       case 'busted': s.play('busted', 0.9); break;
-      case 'power': s.play(ev.kind === 'repair' ? 'repair' : ev.kind === 'boost' ? 'boostPick' : ev.kind === 'shield' ? 'shieldUp' : 'starDrop', 0.8); break;
+      case 'power': s.play('power', 0.8, 0, POWER_RATE[ev.kind]); break;
       case 'blocked': s.play('blocked', 0.75, 0, vary()); break;
       case 'bump': s.play('bump', 0.25 + 0.45 * ev.k, 0, vary()); break;
       case 'jump': s.play('jump', 0.7); break;

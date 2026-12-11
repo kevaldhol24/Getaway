@@ -27,6 +27,7 @@ import { Telemetry } from './core/Telemetry';
 import { Sound } from './audio/Sound';
 import { Music } from './audio/music';
 import { RunSounds } from './audio/runSounds';
+import { Radio } from './audio/radio';
 
 const gameEl = document.getElementById('game')!;
 const view = new View(gameEl);
@@ -41,8 +42,14 @@ const sound = new Sound();
 sound.setVolumes(settings.music, settings.sound);
 const music = new Music(sound);
 const runSounds = new RunSounds(sound);
-// Every button taps (the buy sound replaces it when a purchase goes through).
-addEventListener('pointerdown', (e) => (e.target as Element | null)?.closest?.('button') && sound.play('tap', 0.5), { capture: true });
+const radio = new Radio(sound, music);
+radio.on = settings.radio;
+runSounds.onEvent = (ev) => radio.event(ev);
+// Every button taps: settings switches and tabs a lighter click than the rest.
+addEventListener('pointerdown', (e) => {
+  const b = (e.target as Element | null)?.closest?.('button');
+  if (b) sound.play(b.closest('.seg, .p-tabs') ? 'tap2' : 'tap', 0.6);
+}, { capture: true });
 /** Live tuning from the admin page (applied now, and between runs when a new one comes), and play statistics. */
 const live = new LiveConfig();
 const tel = new Telemetry(() => settings.share);
@@ -101,7 +108,8 @@ function showGarage(fresh = true): void {
     else if (a.kind === 'buyWorld') buyWorld(profile, a.id as WorldId);
     else if (a.kind === 'world') profile.world = a.id && worldOpen(profile, a.id as WorldId) ? (a.id as WorldId) : nextWorld(profile);
     else buyCar(profile, a.id as CarUpgradeId);
-    if (profile.cash < cash) sound.play('buy', 0.7);
+    // Upgrades confirm; buying a car or a world rings the coin.
+    if (profile.cash < cash) sound.play(a.kind === 'car' ? 'confirm' : 'buy', 0.8);
     if (profile.cash < cash) tel.log('spend', `${a.kind === 'pick' ? 'car' : a.kind === 'car' ? 'upgrade' : a.kind === 'buyWorld' ? 'world' : a.kind}:${a.id}`, cash - profile.cash);
     if (a.kind === 'world') tel.log('world', profile.world);
     saveProfile(profile);
@@ -130,7 +138,8 @@ function start(): void {
   phase = 'playing';
   hud.show(null);
   music.toChase();
-  runSounds.start();
+  runSounds.start(loadout.carId);
+  radio.reset();
   acc = 0;
   quitting = false;
   frameMs.length = 0;
@@ -196,6 +205,7 @@ addEventListener('pointerdown', () => phase === 'wrecked' && wreckT > WRECK.skip
 
 const menu = settingsMenu(settings, profile, hud, (key, value) => {
   if (key === 'music' || key === 'sound') sound.setVolumes(settings.music, settings.sound);
+  if (key === 'radio') radio.on = settings.radio;
   if (key === 'trialWorlds') openExperimentWorlds(settings.trialWorlds);
   tel.log('setting', key, undefined, undefined, { to: String(value) });
 });
