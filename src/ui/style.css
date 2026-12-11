@@ -83,3 +83,12 @@ h1, h2 { margin: 0; font-family: var(--display); font-weight: 900; text-transfor
 .rot-phone { width: 46px; height: 80px; border: 3px solid var(--y); border-radius: 9px; margin-bottom: 18px; animation: rot 1.8s ease-in-out infinite; }
 @keyframes rot { 0%, 25% { transform: rotate(0); } 55%, 100% { transform: rotate(-90deg); } }
 @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
+/* Volume sliders (Settings → Sound): a slanted yellow fill on a dark track, the number beside it. */
+.vol { display: flex; align-items: center; gap: 12px; flex: none; }
+.vol b { width: 38px; text-align: right; font: 800 16px var(--display); letter-spacing: 0.04em; color: var(--ink); text-transform: uppercase; }
+.vol input { -webkit-appearance: none; appearance: none; width: 230px; height: 34px; margin: 0; background: transparent; cursor: pointer; touch-action: none; }
+.vol input::-webkit-slider-runnable-track { height: 12px; background: linear-gradient(90deg, var(--y) var(--v, 0%), var(--soft) var(--v, 0%)); transform: skewX(-20deg); }
+.vol input::-moz-range-track { height: 12px; background: linear-gradient(90deg, var(--y) var(--v, 0%), var(--soft) var(--v, 0%)); transform: skewX(-20deg); }
+.vol input::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 28px; margin-top: -8px; border: 0; background: var(--ink); clip-path: polygon(30% 0, 100% 0, 70% 100%, 0 100%); }
+.vol input::-moz-range-thumb { width: 18px; height: 28px; border: 0; border-radius: 0; background: var(--ink); clip-path: polygon(30% 0, 100% 0, 70% 100%, 0 100%); }
+.vol input:focus-visible { outline: 2px solid var(--y); outline-offset: 2px; }

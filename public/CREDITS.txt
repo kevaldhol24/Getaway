@@ -11,6 +11,33 @@ Nature models: Nature Kit by Kenney (www.kenney.nl). Creative Commons CC0 1.0. L
   public/models/nature-kit/License.txt. Used: trees (green, autumn, pine, palm), cacti, boulders and rocks, grass, bushes, flowers, mushrooms.
   Repainted in code.
 
-Music and sound effects: made in code for this game (tools/make-audio.ts and tools/audio/), no samples.
+Recorded sounds and music (picked by Keval, 11 Dec 2026), all from OpenGameArt.org:
+  Interface Sounds by Kenney (CC0): button tap, confirm. https://opengameart.org/content/interface-sounds
+  51 UI sound effects by Kenney (CC0): settings click. https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks
+  12 Coin Sound Effects by StarNinjas (CC0): buy, cash. https://opengameart.org/content/12-coin-sound-effects
+  Crash Collision by qubodup (CC0): crash, takedown. https://opengameart.org/content/crash-collision
+  75 CC0 breaking / falling / hit sfx by rubberduck (CC0): hit. https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+  50 CC0 retro / synth SFX by rubberduck (CC0): takedown, bomb, power-up. https://opengameart.org/content/50-cc0-retro-synth-sfx
+  40 CC0 water / splash / slime SFX by rubberduck (CC0): splash. https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+  Car tire squeal skid loop by qubodup (CC-BY 3.0): drift squeal. https://opengameart.org/content/car-tire-squeal-skid-loop
+  racing car engine sound loops by domasx2 (CC0): engines. https://opengameart.org/content/racing-car-engine-sound-loops
+  Helicopter Sounds by aquinn (CC0): helicopter. https://opengameart.org/content/helicopter-sounds
+  Music: "Chase!" by Wolfgang_ (CC0) https://opengameart.org/content/chase ; "Cyber Runner" by Luis Zuno (ansimuz) (CC0)
+  https://opengameart.org/content/cyber-runner-music ; "Vice Police" by Tausdei (CC-BY 3.0) https://opengameart.org/content/vice-police
+  Sound board 3 picks (11 Dec 2026):
+  Sirens and Alarm Noise by aquinn (CC0): police siren. https://opengameart.org/content/sirens-and-alarm-noise
+  35 wooden cracks/hits/destructions by Independent.nu (CC0): crate smash. https://opengameart.org/content/35-wooden-crackshitsdestructions
+  75 CC0 breaking / falling / hit sfx by rubberduck (CC0): pebble bump. https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+  Level up sound effects ("glassbell") by bart (CC-BY 3.0): level up. https://opengameart.org/content/level-up-sound-effects
+  Stunt Rally sounds ("lap") by Calinou / the Stunt Rally team (CC-BY-SA 3.0): new checkpoint. The cut file
+  public/audio/cpNew.mp3 is shared under CC-BY-SA 3.0 too. https://opengameart.org/content/stunt-rally-sounds
+  Garage music: "Lunar Strings" by Fato_Shadow_Music (CC-BY 4.0) https://opengameart.org/content/lunar-strings-chill-trance
+  Cut, trimmed and levelled for the game (tools/import-sounds.py).
+
+Police radio voices: spoken by eSpeak NG (GPL) with the MBROLA us2/us3 voices (Faculte Polytechnique de Mons / BaBel
+  Technology), then given a radio sound (tools/make-radio.sh).
+
+Other sound effects (turbo, spikes, stars, busted, jumps, shield block, missed checkpoint): made in code for this game
+  (tools/make-audio.ts and tools/audio/), no samples.
 
 Everything else (world, icons, effects, the old toy cars) is made in code for this game.

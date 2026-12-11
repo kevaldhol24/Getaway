@@ -9,9 +9,11 @@ export interface Settings {
   share: boolean;
   /** Graphics: 'high' (sharp, dust and plants) or 'low' (for slower phones: lower resolution, fewer effects). */
   quality: 'high' | 'low';
-  /** Music and sound volumes: 0 off, 1 low, 2 mid, 3 high (src/audio/Sound.ts VOLUME_STEPS). */
-  music: 0 | 1 | 2 | 3;
-  sound: 0 | 1 | 2 | 3;
+  /** Volume sliders in Settings → Sound, 0-100 each (0 = off): music, sound effects, police sirens, police radio. */
+  volMusic: number;
+  volSound: number;
+  volSiren: number;
+  volRadio: number;
   /** Experiments (Settings → Experiments): apply from the next run. */
   mode: 'chase' | 'heist';
   drift: boolean;
@@ -30,7 +32,7 @@ export interface Settings {
 }
 
 const KEY = 'getaway.settings';
-export const DEFAULTS: Settings = { tilt: 45, rotate: true, zoom: 'far', shake: true, stats: false, share: true, quality: 'high', music: 2, sound: 3, mode: 'chase', drift: true, obstacles: true, gun: false, lakes: true, pebbles: true, handbrake: false, trialWorlds: false, models: 'kenney' };
+export const DEFAULTS: Settings = { tilt: 45, rotate: true, zoom: 'far', shake: true, stats: false, share: true, quality: 'high', volMusic: 75, volSound: 100, volSiren: 100, volRadio: 100, mode: 'chase', drift: true, obstacles: true, gun: false, lakes: true, pebbles: true, handbrake: false, trialWorlds: false, models: 'kenney' };
 
 /**
  * Experiments locked for release (Keval, 10 Dec 2026): Chase, drift steering, lakes, pebbles, rocks and trees, new car
@@ -42,7 +44,14 @@ const LOCKED: Pick<Settings, 'mode' | 'drift' | 'obstacles' | 'gun' | 'lakes' | 
 
 export function loadSettings(): Settings {
   try {
-    const s = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) ?? '{}'), ...(EXPERIMENTS_OPEN ? {} : LOCKED) };
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}');
+    const s = { ...DEFAULTS, ...saved, ...(EXPERIMENTS_OPEN ? {} : LOCKED) };
+    // Saves from before the sliders (v0.49.0) had Off/Low/Mid/High steps and a radio on/off switch.
+    const STEP = [0, 40, 75, 100];
+    if (saved.volMusic === undefined && typeof saved.music === 'number') s.volMusic = STEP[saved.music] ?? DEFAULTS.volMusic;
+    if (saved.volSound === undefined && typeof saved.sound === 'number') s.volSound = STEP[saved.sound] ?? DEFAULTS.volSound;
+    if (saved.volRadio === undefined && saved.radio === false) s.volRadio = 0;
+    delete s.music; delete s.sound; delete s.radio;
     if (new URLSearchParams(location.search).has('stats')) s.stats = true;
     return s;
   } catch {

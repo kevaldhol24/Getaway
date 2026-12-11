@@ -1,35 +1,40 @@
 {
  "pad": 0.25,
  "loops": {
-  "engine": {
-   "loop": 1
-  },
   "screech": {
-   "loop": 2
+   "loop": 2.724013605442177
   },
   "siren": {
-   "loop": 4
+   "loop": 9.5
   },
   "rotor": {
-   "loop": 2
+   "loop": 4.0
   },
   "turbo": {
    "loop": 1
   },
-  "chase-base": {
-   "loop": 30
+  "engine1": {
+   "loop": 0.6066666666666667
   },
-  "chase-drums": {
-   "loop": 30
+  "engine2": {
+   "loop": 0.622562358276644
   },
-  "chase-arp": {
-   "loop": 30
+  "engine4": {
+   "loop": 0.5708390022675737
+  }
+ },
+ "music": {
+  "music-chase": {
+   "length": 76.8
   },
-  "chase-lead": {
-   "loop": 30
+  "music-cyber": {
+   "length": 98.0
   },
-  "garage": {
-   "loop": 43.636371882086166
+  "music-vice": {
+   "length": 156.082
+  },
+  "music-garage": {
+   "length": 240.0
   }
  }
 }

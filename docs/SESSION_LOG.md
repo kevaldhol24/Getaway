@@ -13,6 +13,42 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-11: Sound board 3 picks and garage music (still v0.49.0)
+
+- Done: sound board 3 (https://claude.ai/artifact/5xYFEgU7EdrvmcfjgPX6j7; script in
+  /mnt/project-files/getaway/sound-board-3/) had the remaining code-made sounds, each row starting with the one in
+  the game, plus 14 garage tracks. Keval's picks, now in the game: siren "Siren mix C" (Sirens and Alarm Noise, 20-29.5 s,
+  looped), crate "Wood crack D", pebble bump "Rock hit", level-up "Glass bell", new checkpoint "Lap" (Stunt Rally,
+  CC-BY-SA 3.0, credited), garage music "Lunar Strings" (cut to 4 min, crossfades into its own start; starts on the
+  first tap). He kept the code-made spikes, star up/down, busted, jump, shield block and turbo. Second siren now starts
+  4.7 s later (half the new loop).
+- Also (Keval): Settings → Sound has volume sliders (0-100, 0 = off) instead of Off/Low/Mid/High, with separate
+  sliders for music, sound effects, police sirens (own bus) and police radio (own bus; 0 replaces the on/off switch).
+  Old saves carry over (Low 40, Mid 75, High 100; radio off = 0). Sliders change the sound while dragged.
+- Decided: those picks (DECISIONS).
+- Unfinished: nothing known; nobody has heard it in a run yet.
+- Build: PR 22 on branch claude/project-thread-2nw4sm, not merged.
+- Pick up here: Keval's OK to put v0.49.0 live, then his ears on it.
+
+## 2026-12-11: Recorded sounds and music, police radio (v0.49.0)
+
+- Done: Keval disliked every code-made sound (sound board 1). Allowed kenney.nl, opengameart.org, pixabay.com and
+  cdn.pixabay.com in the cloud environment; Kenney and Pixabay still answer bots with 403 (a browser user agent is not
+  allowed), so everything comes from OpenGameArt (CC0 or CC-BY). Sound board 2 (https://claude.ai/artifact/14UWQd6dg6HXMCdhnjK5kW;
+  build script and source list in /mnt/project-files/getaway/sound-board-2/) and Keval's picks: tap Kenney click 1
+  (settings switches UI click 1), buy Coin 3 / upgrade Confirm 1, drift Tyre squeal loop, crash Car crash, hit Metal
+  hit, takedown Crash + retro blast, power-up Power up 4 (one sound, pitch per kind), splash Splash 1, engines Racing
+  loops 1/2/4 (light, middle, heavy cars), helicopter. Chase music: Chase!, Cyber Runner, Vice Police as a playlist
+  (streamed, a different one each run, crossfade), muffled before you're wanted and brighter and louder by stars.
+  No garage music (none liked). New: police radio chatter (src/audio/radio.ts, lines made by tools/make-radio.sh with
+  eSpeak NG + MBROLA voices through a radio filter) on wanted, each new star, some takedowns, losing you, busted and
+  drowned; music ducks under it; Settings → Sound → Police radio. `tools/import-sounds.py` makes the recorded files.
+- Decided: recorded sounds from OpenGameArt; playlist instead of stems; garage silent for now; radio chatter (DECISIONS).
+- Unfinished: siren, turbo, crates, spikes, stars, busted, bumps, jumps, level-up are still code-made (not on board 2);
+  garage music still to find; the radio voice is a computer voice.
+- Build: PR on branch claude/project-thread-2nw4sm.
+- Pick up here: Keval's ears on v0.49.0; then the rest of the code-made sounds and garage music.
+
 ## 2026-12-11: Tune-up only for cars you own (v0.48.1)
 
 - Done: the garage's Tune-up step tuned the car you drive while the turntable still showed the car you were looking
@@ -96,6 +132,18 @@ Template:
 - Unfinished / broken: nothing known.
 - Build: PR on branch claude/project-thread-9j3x02, live once merged.
 - Pick up here: Keval's next list.
+## 2026-12-10: Sound board with variants (no game change)
+
+- Done: Keval likes the sounds but wants to hear everything without playing, and to refine the UI taps, drift squeal,
+  crashes and hits, power-ups and the garage music, plus more run music variants. New `tools/make-board.ts` builds a
+  sound board page (`tools/board.html`) with every sound and track in the game and new variants made in
+  `tools/audio/sfxVariants.ts` and `tools/audio/musicVariants.ts`: chase B "Night run" (140 bpm, D minor) and C
+  "Breakout" (112 bpm breakbeat, E minor), both in the same 4 stems; garage B "Lo-fi" and C "Night garage"; 3-4
+  variants each for tap, buy, drift squeal, crash, hit, takedown and the four power-ups. Picks are saved on the page and
+  copied as text. Published as an artifact: https://claude.ai/artifact/6uq3P5L8FJtMh2g1m2uXMn
+- Unfinished: Keval's picks; then wire the chosen ones into tools/audio/sfx.ts / music.ts and `npm run audio`.
+- Build: none (game unchanged).
+- Pick up here: Keval's picks from the board.
 
 ## 2026-12-10: Music and sound effects, first pass (v0.44.0)
 

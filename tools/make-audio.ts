@@ -6,7 +6,7 @@
  * public/audio/audio.json, so the game can loop them exactly even when a browser keeps the MP3 encoder's lead-in.
  */
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SR, peakOf, wav, type Buf, type Stereo } from './audio/dsp';
 import { LOOPS, ONE_SHOTS } from './audio/sfx';
@@ -16,11 +16,19 @@ const OUT = 'public/audio';
 const TMP = '/tmp/getaway-audio';
 const PAD = 0.25;
 const only = process.argv.slice(2);
-const want = (name: string) => !only.length || only.includes(name);
+/**
+ * Sounds now taken from recordings (tools/import-sounds.py, Keval's picks of 11 Dec 2026) are no longer made here, and
+ * the code-made music is retired (the synth parts stay for the sound boards). Name one to make it anyway.
+ */
+const RECORDED = ['crash', 'knock', 'takedown', 'boom', 'splash', 'tap', 'buy', 'engine', 'screech', 'rotor', 'cash', 'checkpoint', 'repair', 'boostPick', 'shieldUp', 'starDrop', 'chase', 'garage', 'crate', 'bump', 'levelUp', 'cpNew', 'siren'];
+const want = (name: string) => (only.length ? only.includes(name) : !RECORDED.includes(name));
 mkdirSync(OUT, { recursive: true });
 mkdirSync(TMP, { recursive: true });
 
-const manifest: Record<string, { loop: number }> = {};
+// Keeps what tools/import-sounds.py wrote (its loops and music).
+const MANIFEST = join(OUT, 'audio.json');
+const saved = existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, 'utf8')) : { loops: {} };
+const manifest: Record<string, { loop: number }> = saved.loops;
 
 function encode(name: string, channels: Buf[], kbps: number): void {
   const w = join(TMP, `${name}.wav`);
@@ -61,5 +69,5 @@ function music(stems: Record<string, Stereo>, prefix: string): void {
 if (want('chase')) music(chase(), 'chase-');
 if (want('garage')) music({ '': garage() }, 'garage');
 
-if (!only.length) writeFileSync(join(OUT, 'audio.json'), JSON.stringify({ pad: PAD, loops: manifest }, null, 1) + '\n');
+writeFileSync(MANIFEST, JSON.stringify({ ...saved, pad: PAD, loops: manifest }, null, 1) + '\n');
 console.log(`made ${Object.keys(ONE_SHOTS).length} sounds, ${Object.keys(manifest).length} loops into ${OUT}`);

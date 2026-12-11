@@ -14,7 +14,7 @@ const CHORDS: Record<string, string[]> = {
 const BASS_ROOT: Record<string, string> = { Am: 'A2', F: 'F2', C: 'C3', G: 'G2', E: 'E2' };
 
 /** Parses a melody line on an 8th-note grid: a note starts it, "-" holds it, "." rests. */
-function melody(line: string): { note: string; at: number; len: number }[] {
+export function melody(line: string): { note: string; at: number; len: number }[] {
   const out: { note: string; at: number; len: number }[] = [];
   line.trim().split(/\s+/).forEach((tok, i) => {
     if (tok === '-') { if (out.length) out[out.length - 1].len++; }
