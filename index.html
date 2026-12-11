@@ -4,8 +4,9 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#111214" />
-<title>Getaway (prototype)</title>
-<link rel="icon" href="./favicon.svg" />
+<title>Hightail: Police Chase</title>
+<link rel="icon" type="image/png" href="./icons/favicon-32.png" />
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
 <link rel="manifest" href="./manifest.webmanifest" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -28,7 +29,7 @@
 </style>
 </head>
 <body>
-<div id="loading"><div class="l-siren"><i></i><i></i></div><div class="l-title">GETAWAY</div><div class="l-bar"><div class="l-fill"></div></div><div class="l-label">LOADING THE GETAWAY CAR</div><div class="l-tip"></div></div>
+<div id="loading"><div class="l-siren"><i></i><i></i></div><div class="l-title">HIGHTAIL</div><div class="l-bar"><div class="l-fill"></div></div><div class="l-label">LOADING THE GETAWAY CAR</div><div class="l-tip"></div></div>
 <div id="game"></div>
 <div id="touch-hint"><div class="half left"><span>Hold to turn left</span></div><div class="half right"><span>Hold to turn right</span></div></div>
 <div id="hud" class="hidden">
@@ -115,7 +116,7 @@
 <div class="screen hidden" id="pause">
   <div class="p-wrap fit">
     <h1 class="pause-title">Paused</h1>
-    <nav class="p-tabs"><button data-tab="camera" class="on">Camera</button><button data-tab="sound">Sound</button><button data-tab="game">Game</button><button data-tab="exp">Experiments</button><button data-tab="progress">Progress</button></nav>
+    <nav class="p-tabs"><button data-tab="camera" class="on">Camera</button><button data-tab="sound">Sound</button><button data-tab="game">Game</button><button data-tab="exp">Experiments</button><button data-tab="progress">Progress</button><button data-tab="privacy">Privacy</button></nav>
     <div class="settings">
       <div class="p-panel" data-tab="camera">
         <div class="row"><span>Camera tilt</span><div class="seg" data-key="tilt"><button data-v="90">Top</button><button data-v="60">60°</button><button data-v="45">45°</button></div></div>
@@ -149,11 +150,15 @@
         <div class="row"><span>Sell back every purchase (full cash back)</span><button class="secondary small" id="btn-refund">Reset purchases</button></div>
         <div class="row"><span>Wipe cash, level and purchases</span><button class="secondary small danger" id="btn-wipe">Start over</button></div>
       </div>
+      <div class="p-panel privacy" data-tab="privacy">
+        <div class="row"><span>Your stats ID <small id="pp-id">none yet</small></span><button class="secondary small" id="btn-forget">Delete my stats</button></div>
+        <div class="pp-text" id="pp-text"></div>
+      </div>
     </div>
     <div class="r-buttons"><button class="secondary" id="btn-quit">End run</button><span class="r-gap"></span><button class="primary" id="btn-resume">Resume</button></div>
   </div>
 </div>
-<div id="rotate"><div class="rot-phone"></div><b>Turn your phone sideways</b><span>Getaway plays in landscape</span></div>
+<div id="rotate"><div class="rot-phone"></div><b>Turn your phone sideways</b><span>Hightail plays in landscape</span></div>
 <script type="module" src="./src/main.ts"></script>
 </body>
 </html>

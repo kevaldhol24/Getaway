@@ -1,4 +1,4 @@
-# Getaway (working title)
+# Hightail (repo name: Getaway)
 
 Solo top-down police-chase game. **Chase mode** is the game: drive to checkpoints (park, drift, smash, grab) while a
 pursuit that only grows (patrols, interceptors and spikes, vans and roadblocks, a helicopter) hunts you; police drift
@@ -119,8 +119,9 @@ Proven pieces (Android CI, portal layer, save, telemetry, touch controls, econom
 - `npm run economy -- [careers] [runs]` (`tools/economy-sim.ts`): whole careers with the real sim and garage (the
   bot from `tools/bot.ts` drives, banks, levels up and buys). Prints when each car is bought and runs between
   purchases. Run it whenever prices, cash, missions or XP change. `SAVE=n`: the bot saves for the next car once it
-  costs <= n cheapest upgrades (default 3). v0.36.0 (nine cars, upgrades per car), SAVE=8: a purchase every ~1-2
-  runs; Cabbie ~2, Zippy ~6, Mule ~11, Brute ~21, Hauler ~40, Bolt ~61, Rhino ~101, Comet ~127.
+  costs <= n cheapest upgrades (default 8); it buys each world as soon as it's reached and cars once their level is.
+  v0.47.0 (target 7-8 h for every car and world): Cabbie ~3, Zippy ~10, Mule ~24, Brute ~45, Hauler ~73, Bolt ~90,
+  Rhino ~121, Comet ~155; all cars and worlds after ~7.7 h of play.
 - `npx tsx tools/drift-test.ts` (`DRIFT=0` for the old steering): slide angle, speed kept and recovery time of the
   drift. Run it whenever DRIFT or CAR changes. Keval's targets (v0.8.2): a full loop in 3-4 s, a wide circle, keeps
   enough speed to feel good (60% loss felt bad). v0.8.2: loop 3.5 s, ~20 m circle, drift speed ~19 of 24 m/s.
@@ -160,3 +161,4 @@ Proven pieces (Android CI, portal layer, save, telemetry, touch controls, econom
 | `docs/CONCEPT.md` | The game design (the spec) |
 | `docs/ROADMAP.md` | Phases with tick boxes: prototype, kill gate, v1, launch |
 | `docs/REUSE.md` | What to copy from Fart Rafting and how |
+| `docs/ANDROID.md` | Android app: build, version, signing secrets |

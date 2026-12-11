@@ -2,13 +2,13 @@ import { CAR_IDS, CARS, GARAGE, POLICE_SKILL, WORLDS, WORLD_ORDER, type CarId } 
 import { missionText } from '../sim/missions';
 import { policeSkill, type CarUpgradeId, type RunOptions, type WeaponId } from '../sim/state';
 import {
-  CAR_INFO, CAR_ORDER, MAX_LEVEL, WEAPON_INFO, WEAPON_ORDER, carPrice, partsOf, weaponPrice, weaponState, worldOpen, worldReached, xpToNext, type Profile,
+  CAR_INFO, CAR_ORDER, MAX_LEVEL, WEAPON_INFO, missionReady, WEAPON_ORDER, carPrice, carReached, partsOf, weaponPrice, weaponState, worldOpen, worldReached, xpToNext, type Profile,
 } from '../sim/garage';
 import type { Showroom } from '../world/Showroom';
 import { ICONS, fillIcons, type IconName } from './icons';
 
 /** What a garage button asks for: buy/upgrade a weapon, (un)equip one, upgrade the car, pick (buy) a car, pick a world. */
-export type GarageAct = { kind: 'weapon' | 'equip' | 'car' | 'pick' | 'world' | 'buyWorld'; id: string };
+export type GarageAct = { kind: 'weapon' | 'equip' | 'car' | 'pick' | 'world' | 'buyWorld' | 'claim'; id: string };
 
 /** The garage's three steps (Keval, 9 Dec 2026: option C, like a hill-climb game's garage in our look). */
 type Step = 'car' | 'tune' | 'world';
@@ -114,24 +114,36 @@ export class GarageScreen {
     }
     $('#garage .lvlnum').textContent = String(p.level);
     $('#garage .lvl').innerHTML = mode === 'chase' ? `Level ${p.level} <span class="cops">· Police: ${policeName(p.level)}</span>` : `Level ${p.level}`;
-    $('#garage .g-badge-count').textContent = String(p.missions.length);
+    // The badge counts missions ready to claim (none: no badge).
+    const ready = p.missions.filter(missionReady).length;
+    $('#garage .g-badge-count').textContent = ready ? String(ready) : '';
     $('#garage .xpbar .fill').style.width = `${(p.xp / xpToNext(p.level)) * 100}%`;
     $('#garage .g-cash').textContent = p.cash.toLocaleString('en-US');
     $('#garage .g-best b').textContent = p.best ? p.best.toLocaleString('en-US') : '';
     $('#garage .g-best').style.display = p.best ? '' : 'none';
     $('#garage .chase-tip').style.display = mode === 'chase' && p.runs < 3 ? '' : 'none';
     $('#garage .heist-tip').style.display = mode === 'heist' && p.runs < 3 ? '' : 'none';
-    $('#g-missions').innerHTML = p.missions.map((m) => {
+    $('#g-missions').innerHTML = p.missions.map((m, at) => {
       const k = Math.min(1, m.progress / m.goal);
-      const done = k >= 1;
-      return `<div class="g-mission ${done ? 'done' : ''}">${ico(MISSION_ICON[m.kind] ?? 'flag')}<div class="g-mtext"><span>${missionText(m)}</span><div class="g-mbarrow"><div class="meter"><div style="width:${k * 100}%"></div></div><span>${Math.min(m.progress, m.goal)}/${m.goal}</span></div></div><b>$${m.reward}</b></div>`;
+      const done = missionReady(m);
+      // Done: a Claim button pays it and deals the next mission.
+      const pay = done ? `<button class="primary g-claim" data-claim="${at}">Claim $${m.reward}</button>` : `<b>$${m.reward}</b>`;
+      return `<div class="g-mission ${done ? 'done' : ''}">${ico(MISSION_ICON[m.kind] ?? 'flag')}<div class="g-mtext"><span>${missionText(m)}</span><div class="g-mbarrow"><div class="meter"><div style="width:${k * 100}%"></div></div><span>${Math.min(m.progress, m.goal)}/${m.goal}</span></div></div>${pay}</div>`;
     }).join('');
+    document.querySelectorAll<HTMLButtonElement>('#g-missions [data-claim]').forEach((b) => b.addEventListener('click', () => act({ kind: 'claim', id: b.dataset.claim! })));
     this.draw();
   }
 
   private go(step: Step): void {
     this.step = step;
     this.missions(false);
+    // Tune-up and World are for a car you own (Keval, 11 Dec 2026: a car you hadn't bought looked tunable). An owned
+    // car on the turntable becomes the one you drive and tune; a car not bought goes back to the one you drive.
+    const p = this.last?.p;
+    if (p && step !== 'car' && this.viewed !== p.carId) {
+      if (p.cars.includes(this.viewed)) return this.last!.act({ kind: 'pick', id: this.viewed });
+      this.viewed = p.carId;
+    }
     this.draw();
   }
 
@@ -211,9 +223,11 @@ export class GarageScreen {
       const n = statOf(v);
       return `<div class="g-stat"><span>${label}</span>${segs(Math.round(n / 10))}<b>${n}</b></div>`;
     };
-    const tag = p.carId === id ? '<span class="g-tag">Driving</span>' : own ? '<span class="g-tag">Owned</span>' : '';
+    const reached = carReached(p, id);
+    const tag = p.carId === id ? '<span class="g-tag">Driving</span>' : own ? '<span class="g-tag">Owned</span>' : reached ? '' : `<span class="g-tag">${ico('lock')} Level ${c.level}</span>`;
     let cta = '';
-    if (p.carId !== id) cta = own ? this.button('Select', { kind: 'pick', id }) : this.button(`Buy ${money(c.price)}`, { kind: 'pick', id }, p.cash < c.price);
+    // Cars unlock by level, then are bought (11 Dec 2026), like worlds.
+    if (p.carId !== id) cta = own ? this.button('Select', { kind: 'pick', id }) : reached ? this.button(`Buy ${money(c.price)}`, { kind: 'pick', id }, p.cash < c.price) : this.button(`Level ${c.level} · ${money(c.price)}`, undefined, true, true);
     // Buy / Select sits in the bottom bar next to Missions (Keval, 10 Dec 2026: under the stats it hit Missions).
     $('#garage .g-ctaslot').innerHTML = cta;
     return `<section class="g-info"><div class="g-kicker">Car ${at + 1}/${CAR_IDS.length}${tag}</div><h1>${c.name}</h1><div class="g-class">${CAR_CLASS[id]}</div>

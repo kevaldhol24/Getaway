@@ -1,19 +1,26 @@
 import { saveProfile } from '../core/Profile';
 import { EXPERIMENTS_OPEN, saveSettings, type Settings } from '../core/Settings';
+import { privacyHtml } from '../legal/privacy';
 import { newProfile, refundAll, type Profile } from '../sim/garage';
 import type { Hud } from './Hud';
 
 /** Where the settings screen was opened from: mid-run it's the pause screen; from the garage it can reset progress. */
 export type SettingsFrom = 'run' | 'garage';
 
+/** What the Privacy tab needs from the statistics (src/core/Telemetry.ts). */
+export interface PrivacyHooks {
+  shownId: () => string | null;
+  forget: () => Promise<boolean>;
+}
+
 /**
  * The settings / pause screen (`#pause` in index.html): the segmented switches (`.seg[data-key]`) write straight into
  * `settings` and save it; the Progress buttons reset purchases or wipe the save. Returns `open`, which shows it.
  */
-export function settingsMenu(settings: Settings, profile: Profile, hud: Hud, onChange: (key: string, value: unknown) => void = () => {}): { open: (from: SettingsFrom) => void } {
+export function settingsMenu(settings: Settings, profile: Profile, hud: Hud, privacy: PrivacyHooks, onChange: (key: string, value: unknown) => void = () => {}): { open: (from: SettingsFrom) => void } {
   const pauseEl = document.getElementById('pause')!;
 
-  // Tabs: Camera, Game, Experiments, Progress (Progress only from the garage).
+  // Tabs: Camera, Sound, Game, Experiments, Progress (only from the garage), Privacy.
   const tab = (name: string) => {
     pauseEl.querySelectorAll<HTMLElement>('.p-tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
     pauseEl.querySelectorAll<HTMLElement>('.p-panel').forEach((el) => el.classList.toggle('on', el.dataset.tab === name));
@@ -64,6 +71,38 @@ export function settingsMenu(settings: Settings, profile: Profile, hud: Hud, onC
   confirmTap('btn-wipe', () => {
     Object.assign(profile, newProfile());
     return 'Done: fresh start';
+  });
+
+  // Privacy: the whole policy (the same text as the public privacy.html), the stats ID and "Delete my stats".
+  const ppText = document.getElementById('pp-text')!;
+  const ppId = document.getElementById('pp-id')!;
+  const showId = () => (ppId.textContent = privacy.shownId() ?? 'none yet');
+  const forgetBtn = document.getElementById('btn-forget') as HTMLButtonElement;
+  const forgetLabel = forgetBtn.textContent!;
+  let forgetArmed = 0;
+  forgetBtn.addEventListener('click', async () => {
+    if (forgetBtn.disabled) return;
+    if (!forgetArmed) {
+      forgetBtn.textContent = 'Tap again to delete';
+      forgetArmed = window.setTimeout(() => { forgetArmed = 0; forgetBtn.textContent = forgetLabel; }, 3000);
+      return;
+    }
+    clearTimeout(forgetArmed);
+    forgetArmed = 0;
+    forgetBtn.disabled = true;
+    forgetBtn.textContent = 'Deleting...';
+    forgetBtn.textContent = (await privacy.forget()) ? 'Deleted' : 'No connection: try later';
+    showId();
+    window.setTimeout(() => { forgetBtn.textContent = forgetLabel; forgetBtn.disabled = false; }, 2500);
+  });
+  const tabBtn = pauseEl.querySelector<HTMLElement>('.p-tabs button[data-tab=privacy]')!;
+  tabBtn.addEventListener('click', () => {
+    if (!ppText.childElementCount) {
+      ppText.innerHTML = privacyHtml();
+      // Links leave the game in a new tab (the mail app for the contact address).
+      ppText.querySelectorAll('a').forEach((a) => { a.target = '_blank'; a.rel = 'noopener'; });
+    }
+    showId();
   });
 
   const open = (from: SettingsFrom) => {

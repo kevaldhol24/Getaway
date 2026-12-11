@@ -48,11 +48,13 @@ function valueOf(run: Run, kind: MissionKind): number {
 }
 
 /**
- * Counts a finished run towards the missions. Done ones are removed (the caller pays and replaces them) and returned.
+ * Counts a finished run towards the missions. Returns the ones this run finished; done ones stay on the list (and stop
+ * counting) until claimed in the garage.
  */
 export function countRun(missions: Mission[], run: Run): Mission[] {
   const done: Mission[] = [];
   for (const m of missions) {
+    if (m.progress >= m.goal) continue; // done already, waiting to be claimed
     const v = valueOf(run, m.kind);
     m.progress = MISSIONS[m.kind].perRun ? Math.max(m.progress, v) : m.progress + v;
     if (m.progress >= m.goal) done.push(m);
