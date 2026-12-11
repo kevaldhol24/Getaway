@@ -9,11 +9,16 @@
 /** A phone or tablet: touch first, no mouse. */
 const isTouch = () => matchMedia('(pointer: coarse)').matches;
 
+/** Running inside the Capacitor Android app (Capacitor's bridge puts `window.Capacitor` on the page). */
+const isNativeApp = () =>
+  !!(window as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.();
+
 type LockableOrientation = ScreenOrientation & { lock?: (o: string) => Promise<void> };
 
 /** Asks for full screen and the landscape lock; quietly does nothing where the browser says no. */
 export async function goFullscreen(): Promise<void> {
-  if (!isTouch()) return;
+  // The Android app is already full screen and locked to landscape by its own activity (tools/android/).
+  if (!isTouch() || isNativeApp()) return;
   const el = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => Promise<void> };
   try {
     if (!document.fullscreenElement) {

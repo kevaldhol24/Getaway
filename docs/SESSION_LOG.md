@@ -13,6 +13,23 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-11: Signed Android release pipeline (Capacitor)
+
+- Done: Capacitor 9 Android app, made fresh in CI (`android/` git-ignored; settings in `capacitor.config.json` and
+  `tools/android/patch.mjs`): app id `com.kditlabs.hightail`, name Hightail, landscape lock (sensorLandscape), full
+  screen with bars hidden, under the notch, screen awake, charcoal launch screen, versionCode from the version
+  (0.45.0 → 4500). `.github/workflows/android-release.yml`: push to `release` (or run by hand) → signed APK + AAB, a
+  GitHub Release "Android vX.Y.Z"; without the secrets a debug APK + unsigned AAB. The web build skips its own
+  full-screen request inside the app. Checked in CI with a throwaway key: signed build OK in ~4 min, APK 3.9 MB,
+  AAB 4.2 MB. Upload key made (PKCS12, alias `upload`) and handed to Keval privately to paste as 4 repo secrets.
+  How-to: `docs/ANDROID.md`.
+- Decided: app id `com.kditlabs.hightail` (name Hightail); Claude made the upload key, Keval pastes the secrets
+  (in DECISIONS.md).
+- Unfinished / broken: not yet installed on a phone; app icon is Capacitor's default until `tools/android/res/`
+  gets the icon; the web title/manifest still say Getaway (name thread).
+- Build: none yet; first one after the PR merges, Keval adds the secrets and `main` is pushed to `release`.
+- Pick up here: after the secrets are in, push `main` to `release`, give Keval the Release link, he installs the APK.
+
 ## 2026-12-10: Claim missions in the garage (v0.45.0)
 
 - Done: Keval: mission completion shouldn't show on the results screen; show it in the missions panel with a Claim

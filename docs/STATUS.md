@@ -1,6 +1,6 @@
 # Status
 
-**Updated:** 10 Dec 2026 (music and sound, v0.44.0)
+**Updated:** 11 Dec 2026 (Android release pipeline)
 
 | Item | State |
 | --- | --- |
@@ -9,6 +9,7 @@
 | Engine | Three.js + TypeScript + Vite |
 | Version | 0.45.0 (music and sound effects, all made in code; Night Shift look, scales to any device; experiments locked; drift smoke and turbo flame; shield dome; nine cars, upgrades per car; Moon world at level 14; calm camera on spins; nine worlds (Frozen Lake, Volcano, Beach, Junkyard added); worlds bought after their level; air bonus; missions claimed in the garage; handbrake experiment) |
 | Ops / admin | Worker `getaway-ops` in `server/`, admin at https://getaway-ops.keval-dhol08.workers.dev/admin once deployed (needs repo secrets CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, ADMIN_KEY, then a push to `deploy/ops`) |
+| Android | Capacitor app `com.kditlabs.hightail` (Hightail), signed APK + AAB from the `release` branch (`docs/ANDROID.md`); needs the 4 signing secrets, default icon for now |
 | Kill gate | Passed 7 Dec 2026 ("it is fun", 90 fps on his phone) |
 
 ## Chase mode now (the default)

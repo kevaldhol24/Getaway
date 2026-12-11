@@ -105,7 +105,7 @@ sound last. Details in `CONCEPT.md` → Planned.
 ## Phase 3: Launch (~1 week)
 
 - [ ] Ads: rewarded revive, double cash, between-run interstitials (portal layer)
-- [ ] Android: Capacitor, release workflow, signing, icons; internal test on Keval's phone
+- [ ] Android: Capacitor, release workflow, signing, icons; internal test on Keval's phone (Capacitor + signed APK/AAB workflow done 11 Dec, `docs/ANDROID.md`; icon and phone test to do)
 - [ ] CrazyGames and Playgama builds, their QA tools
 - [ ] Store listing: name check, icon, screenshots, video, description
 - [ ] Privacy policy page
