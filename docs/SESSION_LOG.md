@@ -13,6 +13,15 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-11: Tune-up only for cars you own (v0.48.1)
+
+- Done: the garage's Tune-up step tuned the car you drive while the turntable still showed the car you were looking
+  at, so a car you hadn't bought looked tunable (Keval). Now going to Tune-up or World with an owned car on the
+  turntable makes it the car you drive; with a car not bought, the turntable goes back to the car you drive.
+- Decided: in DECISIONS.md. Keval also asked what the trophy chip by the cash is: your best score (unchanged).
+- Build: v0.48.1 on main.
+- Pick up here: Keval's feedback on the v0.47.0 pace.
+
 ## 2026-12-11: Name Hightail and app icon (v0.48.0)
 
 - Done: checked store/web clashes for a final name ("Getaway" is crowded: Reckless Getaway 2, Getaway Racer, Highway
