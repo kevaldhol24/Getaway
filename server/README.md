@@ -3,6 +3,7 @@
 A Cloudflare Worker with one SQLite Durable Object (`Ops`), adapted from Fart Rafting's relay:
 
 - `POST /events`: anonymous play statistics from the game (`src/core/Telemetry.ts`; event list in `src/net/telemetry.ts`).
+- `POST /forget`: deletes one install's statistics (`{ id, key }`), the game's Settings → Privacy → Delete my stats.
 - `GET /config`: the live tuning in use (`src/net/config.ts`), cached a minute. The game applies it between runs.
 - `/admin`: the admin page (Overview, Runs, Economy, Tech, Tuning, History). Its API needs the `ADMIN_KEY` secret.
 

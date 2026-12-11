@@ -154,25 +154,26 @@ function endRun(): void {
   wreckT = 0;
   const score = scoreOf(run, SCORE.perSecond, SCORE.perTakedown, SCORE.perCash);
   const levelBefore = profile.level;
-  const { levels, unlocked, worlds } = bankRun(profile, run, score);
+  const { levels, unlocked, worlds, cars, bonus, levelCash } = bankRun(profile, run, score);
   saveProfile(profile);
-  logRunEnd(score, levelBefore);
+  logRunEnd(score, levelBefore, bonus + levelCash);
   levelledUp = profile.level > levelBefore;
   fillResults(run, {
     score, best: profile.best, levels, level: profile.level, xp: profile.xp, xpNext: xpToNext(profile.level),
-    unlocked: unlocked.filter((id) => !hiddenWeapons().includes(id)), worlds,
+    unlocked: unlocked.filter((id) => !hiddenWeapons().includes(id)), worlds, cars, bonus, levelCash,
   });
   const takedowns = `${run.takedowns} takedown${run.takedowns === 1 ? '' : 's'}`;
   hud.wrecked(run.bustedBy ?? 'damage', `${Math.floor(run.time / 60)}:${String(Math.floor(run.time) % 60).padStart(2, '0')}  ·  ${takedowns}`, !!WORLDS[run.options.world ?? 'grass'].lava);
 }
 
 /** Play statistics for a finished run: how it went, what it paid, and the frame rate over it. */
-function logRunEnd(score: number, levelBefore: number): void {
+function logRunEnd(score: number, levelBefore: number, levelCash: number): void {
   const world = run.options.world ?? 'grass';
   tel.log('run_end', quitting ? 'quit' : run.bustedBy ?? 'damage', run.time, run.checkpoints, {
     stars: run.maxStars, takedowns: run.takedowns, cash: run.cash, score, world, car: run.loadout.carId, level: levelBefore, combo: run.bestCombo,
   });
   tel.log('earn', 'run', run.cash, undefined, { xp: run.xp });
+  if (levelCash > 0) tel.log('earn', 'level', levelCash);
   for (let l = levelBefore + 1; l <= profile.level; l++) tel.log('level_up', undefined, l);
   if (frameMs.length > 30) {
     const sorted = [...frameMs].sort((a, b) => a - b);
@@ -197,7 +198,7 @@ addEventListener('pointerdown', () => phase === 'wrecked' && wreckT > WRECK.skip
 
 // ---------- pause and settings ----------
 
-const menu = settingsMenu(settings, profile, hud, (key, value) => {
+const menu = settingsMenu(settings, profile, hud, { shownId: () => tel.shownId(), forget: () => tel.forget() }, (key, value) => {
   if (key === 'music' || key === 'sound') sound.setVolumes(settings.music, settings.sound);
   if (key === 'trialWorlds') openExperimentWorlds(settings.trialWorlds);
   tel.log('setting', key, undefined, undefined, { to: String(value) });

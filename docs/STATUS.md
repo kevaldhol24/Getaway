@@ -1,15 +1,16 @@
 # Status
 
-**Updated:** 11 Dec 2026 (name Hightail, v0.46.0)
+**Updated:** 11 Dec 2026 (name Hightail and app icon, v0.48.0)
 
 | Item | State |
 | --- | --- |
 | Stage | Kill gate passed (7 Dec). Phase 2: v1 content for Chase mode, step by step (ROADMAP). Refactor done |
 | Live build | https://kevaldhol24.github.io/Getaway/ (add `?stats` for fps) |
 | Engine | Three.js + TypeScript + Vite |
-| Name | **Hightail** (store title "Hightail: Police Chase"); icon pick pending (concepts in project files getaway/name-icon/) |
-| Version | 0.46.0 (name Hightail; music and sound effects, all made in code; Night Shift look, scales to any device; experiments locked; drift smoke and turbo flame; shield dome; nine cars, upgrades per car; Moon world at level 14; calm camera on spins; nine worlds (Frozen Lake, Volcano, Beach, Junkyard added); worlds bought after their level; air bonus; missions claimed in the garage; handbrake experiment) |
+| Name | **Hightail** (store title "Hightail: Police Chase"); app icon I (night drift hero car) in `tools/android/res/` and `public/icons/` |
+| Version | 0.48.0 (name Hightail and app icon; economy pass: cars unlock by level, level bonus and level-up cash, 7-8 h to unlock everything; privacy policy in Settings → Privacy and at https://kevaldhol24.github.io/Getaway/privacy.html, Delete my stats; music and sound effects, all made in code; Night Shift look, scales to any device; experiments locked; drift smoke and turbo flame; shield dome; nine cars, upgrades per car; Moon world at level 14; calm camera on spins; nine worlds (Frozen Lake, Volcano, Beach, Junkyard added); worlds bought after their level; air bonus; missions claimed in the garage; handbrake experiment) |
 | Ops / admin | Worker `getaway-ops` in `server/`, admin at https://getaway-ops.keval-dhol08.workers.dev/admin once deployed (needs repo secrets CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, ADMIN_KEY, then a push to `deploy/ops`) |
+| Android | Capacitor app `com.kditlabs.hightail` (Hightail), signed APK + AAB from the `release` branch (`docs/ANDROID.md`); needs the 4 signing secrets; Hightail icon |
 | Kill gate | Passed 7 Dec 2026 ("it is fun", 90 fps on his phone) |
 
 ## Chase mode now (the default)
@@ -18,8 +19,9 @@
 - Escalation: 3 stars interceptors + spike strips, 4 armoured vans + roadblocks, 5 a helicopter with marked bombs.
 - Checkpoint kinds: park, drift zone, smash crates, timed cash grab.
 - Real crash physics; police that avoid rocks and each other; only your takedowns pay.
-- Garage: 3 missions (cash rewards, harder every 3 done), 5 cars (Getaway, Zippy $400, Brute $900, Bolt $1800,
-  Rhino $3000), upgrades. Settings → Progress: reset purchases / start over.
+- Garage: 3 missions (cash rewards, harder every 3 done), 9 cars unlocked by level then bought (Cabbie L2 $650 ...
+  Comet L30 $15,200), 9 worlds the same way, upgrades per car. Level bonus +5% run cash per level, level-up cash.
+  All cars + worlds in ~7.5-8 h (bot). Settings → Progress: reset purchases / start over.
 - Camera default: turns with the car, 45°, far zoom.
 
 ## What the prototype has (revision 3)
@@ -54,7 +56,7 @@ Sound first pass (v0.44.0). Next: Keval listens and gives feedback on music and 
 - Run length (v0.17.0): bot ~3 min at level 1, ~1.9 at level 12 going for checkpoints; check against Keval's runs.
 - Heist mode: your own oil never spins you out (the check `car.spin <= -0.5` can't be true; spin never goes below 0).
   Left alone because Heist isn't being developed.
-- Economy set by the career sim (bot buyer); check the pace against Keval's own play.
+- Economy (v0.47.0) set by the career sim for 7-8 h to own every car and world; check the pace against Keval's play and telemetry.
 - Sound: first pass (v0.44.0), not yet heard by Keval. No art pass, no cloud save.
 
 ## Other KDIT games (context)

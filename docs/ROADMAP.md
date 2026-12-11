@@ -65,6 +65,8 @@ sound last. Details in `CONCEPT.md` → Planned.
 - [x] (v0.17.0) Longer runs (target 3-6 min; bots and Keval last ~1-2): tune with the power-ups and the level-based police.
       Bot now ~3 min at level 1, ~1.9 at level 12; check against Keval's runs
 - [x] (v0.18.0) Economy: prices against earnings (`npm run economy`)
+- [x] (v0.47.0) Economy pass for a real progression: cars unlock by level, level bonus and level-up cash, prices for
+      7-8 hours to unlock every car and world
 - [ ] UI overhaul, mobile-first, landscape (Keval, 8 Dec 2026), three steps:
   - [x] (v0.19.0) Step 1: game look and the in-run HUD; (v0.19.1) restyled to Neon Street, Keval's pick of 3 mockups
   - [x] (v0.20.0) Step 2: garage with the car on a rotating turntable, swipe between cars, stat bars, upgrade cards, missions
@@ -105,10 +107,10 @@ sound last. Details in `CONCEPT.md` → Planned.
 ## Phase 3: Launch (~1 week)
 
 - [ ] Ads: rewarded revive, double cash, between-run interstitials (portal layer)
-- [ ] Android: Capacitor, release workflow, signing, icons; internal test on Keval's phone
+- [ ] Android: Capacitor, release workflow, signing, icons; internal test on Keval's phone (Capacitor + signed APK/AAB workflow done 11 Dec, `docs/ANDROID.md`; icon and phone test to do)
 - [ ] CrazyGames and Playgama builds, their QA tools
-- [ ] Store listing: ~~name check~~ (Hightail, 11 Dec), icon, screenshots, video, description
-- [ ] Privacy policy page
+- [ ] Store listing: ~~name check~~ (Hightail, 11 Dec), ~~icon~~ (11 Dec), screenshots, video, description
+- [x] Privacy policy page (v0.46.0: Settings → Privacy + public privacy.html; contact email still to fill in, until then it points to the store page)
 - [ ] Release
 
 ## Later (only if v1 does well)

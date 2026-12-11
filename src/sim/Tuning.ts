@@ -256,7 +256,13 @@ export const LOOT = {
   wreckCashPerStar: 0.25,
 };
 
-/** Player XP (kept across runs): per robbery, per wreck, per 10 s survived; XP for level 2, and how much more each next. */
+/**
+ * Level rewards (11 Dec 2026, Keval: whole game in 7-8 hours at a smooth pace): every level above 1 adds `bonusPerLevel`
+ * of a run's cash on top when it's banked (better players earn more, so rising prices stay in reach), and each level-up
+ * pays `cash` + `cashPerLevel` x the new level, so levels keep paying after the last world.
+ */
+export const LEVEL_REWARD = { bonusPerLevel: 0.05, cash: 100, cashPerLevel: 25 };
+
 /**
  * Player XP, kept across runs (Keval, 8 Dec 2026: every run fills the level bar). Per checkpoint (+ per star you have
  * at the time), per heist robbery, per takedown, per 10 s survived, and per new star reached in the run. XP for level
@@ -369,16 +375,16 @@ export const POLICE_AI = {
  * `tune`: each car has its own upgrades (10 Dec 2026); their price is GARAGE.car's times this.
  */
 export type CarId = 'getaway' | 'cabbie' | 'zippy' | 'mule' | 'brute' | 'hauler' | 'bolt' | 'rhino' | 'comet';
-export const CARS: Record<CarId, { name: string; about: string; price: number; tune: number; speed: number; accel: number; turn: number; hp: number; mass: number; look: { body: number; cabin: number; stripe?: number; length?: number; width?: number } }> = {
-  getaway: { name: 'Getaway', about: 'All-rounder', price: 0, tune: 0.35, speed: 1, accel: 1, turn: 1, hp: 1, mass: 1, look: { body: 0xff8a1f, cabin: 0xffa54d, stripe: 0x2a2a2a } },
-  cabbie: { name: 'Cabbie', about: 'Taxi: a touch quicker than the Getaway, same feel', price: 450, tune: 0.4, speed: 1.02, accel: 1.06, turn: 1.0, hp: 0.95, mass: 1.0, look: { body: 0xf5c518, cabin: 0xffe27a, length: 3.9, width: 1.95 } },
-  zippy: { name: 'Zippy', about: 'Quick off the line, turns tight, fragile', price: 800, tune: 0.45, speed: 0.98, accel: 1.3, turn: 1.15, hp: 0.8, mass: 0.85, look: { body: 0x8ee03a, cabin: 0xb6f07a, length: 3.2, width: 1.8 } },
-  mule: { name: 'Mule', about: 'Pickup: tough and heavy, slower to turn', price: 1300, tune: 0.5, speed: 0.98, accel: 0.92, turn: 0.92, hp: 1.4, mass: 1.6, look: { body: 0x2f8fd8, cabin: 0x5aa8e6, length: 4.2, width: 2.05 } },
-  brute: { name: 'Brute', about: 'Muscle car: fast and heavy, wide turns', price: 2000, tune: 0.55, speed: 1.08, accel: 0.95, turn: 0.9, hp: 1.2, mass: 1.35, look: { body: 0xd8262b, cabin: 0xe85050, stripe: 0xf4f4f4, length: 4.0, width: 2.05 } },
-  hauler: { name: 'Hauler', about: 'Delivery truck: slow, very tough, shoves police aside', price: 3000, tune: 0.6, speed: 0.9, accel: 0.78, turn: 0.8, hp: 1.6, mass: 2.0, look: { body: 0xe0e0dc, cabin: 0xf4f4f0, length: 4.6, width: 2.2 } },
-  bolt: { name: 'Bolt', about: 'Supercar: the fastest, light', price: 4000, tune: 0.65, speed: 1.16, accel: 1.15, turn: 1.05, hp: 0.85, mass: 0.95, look: { body: 0x8a4dff, cabin: 0x1d1f2a, stripe: 0x3fe0ff, length: 3.9, width: 2.0 } },
-  rhino: { name: 'Rhino', about: 'Armoured truck: slow, huge health, rams police aside', price: 6500, tune: 0.7, speed: 0.92, accel: 0.8, turn: 0.82, hp: 1.9, mass: 2.3, look: { body: 0x5b6b3a, cabin: 0x46542c, stripe: 0x2a2a2a, length: 4.4, width: 2.25 } },
-  comet: { name: 'Comet', about: 'Racer: the fastest and sharpest, but fragile', price: 9000, tune: 0.8, speed: 1.22, accel: 1.25, turn: 1.12, hp: 0.75, mass: 0.85, look: { body: 0xe8322e, cabin: 0x1d1f2a, stripe: 0xf4f4f4, length: 3.7, width: 1.95 } },
+export const CARS: Record<CarId, { name: string; about: string; /** Player level that unlocks it; then it's bought (11 Dec 2026). */ level: number; price: number; tune: number; speed: number; accel: number; turn: number; hp: number; mass: number; look: { body: number; cabin: number; stripe?: number; length?: number; width?: number } }> = {
+  getaway: { name: 'Getaway', about: 'All-rounder', level: 1, price: 0, tune: 0.35, speed: 1, accel: 1, turn: 1, hp: 1, mass: 1, look: { body: 0xff8a1f, cabin: 0xffa54d, stripe: 0x2a2a2a } },
+  cabbie: { name: 'Cabbie', about: 'Taxi: a touch quicker than the Getaway, same feel', level: 2, price: 650, tune: 0.4, speed: 1.02, accel: 1.06, turn: 1.0, hp: 0.95, mass: 1.0, look: { body: 0xf5c518, cabin: 0xffe27a, length: 3.9, width: 1.95 } },
+  zippy: { name: 'Zippy', about: 'Quick off the line, turns tight, fragile', level: 4, price: 1450, tune: 0.45, speed: 0.98, accel: 1.3, turn: 1.15, hp: 0.8, mass: 0.85, look: { body: 0x8ee03a, cabin: 0xb6f07a, length: 3.2, width: 1.8 } },
+  mule: { name: 'Mule', about: 'Pickup: tough and heavy, slower to turn', level: 7, price: 2550, tune: 0.5, speed: 0.98, accel: 0.92, turn: 0.92, hp: 1.4, mass: 1.6, look: { body: 0x2f8fd8, cabin: 0x5aa8e6, length: 4.2, width: 2.05 } },
+  brute: { name: 'Brute', about: 'Muscle car: fast and heavy, wide turns', level: 11, price: 4000, tune: 0.55, speed: 1.08, accel: 0.95, turn: 0.9, hp: 1.2, mass: 1.35, look: { body: 0xd8262b, cabin: 0xe85050, stripe: 0xf4f4f4, length: 4.0, width: 2.05 } },
+  hauler: { name: 'Hauler', about: 'Delivery truck: slow, very tough, shoves police aside', level: 15, price: 5600, tune: 0.6, speed: 0.9, accel: 0.78, turn: 0.8, hp: 1.6, mass: 2.0, look: { body: 0xe0e0dc, cabin: 0xf4f4f0, length: 4.6, width: 2.2 } },
+  bolt: { name: 'Bolt', about: 'Supercar: the fastest, light', level: 19, price: 8000, tune: 0.65, speed: 1.16, accel: 1.15, turn: 1.05, hp: 0.85, mass: 0.95, look: { body: 0x8a4dff, cabin: 0x1d1f2a, stripe: 0x3fe0ff, length: 3.9, width: 2.0 } },
+  rhino: { name: 'Rhino', about: 'Armoured truck: slow, huge health, rams police aside', level: 25, price: 11200, tune: 0.7, speed: 0.92, accel: 0.8, turn: 0.82, hp: 1.9, mass: 2.3, look: { body: 0x5b6b3a, cabin: 0x46542c, stripe: 0x2a2a2a, length: 4.4, width: 2.25 } },
+  comet: { name: 'Comet', about: 'Racer: the fastest and sharpest, but fragile', level: 30, price: 15200, tune: 0.8, speed: 1.22, accel: 1.25, turn: 1.12, hp: 0.75, mass: 0.85, look: { body: 0xe8322e, cabin: 0x1d1f2a, stripe: 0xf4f4f4, length: 3.7, width: 1.95 } },
 };
 export const CAR_IDS = Object.keys(CARS) as CarId[];
 
@@ -387,15 +393,15 @@ export const CAR_IDS = Object.keys(CARS) as CarId[];
  * missions done the next ones get harder); `perRun`: must happen in one run, else it adds up across runs.
  */
 export const MISSIONS = {
-  takedowns: { goals: [5, 15, 30, 60], reward: 60, perRun: false },
-  checkpoints: { goals: [5, 12, 25, 50], reward: 60, perRun: false },
-  drift: { goals: [2, 5, 10, 20], reward: 70, perRun: false },
-  smash: { goals: [2, 5, 10, 20], reward: 70, perRun: false },
-  grab: { goals: [2, 4, 8, 15], reward: 80, perRun: false },
-  stars: { goals: [3, 4, 5, 5], reward: 90, perRun: true },
-  survive: { goals: [60, 90, 120, 180], reward: 80, perRun: true },
-  combo: { goals: [2, 3, 4, 5], reward: 80, perRun: true },
-  cash: { goals: [100, 200, 350, 500], reward: 80, perRun: true },
+  takedowns: { goals: [5, 15, 30, 60], reward: 90, perRun: false },
+  checkpoints: { goals: [5, 12, 25, 50], reward: 90, perRun: false },
+  drift: { goals: [2, 5, 10, 20], reward: 105, perRun: false },
+  smash: { goals: [2, 5, 10, 20], reward: 105, perRun: false },
+  grab: { goals: [2, 4, 8, 15], reward: 120, perRun: false },
+  stars: { goals: [3, 4, 5, 5], reward: 135, perRun: true },
+  survive: { goals: [60, 90, 120, 180], reward: 120, perRun: true },
+  combo: { goals: [2, 3, 4, 5], reward: 120, perRun: true },
+  cash: { goals: [100, 200, 350, 500], reward: 120, perRun: true },
 };
 
 /**
@@ -462,16 +468,16 @@ export const EXPERIMENT_WORLDS: WorldId[] = [];
  */
 export const WORLDS: Record<WorldId, { name: string; level: number; /** Cash to buy it once its level is reached (Keval 10 Dec 2026: reach it, then buy it). */ price: number; grip: number; rocks: [number, number] | null; trees: [number, number] | null; gravity: number; lift: number; water: boolean; lava?: boolean; /** Sideways tyre grip only (1 = normal): below 1 the car keeps sliding but still turns. */ slide?: number; lakes?: number; ramps?: [number, number]; about: string }> = {
   grass: { name: 'Green Hills', level: 1, price: 0, grip: 1, rocks: null, trees: null, gravity: 1, lift: 1, water: true, about: 'Grass, trees and lakes.' },
-  autumn: { name: 'Autumn Woods', level: 3, price: 300, grip: 1, rocks: [1, 3], trees: [6, 10], gravity: 1, lift: 1, water: true, about: 'Orange woods, more trees to weave through.' },
-  desert: { name: 'Red Desert', level: 6, price: 1000, grip: 0.92, rocks: [5, 8], trees: [2, 4], gravity: 1, lift: 1, water: true, about: 'Sand, cacti and big red rocks.' },
-  snow: { name: 'Snow Peaks', level: 10, price: 2200, grip: 0.75, rocks: [2, 5], trees: [4, 8], gravity: 1, lift: 1, water: true, about: 'Snow and pines. Slippery: drifts go wide.' },
+  autumn: { name: 'Autumn Woods', level: 3, price: 400, grip: 1, rocks: [1, 3], trees: [6, 10], gravity: 1, lift: 1, water: true, about: 'Orange woods, more trees to weave through.' },
+  desert: { name: 'Red Desert', level: 6, price: 1300, grip: 0.92, rocks: [5, 8], trees: [2, 4], gravity: 1, lift: 1, water: true, about: 'Sand, cacti and big red rocks.' },
+  snow: { name: 'Snow Peaks', level: 10, price: 2400, grip: 0.75, rocks: [2, 5], trees: [4, 8], gravity: 1, lift: 1, water: true, about: 'Snow and pines. Slippery: drifts go wide.' },
   // Keval kept it after the trial (10 Dec 2026).
-  moon: { name: 'The Moon', level: 14, price: 4000, grip: 0.85, rocks: [5, 8], trees: [0, 0], gravity: 0.3, lift: 1.5, water: false, about: 'Low gravity: a hard hit sends cars floating. Dusty, a bit slidey.' },
+  moon: { name: 'The Moon', level: 14, price: 3850, grip: 0.85, rocks: [5, 8], trees: [0, 0], gravity: 0.3, lift: 1.5, water: false, about: 'Low gravity: a hard hit sends cars floating. Dusty, a bit slidey.' },
   // Kept after their trial (10 Dec 2026), slotted between the first worlds: a new world every two levels.
-  ice: { name: 'Frozen Lake', level: 12, price: 3000, grip: 0.9, slide: 0.45, rocks: [2, 4], trees: [2, 4], gravity: 1, lift: 1, water: false, about: 'A lake frozen solid: all ice. The car slides on long after you turn.' },
-  beach: { name: 'Sunny Beach', level: 4, price: 600, grip: 0.9, rocks: [2, 4], trees: [4, 7], gravity: 1, lift: 1, water: true, lakes: 0.6, about: 'Sand, palms and the sea all round. Watch the water.' },
-  junkyard: { name: 'Junkyard', level: 8, price: 1500, grip: 1, rocks: [4, 7], trees: [2, 4], gravity: 1, lift: 1, water: false, ramps: [1, 2], about: 'Scrap piles and jump ramps. Hit a ramp fast and fly.' },
-  volcano: { name: 'Volcano', level: 16, price: 5000, grip: 0.95, rocks: [5, 8], trees: [3, 6], gravity: 1, lift: 1, water: true, lava: true, about: 'Black rock and lava pools. Drive into lava and you burn.' },
+  ice: { name: 'Frozen Lake', level: 12, price: 3050, grip: 0.9, slide: 0.45, rocks: [2, 4], trees: [2, 4], gravity: 1, lift: 1, water: false, about: 'A lake frozen solid: all ice. The car slides on long after you turn.' },
+  beach: { name: 'Sunny Beach', level: 4, price: 800, grip: 0.9, rocks: [2, 4], trees: [4, 7], gravity: 1, lift: 1, water: true, lakes: 0.6, about: 'Sand, palms and the sea all round. Watch the water.' },
+  junkyard: { name: 'Junkyard', level: 8, price: 1750, grip: 1, rocks: [4, 7], trees: [2, 4], gravity: 1, lift: 1, water: false, ramps: [1, 2], about: 'Scrap piles and jump ramps. Hit a ramp fast and fly.' },
+  volcano: { name: 'Volcano', level: 16, price: 4800, grip: 0.95, rocks: [5, 8], trees: [3, 6], gravity: 1, lift: 1, water: true, lava: true, about: 'Black rock and lava pools. Drive into lava and you burn.' },
 };
 
 /** Adds (or removes) the experiment worlds to the garage list. */

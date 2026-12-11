@@ -2,7 +2,7 @@ import { CAR_IDS, CARS, GARAGE, POLICE_SKILL, WORLDS, WORLD_ORDER, type CarId } 
 import { missionText } from '../sim/missions';
 import { policeSkill, type CarUpgradeId, type RunOptions, type WeaponId } from '../sim/state';
 import {
-  CAR_INFO, CAR_ORDER, MAX_LEVEL, WEAPON_INFO, missionReady, WEAPON_ORDER, carPrice, partsOf, weaponPrice, weaponState, worldOpen, worldReached, xpToNext, type Profile,
+  CAR_INFO, CAR_ORDER, MAX_LEVEL, WEAPON_INFO, missionReady, WEAPON_ORDER, carPrice, carReached, partsOf, weaponPrice, weaponState, worldOpen, worldReached, xpToNext, type Profile,
 } from '../sim/garage';
 import type { Showroom } from '../world/Showroom';
 import { ICONS, fillIcons, type IconName } from './icons';
@@ -216,9 +216,11 @@ export class GarageScreen {
       const n = statOf(v);
       return `<div class="g-stat"><span>${label}</span>${segs(Math.round(n / 10))}<b>${n}</b></div>`;
     };
-    const tag = p.carId === id ? '<span class="g-tag">Driving</span>' : own ? '<span class="g-tag">Owned</span>' : '';
+    const reached = carReached(p, id);
+    const tag = p.carId === id ? '<span class="g-tag">Driving</span>' : own ? '<span class="g-tag">Owned</span>' : reached ? '' : `<span class="g-tag">${ico('lock')} Level ${c.level}</span>`;
     let cta = '';
-    if (p.carId !== id) cta = own ? this.button('Select', { kind: 'pick', id }) : this.button(`Buy ${money(c.price)}`, { kind: 'pick', id }, p.cash < c.price);
+    // Cars unlock by level, then are bought (11 Dec 2026), like worlds.
+    if (p.carId !== id) cta = own ? this.button('Select', { kind: 'pick', id }) : reached ? this.button(`Buy ${money(c.price)}`, { kind: 'pick', id }, p.cash < c.price) : this.button(`Level ${c.level} · ${money(c.price)}`, undefined, true, true);
     // Buy / Select sits in the bottom bar next to Missions (Keval, 10 Dec 2026: under the stats it hit Missions).
     $('#garage .g-ctaslot').innerHTML = cta;
     return `<section class="g-info"><div class="g-kicker">Car ${at + 1}/${CAR_IDS.length}${tag}</div><h1>${c.name}</h1><div class="g-class">${CAR_CLASS[id]}</div>

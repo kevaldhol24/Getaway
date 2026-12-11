@@ -1,0 +1,8 @@
+{
+  "appId": "com.kditlabs.hightail",
+  "appName": "Hightail",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#111214"
+  }
+}

@@ -13,17 +13,68 @@ Template:
 - Pick up here: …
 ```
 
-## 2026-12-11: Game name Hightail (v0.46.0)
+## 2026-12-11: Name Hightail and app icon (v0.48.0)
 
 - Done: checked store/web clashes for a final name ("Getaway" is crowded: Reckless Getaway 2, Getaway Racer, Highway
   Getaway, Last Getaway on CrazyGames). Shortlist Hightail / Siren Rush / Floor It / Skid & Seek; Keval picked
   **Hightail** (store title "Hightail: Police Chase"). Renamed the page title, loading screen, rotate cover and web
-  manifest. Four icon concepts (A Drift, B Pursuit, C Wanted, D Lights) rendered from the real Kenney car, in the
-  project files `getaway/name-icon/`.
-- Decided: name Hightail (in DECISIONS.md). The starter car keeps the name "Getaway"; repo name stays.
-- Unfinished / broken: icon pick pending; then build the final icon set (Android adaptive, favicon, PWA sizes).
+  manifest. Icon: three rounds of concepts (project files `getaway/name-icon/`, A-K); Keval picked **I** (A's night
+  drift + E's big hero car): the orange Getaway car (real Kenney model, black outline) front three-quarter on charcoal
+  with skid marks and a red and a blue police glow. Built: Android launcher icons in `tools/android/res/` (legacy,
+  round, adaptive foreground/background for every density; `tools/android/patch.mjs` copies them in), web icons in
+  `public/icons/` (favicon 32, apple-touch 180, 192, 512, maskable 512), manifest and both HTML pages point to them;
+  `public/favicon.svg` removed. Play Store 512 and a 1024 master in project files `getaway/name-icon/final/`.
+- Decided: name Hightail; icon I (in DECISIONS.md). The starter car keeps the name "Getaway"; repo name stays.
+- Unfinished / broken: icon sources are made by a scratch page (render the Kenney car with three.js, compose in
+  HTML, screenshot); not committed. Not yet seen in an Android build.
 - Build: PR on branch claude/project-thread-jjl2ku, live once merged.
-- Pick up here: Keval picks an icon letter; build the icon set.
+- Pick up here: check the icon on the first Android release build.
+
+## 2026-12-11: Economy and progression pass (v0.47.0)
+
+- Done: reviewed the economy with bot careers (4 x 150 runs): flat income, worlds and cars on one wallet, Brute ~run 98,
+  Rhino and Comet never in 150 runs (~9 h for all cars + worlds), levels pointless after 16. New: `LEVEL_REWARD` in
+  Tuning (+5% run cash per level, level-up $100 + $25 x level, banked in `bankRun`); `CARS[].level` (unlock then buy,
+  `carReached`, `pickCar` refuses below it; owned cars stay); new car and world prices; missions x1.5. Garage shows a
+  locked car's level (tag + "Level N · $price"); results show "Level N bonus +$X · Level-up +$Y" and one "New to buy"
+  line for cars and worlds; cash banked includes both. Telemetry `earn` k=level. Admin knobs: LEVEL_REWARD, car levels,
+  world prices. `npm run economy` now buys worlds as they open, respects car levels and prints hours to own everything.
+- Decided: 7-8 hours for every car and world, smooth pace (Keval). In DECISIONS.md.
+- Unfinished / broken: the new admin knobs show once the ops Worker is redeployed (push main to `deploy/ops`).
+  Pace is the bot's; check it against Keval's own play and telemetry (`earn`, `level_up`).
+- Build: v0.47.0 on main (GitHub Pages). Screens: /mnt/project-files/getaway/v0.47/.
+- Pick up here: Keval's feedback on the pace; sound is the next step after the launch items.
+
+## 2026-12-11: Privacy policy in game and on the web (v0.46.0)
+
+- Done: privacy policy for the store and portals. Text in `src/legal/privacy.ts` (true to what the game does:
+  local saves, anonymous stats with the exact fields, 120-day keep, Cloudflare + GitHub Pages see IPs but we don't
+  keep them, no ads or purchases yet, game sites' own policies, children, contact). Shown in Settings → Privacy (new
+  tab, with the stats ID and a two-tap Delete my stats) and at `privacy.html`, a second Vite page filled in at build
+  time (`vite.config.ts`), so it's plain HTML. Ops Worker: `POST /forget` deletes one install's events if the key
+  matches; `Telemetry.forget()` calls it and drops the local id. Name, studio, contact email in `src/core/brand.ts`.
+- Decided: one policy text for game and page; players can delete their stats (in DECISIONS.md).
+- Unfinished / broken: `CONTACT_EMAIL` in brand.ts is empty until Keval gives the address (the policy then says to write through the store page or game site). Name set to Hightail. The Worker needs a
+  push to `deploy/ops` for Delete my stats to work (until then it says "No connection: try later"). Not checked
+  against the live Worker (this cloud session can't reach it).
+- Build: PR on branch claude/project-thread-w0n1qq, live once merged.
+- Pick up here: contact email, then deploy/ops; when ads come, update the policy first.
+## 2026-12-11: Signed Android release pipeline (Capacitor)
+
+- Done: Capacitor 9 Android app, made fresh in CI (`android/` git-ignored; settings in `capacitor.config.json` and
+  `tools/android/patch.mjs`): app id `com.kditlabs.hightail`, name Hightail, landscape lock (sensorLandscape), full
+  screen with bars hidden, under the notch, screen awake, charcoal launch screen, versionCode from the version
+  (0.45.0 → 4500). `.github/workflows/android-release.yml`: push to `release` (or run by hand) → signed APK + AAB, a
+  GitHub Release "Android vX.Y.Z"; without the secrets a debug APK + unsigned AAB. The web build skips its own
+  full-screen request inside the app. Checked in CI with a throwaway key: signed build OK in ~4 min, APK 3.9 MB,
+  AAB 4.2 MB. Upload key made (PKCS12, alias `upload`) and handed to Keval privately to paste as 4 repo secrets.
+  How-to: `docs/ANDROID.md`.
+- Decided: app id `com.kditlabs.hightail` (name Hightail); Claude made the upload key, Keval pastes the secrets
+  (in DECISIONS.md).
+- Unfinished / broken: not yet installed on a phone; app icon is Capacitor's default until `tools/android/res/`
+  gets the icon; the web title/manifest still say Getaway (name thread).
+- Build: none yet; first one after the PR merges, Keval adds the secrets and `main` is pushed to `release`.
+- Pick up here: after the secrets are in, push `main` to `release`, give Keval the Release link, he installs the APK.
 
 ## 2026-12-10: Claim missions in the garage (v0.45.0)
 
