@@ -118,9 +118,14 @@ A toast names what each new star brings.
 - **Results screen:** time, checkpoints, police wrecked, most wanted, best combo, cash banked, score, missions done.
 - **Missions:** three at a time (wreck N police, clear N checkpoints / drift zones / smash / grabs, reach N stars,
   survive N s, xN combo, bank $N in a run). Done ones pay and are replaced; harder every three done.
-- **Cars:** Getaway (start), Zippy $800, Brute $2,000, Bolt $4,000, Rhino $6,500, each with its own speed,
-  acceleration, turning, health and weight.
-- **Upgrades** (shared by all cars, 5 levels each): engine, tyres, turbo refill, max health, armour.
+- **Cars** (11 Dec 2026: unlock at a player level, then bought): Getaway (start), Cabbie L2 $650, Zippy L4 $1,450,
+  Mule L7 $2,550, Brute L11 $4,000, Hauler L15 $5,600, Bolt L19 $8,000, Rhino L25 $11,200, Comet L30 $15,200, each
+  with its own speed, acceleration, turning, health and weight.
+- **Worlds:** unlock at a level, then bought: Autumn L3 $400, Beach L4 $800, Desert L6 $1,300, Junkyard L8 $1,750,
+  Snow L10 $2,400, Frozen Lake L12 $3,050, Moon L14 $3,850, Volcano L16 $4,800.
+- **Upgrades** (per car, 5 levels each): engine, tyres, turbo refill, max health, armour.
+- **Level rewards (11 Dec 2026):** each level above 1 adds 5% to a run's cash (shown on the results), and every
+  level-up pays $100 + $25 x the new level, so levels keep paying after the last world. Missions pay $90-135 x tier.
 - **Player level and XP (v0.16.0):** every run fills the level bar: 10 XP a checkpoint (+2 per star you have), 4 a
   takedown, 2 per 10 s survived, 5 per new star reached. Level 2 at 60 XP, each next level 75 more (police Elite
   around run 40). The results show the XP earned.
@@ -129,9 +134,10 @@ A toast names what each new star brings.
   (x0.6 → x1 damage). Ranks: Rookie (levels 1–3), Trained (4–6), Veteran (7–9), Elite (10+), shown beside the level
   in the garage, and on the results when they go up. Stars still bring more police at every level.
 - Settings → Progress: reset purchases (full refund) or start over.
-- **Pace (v0.18.0, set with `npm run economy`):** something new about every 1.5 runs at first, every 2–3 runs by runs
-  20–40, slower at the end; Zippy around run 8, Brute ~20, Bolt ~50, everything by ~60–70 runs (about 3 hours).
-  Upgrades cost $100–$1,300 a level. A run earns ~$300–500 plus missions (~$100 a run on average).
+- **Pace (v0.47.0, Keval 11 Dec 2026: 7-8 hours at a smooth pace; set with `npm run economy`):** all cars and worlds
+  after ~7.5-8 h of play (~155 runs of ~2.7 min); every upgrade on every car too ~9 h. Something new every 1-3 runs
+  at first, every 5-10 mid-game, ~20-30 runs for the last cars (Rhino ~run 120, Comet ~155). A run earns ~$250 at
+  first, ~$400-500 late (level bonus), plus missions.
 
 ## Planned (Keval, 8 Dec 2026)
 

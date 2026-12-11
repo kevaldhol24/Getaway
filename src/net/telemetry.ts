@@ -44,7 +44,7 @@ export interface TelBatch {
  *   takedowns, cash, score, world, car, level, combo)
  * - `cp` a checkpoint cleared (`k` its kind; `n` seconds into the run; `x` stars then)
  * - `power` a power-up taken (`k` its kind)
- * - `earn` cash banked (`k` run / mission; `n` cash; `d.xp`)
+ * - `earn` cash banked (`k` run / mission / level: level bonus + level-up rewards; `n` cash; `d.xp`)
  * - `spend` cash spent in the garage (`k` what on; `n` cash)
  * - `level_up` reached level `n`
  * - `world` a world picked for the next run (`k` its id)

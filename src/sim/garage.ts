@@ -1,5 +1,5 @@
 import type { CarUpgradeId, Loadout, Run, WeaponId } from './state';
-import { CARS, GARAGE, WORLDS, WORLD_ORDER, XP, type CarId, type WorldId } from './Tuning';
+import { CARS, CAR_IDS, GARAGE, LEVEL_REWARD, WORLDS, WORLD_ORDER, XP, type CarId, type WorldId } from './Tuning';
 import { countRun, newMission, type Mission } from './missions';
 
 /** What the player keeps between runs (saved in the browser by `core/Profile.ts`). */
@@ -101,25 +101,39 @@ export function loadoutOf(p: Profile): Loadout {
   return { carId: p.carId, weapons, car: partsOf(p), level: p.level };
 }
 
+/** Extra cash a run pays at player `level` (5% of the run's cash per level above 1; LEVEL_REWARD). */
+export const levelBonus = (level: number, cash: number) => Math.round(cash * LEVEL_REWARD.bonusPerLevel * (level - 1));
+/** Cash paid for reaching `level`. */
+export const levelUpCash = (level: number) => LEVEL_REWARD.cash + LEVEL_REWARD.cashPerLevel * level;
+
 /**
- * Banks a finished run: cash, XP, level-ups, best score, mission progress. Returns what unlocked and the missions
- * this run finished (they wait in the garage to be claimed: `claimMission`).
+ * Banks a finished run: cash (plus the level bonus, at the level you drove it at), XP, level-ups (each pays
+ * `levelUpCash`), best score, mission progress. Returns what unlocked, the extra cash, and the missions this run
+ * finished (they wait in the garage to be claimed: `claimMission`).
  */
-export function bankRun(p: Profile, run: Run, score: number): { levels: number; unlocked: WeaponId[]; worlds: WorldId[]; missions: Mission[] } {
-  p.cash += run.cash;
+export function bankRun(p: Profile, run: Run, score: number): { levels: number; unlocked: WeaponId[]; worlds: WorldId[]; cars: CarId[]; bonus: number; levelCash: number; missions: Mission[] } {
+  const bonus = levelBonus(p.level, run.cash);
+  p.cash += run.cash + bonus;
   const missions = countRun(p.missions, run);
   p.xp += run.xp;
   p.runs++;
   p.best = Math.max(p.best, score);
   const before = p.level;
+  let levelCash = 0;
   while (p.xp >= xpToNext(p.level)) {
     p.xp -= xpToNext(p.level);
     p.level++;
+    levelCash += levelUpCash(p.level);
   }
+  p.cash += levelCash;
   const unlocked = WEAPON_ORDER.filter((id) => GARAGE.weapons[id].unlock > before && GARAGE.weapons[id].unlock <= p.level);
   const worlds = WORLD_ORDER.filter((id) => WORLDS[id].level > before && WORLDS[id].level <= p.level);
-  return { levels: p.level - before, unlocked, worlds, missions };
+  const cars = CAR_IDS.filter((id) => CARS[id].level > before && CARS[id].level <= p.level && !p.cars.includes(id));
+  return { levels: p.level - before, unlocked, worlds, cars, bonus, levelCash, missions };
 }
+
+/** True if the player's level has reached car `id` (it can be bought). Cars you own stay yours whatever the level. */
+export const carReached = (p: Profile, id: CarId) => p.cars.includes(id) || p.level >= CARS[id].level;
 
 /** True if the player's level has reached world `id` (it can be bought). */
 export const worldReached = (p: Profile, id: WorldId) => p.level >= WORLDS[id].level;
@@ -221,10 +235,10 @@ export function refundAll(p: Profile): number {
   return back;
 }
 
-/** Buys a car (it becomes the one you drive) or, if owned, drives it. */
+/** Buys a car once its level is reached (it becomes the one you drive) or, if owned, drives it. */
 export function pickCar(p: Profile, id: CarId): boolean {
   if (!p.cars.includes(id)) {
-    if (p.cash < CARS[id].price) return false;
+    if (!carReached(p, id) || p.cash < CARS[id].price) return false;
     p.cash -= CARS[id].price;
     p.cars.push(id);
   }

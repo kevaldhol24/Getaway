@@ -1,4 +1,4 @@
-import { BUST, CARS, CHASE, DAMAGE, ESCALATION, GARAGE, LAKES, MISSIONS, POLICE_SKILL, POWERUPS, SCORE, TURBO, WORLDS, XP } from '../sim/Tuning';
+import { BUST, CARS, CHASE, DAMAGE, ESCALATION, GARAGE, LAKES, LEVEL_REWARD, MISSIONS, POLICE_SKILL, POWERUPS, SCORE, TURBO, WORLDS, XP } from '../sim/Tuning';
 
 /**
  * Live tuning (the admin page's Tuning tab): a published config changes chosen numbers of `src/sim/Tuning.ts` for
@@ -32,7 +32,7 @@ export interface Knob {
 }
 
 /** The objects knobs may point into. */
-const ROOTS: Record<string, object> = { CHASE, POWERUPS, TURBO, DAMAGE, ESCALATION, BUST, POLICE_SKILL, XP, SCORE, MISSIONS, GARAGE, CARS, WORLDS, LAKES };
+const ROOTS: Record<string, object> = { CHASE, POWERUPS, TURBO, DAMAGE, ESCALATION, BUST, POLICE_SKILL, XP, SCORE, MISSIONS, GARAGE, CARS, WORLDS, LAKES, LEVEL_REWARD };
 
 const k = (path: string, group: string, label: string, min: number, max: number, more: Partial<Knob> = {}): Knob => ({ path, group, label, min, max, ...more });
 
@@ -81,17 +81,24 @@ export const KNOBS: Knob[] = [
   k('XP.takedown', 'Progress', 'XP per takedown', 0, 100, { int: true }),
   k('XP.per10s', 'Progress', 'XP per 10 s survived', 0, 50, { int: true }),
   k('XP.perStar', 'Progress', 'XP per new star in a run', 0, 100, { int: true }),
+  k('LEVEL_REWARD.bonusPerLevel', 'Progress', 'Extra run cash per player level above 1 (0.05 = +5%)', 0, 0.5),
+  k('LEVEL_REWARD.cash', 'Progress', 'Level-up reward: base cash', 0, 5000, { int: true }),
+  k('LEVEL_REWARD.cashPerLevel', 'Progress', 'Level-up reward: extra cash x the new level', 0, 1000, { int: true }),
   k('SCORE.perSecond', 'Progress', 'Score per second', 0, 50),
   k('SCORE.perTakedown', 'Progress', 'Score per takedown', 0, 500),
   ...Object.keys(MISSIONS).map((id) => k(`MISSIONS.${id}.reward`, 'Progress', `Mission reward: ${id}`, 0, 2000, { int: true })),
   // Garage prices
   ...Object.keys(CARS)
     .filter((id) => id !== 'getaway')
-    .map((id) => k(`CARS.${id}.price`, 'Garage', `${CARS[id as keyof typeof CARS].name} price`, 0, 100_000, { int: true })),
+    .flatMap((id) => [
+      k(`CARS.${id}.price`, 'Garage', `${CARS[id as keyof typeof CARS].name} price`, 0, 100_000, { int: true }),
+      k(`CARS.${id}.level`, 'Garage', `${CARS[id as keyof typeof CARS].name}: level to unlock`, 1, 100, { int: true }),
+    ]),
   ...Object.keys(GARAGE.car).map((id) => k(`GARAGE.car.${id}.prices`, 'Garage', `Upgrade prices: ${id} (levels 1-5)`, 0, 100_000, { int: true, rising: true })),
   // Worlds
   ...Object.keys(WORLDS).flatMap((id) => [
     k(`WORLDS.${id}.level`, 'Worlds', `${WORLDS[id as keyof typeof WORLDS].name}: level to unlock`, 1, 100, { int: true }),
+    k(`WORLDS.${id}.price`, 'Worlds', `${WORLDS[id as keyof typeof WORLDS].name}: price`, 0, 100_000, { int: true }),
     k(`WORLDS.${id}.grip`, 'Worlds', `${WORLDS[id as keyof typeof WORLDS].name}: tyre grip (x)`, 0.4, 1.3),
   ]),
   k('LAKES.above', 'Worlds', 'Lakes: higher = fewer, smaller lakes', 0.5, 0.95),

@@ -13,6 +13,21 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-11: Economy and progression pass (v0.47.0)
+
+- Done: reviewed the economy with bot careers (4 x 150 runs): flat income, worlds and cars on one wallet, Brute ~run 98,
+  Rhino and Comet never in 150 runs (~9 h for all cars + worlds), levels pointless after 16. New: `LEVEL_REWARD` in
+  Tuning (+5% run cash per level, level-up $100 + $25 x level, banked in `bankRun`); `CARS[].level` (unlock then buy,
+  `carReached`, `pickCar` refuses below it; owned cars stay); new car and world prices; missions x1.5. Garage shows a
+  locked car's level (tag + "Level N · $price"); results show "Level N bonus +$X · Level-up +$Y" and one "New to buy"
+  line for cars and worlds; cash banked includes both. Telemetry `earn` k=level. Admin knobs: LEVEL_REWARD, car levels,
+  world prices. `npm run economy` now buys worlds as they open, respects car levels and prints hours to own everything.
+- Decided: 7-8 hours for every car and world, smooth pace (Keval). In DECISIONS.md.
+- Unfinished / broken: the new admin knobs show once the ops Worker is redeployed (push main to `deploy/ops`).
+  Pace is the bot's; check it against Keval's own play and telemetry (`earn`, `level_up`).
+- Build: v0.47.0 on main (GitHub Pages). Screens: /mnt/project-files/getaway/v0.47/.
+- Pick up here: Keval's feedback on the pace; sound is the next step after the launch items.
+
 ## 2026-12-11: Privacy policy in game and on the web (v0.46.0)
 
 - Done: privacy policy for the store and portals. Text in `src/legal/privacy.ts` (true to what the game does:
