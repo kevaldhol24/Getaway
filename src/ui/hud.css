@@ -158,14 +158,14 @@ body.wrecked #game canvas { filter: grayscale(0.9) brightness(0.75) contrast(1.1
 .perf.on { display: block; }
 
 /* First-run tutorial (src/ui/tutorialHint.ts): the world slows and a thumb pulses where to press. The text sits on
-   the side being taught (never top or bottom middle); for turbo it sits between the middle and each button. */
+   the side being taught (never top or bottom middle); for both sides it sits over the right thumb. */
 #tutorial { position: fixed; inset: 0; pointer-events: none; display: none; z-index: 5; font-family: var(--display); }
 #tutorial.on { display: block; animation: t-in 0.35s ease-out; }
 @keyframes t-in { from { opacity: 0; } }
 #tutorial .t-side { position: absolute; top: 0; bottom: 0; width: 50%; display: none; }
 #tutorial .t-side.left { left: 0; background: linear-gradient(90deg, rgba(255, 198, 41, 0.3), transparent 75%); }
 #tutorial .t-side.right { right: 0; background: linear-gradient(270deg, rgba(255, 198, 41, 0.3), transparent 75%); }
-#tutorial[data-step=right] .t-side.right, #tutorial[data-step=left] .t-side.left { display: block; }
+#tutorial[data-step=right] .t-side.right, #tutorial[data-step=left] .t-side.left, #tutorial[data-step=both] .t-side { display: block; }
 #tutorial .t-thumb { position: absolute; display: none; width: calc(var(--fit) * 58px); height: calc(var(--fit) * 100px); transform: translate(-50%, -18%) rotate(var(--tilt, 0deg)); }
 #tutorial .t-thumb svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5)); animation: t-press 1s ease-in-out infinite; }
 #tutorial .t-ring { position: absolute; left: 50%; top: 22%; width: calc(var(--fit) * 70px); height: calc(var(--fit) * 70px); margin: calc(var(--fit) * -35px) 0 0 calc(var(--fit) * -35px); border: calc(var(--fit) * 4px) solid var(--y); border-radius: 50%; animation: t-ring 1s ease-out infinite; }
@@ -173,13 +173,9 @@ body.wrecked #game canvas { filter: grayscale(0.9) brightness(0.75) contrast(1.1
 @keyframes t-ring { 0%, 40% { transform: scale(0.4); opacity: 0; } 55% { opacity: 1; } 100% { transform: scale(1.3); opacity: 0; } }
 #tutorial .t-thumb.steer-r { left: 75%; top: 48%; --tilt: -18deg; }
 #tutorial .t-thumb.steer-l { left: 25%; top: 48%; --tilt: 18deg; }
-#tutorial[data-step=right] .steer-r, #tutorial[data-step=left] .steer-l, #tutorial[data-step=turbo] .turbo-l, #tutorial[data-step=turbo] .turbo-r { display: block; }
-#tutorial .t-thumb.turbo-l { --tilt: 18deg; }
-#tutorial .t-thumb.turbo-r { --tilt: -18deg; }
+#tutorial[data-step=right] .steer-r, #tutorial[data-step=left] .steer-l, #tutorial[data-step=both] .steer-l, #tutorial[data-step=both] .steer-r { display: block; }
 #tutorial .t-text { position: absolute; top: 28%; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; color: var(--ink); text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8); }
 #tutorial .t-big { font-weight: 900; font-size: calc(var(--fit) * 30px); letter-spacing: 0.04em; text-transform: uppercase; color: var(--y); transform: skewX(-8deg); }
 #tutorial .t-small { font-weight: 800; font-size: calc(var(--fit) * 16px); letter-spacing: 0.12em; text-transform: uppercase; }
-#tutorial[data-step=right] .t-text { left: 75%; transform: translateX(-50%); }
+#tutorial[data-step=right] .t-text, #tutorial[data-step=both] .t-text { left: 75%; transform: translateX(-50%); }
 #tutorial[data-step=left] .t-text { left: 25%; transform: translateX(-50%); }
-/* Turbo: the text above the right button's side, clear of the middle. */
-#tutorial[data-step=turbo] .t-text { top: auto; bottom: calc(var(--fit) * 150px); right: calc(var(--fit) * 20px); align-items: flex-end; text-align: right; }

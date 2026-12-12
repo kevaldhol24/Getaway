@@ -1,6 +1,6 @@
 /**
  * The first-run tutorial's hints (src/sim/tutorial.ts holds the steps): while a step waits for its press, a thumb
- * pulses where to press, with what it does. Right half, then left half, then the two turbo buttons (either works).
+ * pulses where to press, with what it does. Right half, then left half, then both halves together.
  * Reads the run only; never takes a touch (the overlay is pointer-events: none).
  */
 import { hinting } from '../sim/tutorial';
@@ -12,7 +12,7 @@ const THUMB = `<svg viewBox="0 0 64 110" aria-hidden="true"><path d="M8 108 C6 7
 const TEXT = {
   right: ['Hold right side', 'to turn right'],
   left: ['Hold left side', 'to turn left'],
-  turbo: ['Hold turbo', 'for a burst of speed'],
+  both: ['Hold both sides', 'to drive straight'],
 } as const;
 
 export class TutorialHint {
@@ -35,13 +35,5 @@ export class TutorialHint {
     const [big, small] = TEXT[show as keyof typeof TEXT];
     this.el.querySelector('.t-big')!.textContent = big;
     this.el.querySelector('.t-small')!.textContent = small;
-    // The turbo thumbs sit on the turbo buttons, wherever the screen size puts them.
-    if (show === 'turbo')
-      for (const side of ['l', 'r'] as const) {
-        const b = document.getElementById(`btn-turbo-${side}`)!.getBoundingClientRect();
-        const t = this.el.querySelector<HTMLElement>(`.t-thumb.turbo-${side}`)!;
-        t.style.left = `${b.left + b.width / 2}px`;
-        t.style.top = `${b.top + b.height / 2}px`;
-      }
   }
 }
