@@ -39,6 +39,8 @@ export interface Tutorial {
   t: number;
   /** How fast the world runs now (1 normal, `TUTORIAL.slowmo` while a hint waits). */
   scale: number;
+  /** The hint's control has been seen let go, so a press now is a fresh one (a thumb already resting on it doesn't count). */
+  armed: boolean;
 }
 
 export const DEFAULT_OPTIONS: RunOptions = { mode: 'chase', obstacles: true, drift: true, lakes: false, world: 'grass' };
@@ -292,7 +294,7 @@ export function newRun(seed: number, loadout: Loadout = EMPTY_LOADOUT, options: 
     bust: 0,
     loadout,
     options,
-    tutorial: options.tutorial ? { stage: 'lead', t: 0, scale: 1 } : null,
+    tutorial: options.tutorial ? { stage: 'lead', t: 0, scale: 1, armed: false } : null,
     skill: policeSkill(loadout.level ?? 1),
     car,
     steer: 0,

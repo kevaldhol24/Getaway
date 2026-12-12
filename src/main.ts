@@ -277,11 +277,12 @@ function frame(now: number): void {
     run.steer = input.steer();
     run.boost = input.boost();
     run.brake = input.brake();
-    // The first-run tutorial slows the world while a hint waits for its press.
-    acc += dt * (run.tutorial?.scale ?? 1);
+    acc += dt;
     let steps = 0;
     while (acc >= STEP && steps++ < 6 && run.mode === 'playing') {
-      step(run);
+      // Slow motion (first-run tutorial): still 60 steps a second, each a shorter slice of game time, so the car glides
+      // slowly instead of jumping a few times a second.
+      step(run, STEP * (run.tutorial?.scale ?? 1));
       acc -= STEP;
     }
     if (steps >= 6) acc = 0;
