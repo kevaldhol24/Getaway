@@ -15,6 +15,7 @@ import type { Pebble, Run } from './state';
 const SALT = 0x5bd1e995;
 
 function makePebbles(run: Run, key: string): Pebble[] {
+  if (run.tutorial) return []; // the first-run tutorial drives on an empty field
   const [cx, cz] = key.split(',').map(Number);
   const rng = mulberry32(cellSeed(run.seed ^ SALT, cx, cz));
   const rocks = run.obstacles.get(key) ?? [];

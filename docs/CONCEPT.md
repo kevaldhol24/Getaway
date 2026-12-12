@@ -169,7 +169,11 @@ gets its own decision row when it's built.
 - **Not** voxel or isometric (that's Smashy Road's look).
 - **Feel today:** screen shake (can be turned off), sparks on big hits, tyre marks and smoke, speed-following zoom.
 - **Audio (last):** engine rising with speed, tyre squeal, sirens louder with stars, crashes, helicopter rotor, a chase
-  track that intensifies with stars, a calmer garage theme. All CC0 or licensed, listed in `public/CREDITS.txt`.
+  track that intensifies with stars, a calmer garage theme. All CC0 or licensed, listed in `public/CREDITS.txt` and
+  in the game under Settings → Credits.
+- **First run (v0.50.0):** the very first run teaches the controls on an empty field: the world slows and a thumb
+  shows where to press (right half, then left half, then turbo); each press brings full speed back, 2 s apart. Then
+  the checkpoints, rocks and trees start in the same run. Shown once; Settings → Game → Controls tutorial replays it.
 
 ## Platforms and money
 

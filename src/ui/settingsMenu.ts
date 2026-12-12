@@ -1,6 +1,7 @@
 import { saveProfile } from '../core/Profile';
 import { EXPERIMENTS_OPEN, saveSettings, type Settings } from '../core/Settings';
 import { privacyHtml } from '../legal/privacy';
+import { creditsHtml } from '../legal/credits';
 import { newProfile, refundAll, type Profile } from '../sim/garage';
 import type { Hud } from './Hud';
 
@@ -119,7 +120,24 @@ export function settingsMenu(settings: Settings, profile: Profile, hud: Hud, pri
     showId();
   });
 
+  // Credits: every third-party track, sound, model and font with its licence (src/legal/credits.ts).
+  const creditsText = document.getElementById('credits-text')!;
+  pauseEl.querySelector<HTMLElement>('.p-tabs button[data-tab=credits]')!.addEventListener('click', () => {
+    if (creditsText.childElementCount) return;
+    creditsText.innerHTML = creditsHtml();
+    creditsText.querySelectorAll('a').forEach((a) => { a.target = '_blank'; a.rel = 'noopener'; });
+  });
+
+  // Game → Controls tutorial: the thumb hints play again at the start of the next run.
+  const tutBtn = document.getElementById('btn-tutorial')!;
+  tutBtn.addEventListener('click', () => {
+    profile.tutorial = false;
+    saveProfile(profile);
+    tutBtn.textContent = 'Next run';
+  });
+
   const open = (from: SettingsFrom) => {
+    tutBtn.textContent = profile.tutorial ? 'Show again' : 'Next run';
     pauseEl.dataset.from = from;
     pauseEl.querySelector('.pause-title')!.textContent = from === 'run' ? 'Paused' : 'Settings';
     document.getElementById('btn-resume')!.textContent = from === 'run' ? 'Resume' : 'Close';

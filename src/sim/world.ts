@@ -40,7 +40,8 @@ export function updateChunks(run: Run): boolean {
       const k = chunkKey(ccx + dx, ccz + dz);
       want.add(k);
       if (!run.obstacles.has(k)) {
-        run.obstacles.set(k, run.options.obstacles ? makeChunk(run.seed, ccx + dx, ccz + dz, run.options.world ?? 'grass').filter((o) => !inCheckpoint(run, o) && dry(run, o.x, o.z, o.r)) : []);
+        // The first-run tutorial drives on an empty field (src/sim/tutorial.ts refills the chunks off screen after).
+        run.obstacles.set(k, run.options.obstacles && !run.tutorial ? makeChunk(run.seed, ccx + dx, ccz + dz, run.options.world ?? 'grass').filter((o) => !inCheckpoint(run, o) && dry(run, o.x, o.z, o.r)) : []);
         changed = true;
       }
     }

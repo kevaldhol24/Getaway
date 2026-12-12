@@ -20,6 +20,7 @@ const SALT = 0x2f6b1c3d;
 const CLEAR = RAMPS.length / 2 + 3;
 
 function makeRamps(run: Run, key: string, n: [number, number]): Ramp[] {
+  if (run.tutorial) return []; // the first-run tutorial drives on an empty field
   const [cx, cz] = key.split(',').map(Number);
   const rng = mulberry32(cellSeed(run.seed ^ SALT, cx, cz));
   const rocks = run.obstacles.get(key) ?? [];

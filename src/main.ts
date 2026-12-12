@@ -28,6 +28,7 @@ import { Sound } from './audio/Sound';
 import { Music } from './audio/music';
 import { RunSounds } from './audio/runSounds';
 import { Radio } from './audio/radio';
+import { TutorialHint } from './ui/tutorialHint';
 
 const gameEl = document.getElementById('game')!;
 const view = new View(gameEl);
@@ -63,6 +64,7 @@ const profile = loadProfile(DEV);
 tel.state = () => ({ lvl: profile.level, cash: profile.cash, config: live.version });
 const touchHint = document.getElementById('touch-hint')!;
 const pauseEl = document.getElementById('pause')!;
+const tutorialHint = new TutorialHint();
 
 let run: Run = newRun(1);
 let phase: 'garage' | 'playing' | 'paused' | 'wrecked' | 'busted' = 'garage';
@@ -136,7 +138,10 @@ function start(): void {
   const loadout = loadoutOf(profile);
   for (const id of hiddenWeapons()) delete loadout.weapons[id];
   const world = worldOpen(profile, profile.world) && WORLD_ORDER.includes(profile.world) ? profile.world : 'grass';
-  run = newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0, loadout, { mode: settings.mode, obstacles: settings.obstacles, drift: settings.drift, lakes: settings.lakes && WORLDS[world].water, pebbles: settings.pebbles, handbrake: settings.handbrake, world });
+  // The first run teaches the controls (src/sim/tutorial.ts) until it's been finished once. That run has no lakes, so
+  // a new player can't drown before the field fills up.
+  const tutorial = !profile.tutorial && settings.mode === 'chase';
+  run = newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0, loadout, { mode: settings.mode, obstacles: settings.obstacles, drift: settings.drift, lakes: settings.lakes && WORLDS[world].water && !tutorial, pebbles: settings.pebbles, handbrake: settings.handbrake, world, tutorial });
   view.reset(loadout.carId, settings.models === 'kenney');
   input.clearTouches();
   phase = 'playing';
@@ -148,7 +153,7 @@ function start(): void {
   quitting = false;
   frameMs.length = 0;
   tel.log('run_start', run.options.world ?? 'grass', undefined, undefined, { car: loadout.carId, level: profile.level });
-  if (firstRun) {
+  if (firstRun && !tutorial) {
     firstRun = false;
     touchHint.classList.add('intro');
     setTimeout(() => touchHint.classList.remove('intro'), 4000);
@@ -272,13 +277,18 @@ function frame(now: number): void {
     run.steer = input.steer();
     run.boost = input.boost();
     run.brake = input.brake();
-    acc += dt;
+    // The first-run tutorial slows the world while a hint waits for its press.
+    acc += dt * (run.tutorial?.scale ?? 1);
     let steps = 0;
     while (acc >= STEP && steps++ < 6 && run.mode === 'playing') {
       step(run);
       acc -= STEP;
     }
     if (steps >= 6) acc = 0;
+    if (run.options.tutorial && !run.tutorial && !profile.tutorial) {
+      profile.tutorial = true;
+      saveProfile(profile);
+    }
     announce(run, hud);
     music.update(run.stars, run.alerted && run.stars > 0);
     runSounds.update(run, settings.rotate);
@@ -298,8 +308,9 @@ function frame(now: number): void {
 
   // The garage shows the car on its turntable instead of the world.
   if (phase === 'garage') showroom.render(view.renderer, dt);
-  else view.render(run, settings, phase === 'playing' || phase === 'busted' ? dt : phase === 'wrecked' ? dt * WRECK.slowmo : 0);
+  else view.render(run, settings, phase === 'playing' ? dt * (run.tutorial?.scale ?? 1) : phase === 'busted' ? dt : phase === 'wrecked' ? dt * WRECK.slowmo : 0);
   run.events.length = 0;
+  tutorialHint.update(phase === 'playing' ? run : null);
   if (phase !== 'garage') {
     hud.update(run);
     edgeArrows(run, view, hud, last / 1000);

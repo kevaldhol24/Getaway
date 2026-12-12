@@ -27,6 +27,18 @@ export interface RunOptions {
   pebbles?: boolean;
   /** Handbrake (experiment): holding both sides slows the car (`Run.brake`). */
   handbrake?: boolean;
+  /** First-run controls tutorial (src/sim/tutorial.ts): an empty field and a thumb hint per control first. */
+  tutorial?: boolean;
+}
+
+/** Tutorial steps: drive a moment, then a hint for each control (each waits for its press), then play on. */
+export type TutorialStage = 'lead' | 'right' | 'gapRight' | 'left' | 'gapLeft' | 'turbo' | 'outro';
+export interface Tutorial {
+  stage: TutorialStage;
+  /** Seconds in this stage. */
+  t: number;
+  /** How fast the world runs now (1 normal, `TUTORIAL.slowmo` while a hint waits). */
+  scale: number;
 }
 
 export const DEFAULT_OPTIONS: RunOptions = { mode: 'chase', obstacles: true, drift: true, lakes: false, world: 'grass' };
@@ -191,6 +203,8 @@ export interface Run {
   bust: number;
   loadout: Loadout;
   options: RunOptions;
+  /** The first-run tutorial while it runs; null once done (or when the run has none). */
+  tutorial: Tutorial | null;
   /** Police skill 0..1 from the player's level (POLICE_SKILL). */
   skill: number;
   car: Car;
@@ -278,6 +292,7 @@ export function newRun(seed: number, loadout: Loadout = EMPTY_LOADOUT, options: 
     bust: 0,
     loadout,
     options,
+    tutorial: options.tutorial ? { stage: 'lead', t: 0, scale: 1 } : null,
     skill: policeSkill(loadout.level ?? 1),
     car,
     steer: 0,

@@ -26,6 +26,8 @@ export interface Profile {
   world: WorldId;
   /** Worlds bought (Keval, 10 Dec 2026: reach a world's level, then buy it). Green Hills is always yours. */
   worlds: WorldId[];
+  /** The first-run controls tutorial has been finished (src/sim/tutorial.ts). Missing in older saves: shown once. */
+  tutorial?: boolean;
 }
 
 export const WEAPON_ORDER: WeaponId[] = ['oil', 'gun', 'mines', 'emp'];
