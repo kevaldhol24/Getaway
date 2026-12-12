@@ -32,7 +32,7 @@ export interface RunOptions {
 }
 
 /** Tutorial steps: drive a moment, then a hint for each control (each waits for its press), then play on. */
-export type TutorialStage = 'lead' | 'right' | 'gapRight' | 'left' | 'gapLeft' | 'turbo' | 'outro';
+export type TutorialStage = 'lead' | 'right' | 'gapRight' | 'left' | 'gapLeft' | 'both' | 'outro';
 export interface Tutorial {
   stage: TutorialStage;
   /** Seconds in this stage. */

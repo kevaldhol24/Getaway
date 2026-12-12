@@ -13,6 +13,12 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-12: Tutorial third step = both sides (v0.50.2)
+
+- Keval: "both thumbs" meant the left and right halves together, not the turbo buttons. The third hint now shows a
+  thumb on each half ("Hold both sides, to drive straight") and passes on a fresh hold of both. Keval: slow motion fixed.
+- Build: PR at Keval's ask to merge.
+
 ## 2026-12-12: Smooth tutorial slow motion, turbo step fix (v0.50.1)
 
 - Keval: slow motion looked like lag, and the both-thumbs (turbo) step didn't show. Slow motion now keeps 60 sim
