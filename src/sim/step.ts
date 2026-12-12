@@ -22,6 +22,7 @@ import { pebbles } from './pebbles';
 import { ramps } from './ramps';
 import { airBonus } from './air';
 import { gone, keepPatrols, spawnPolice } from './police/spawn';
+import { tutorial, tutoring } from './tutorial';
 
 /** Advances a run by one fixed step. Does nothing after the bust. */
 export function step(run: Run, dt = STEP): void {
@@ -33,6 +34,7 @@ export function step(run: Run, dt = STEP): void {
   if (updateChunks(run)) run.chunkVersion++;
 
   const heist = run.options.mode === 'heist';
+  tutorial(run, dt);
   moveCar(run, dt);
   pebbles(run, dt);
   ramps(run);
@@ -55,7 +57,7 @@ export function step(run: Run, dt = STEP): void {
     robbery(run);
     cornered(run, dt);
   } else {
-    checkpoints(run, dt);
+    if (!tutoring(run)) checkpoints(run, dt);
     powerups(run, dt);
     hazards(run, dt);
     helicopter(run, dt);

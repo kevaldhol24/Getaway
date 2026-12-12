@@ -102,6 +102,7 @@ sound last. Details in `CONCEPT.md` → Planned.
 - [ ] Menus polish: title, settings (sound, shake, quality), pause, results (loading screen and quality setting done v0.29.0)
 - [ ] Save (and cloud backup) from Fart Rafting's kit
 - [x] Telemetry: run length, bust cause, stars, checkpoint kinds (v0.29.0), plus an admin page with live tuning (`server/`). Deploy needs the Cloudflare secrets
+- [x] (v0.50.0) First-run controls tutorial (slow motion, thumb hints for right, left, turbo) and Settings → Credits
 - [ ] Audio pass (last): engine, sirens, crashes, chase music, garage music; `public/CREDITS.txt` (first pass v0.44.0, all made in code; waiting on Keval's ears)
 
 ## Phase 3: Launch (~1 week)

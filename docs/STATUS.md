@@ -1,6 +1,6 @@
 # Status
 
-**Updated:** 11 Dec 2026 (tune-up fix, v0.48.1)
+**Updated:** 12 Dec 2026 (first-run tutorial, credits, v0.50.0)
 
 | Item | State |
 | --- | --- |
@@ -8,7 +8,7 @@
 | Live build | https://kevaldhol24.github.io/Getaway/ (add `?stats` for fps) |
 | Engine | Three.js + TypeScript + Vite |
 | Name | **Hightail** (store title "Hightail: Police Chase"); app icon I (night drift hero car) in `tools/android/res/` and `public/icons/` |
-| Version | 0.49.0 (recorded sounds and music Keval picked on sound boards 2 and 3, garage music Lunar Strings, police radio chatter; Tune-up only for owned cars; name Hightail and app icon; economy pass: cars unlock by level, level bonus and level-up cash, 7-8 h to unlock everything; privacy policy in Settings → Privacy and at https://kevaldhol24.github.io/Getaway/privacy.html, Delete my stats; music and sound effects, all made in code; Night Shift look, scales to any device; experiments locked; drift smoke and turbo flame; shield dome; nine cars, upgrades per car; Moon world at level 14; calm camera on spins; nine worlds (Frozen Lake, Volcano, Beach, Junkyard added); worlds bought after their level; air bonus; missions claimed in the garage; handbrake experiment) |
+| Version | 0.50.0 (first-run controls tutorial with thumb hints and slow motion, Settings → Credits; recorded sounds and music Keval picked on sound boards 2 and 3, garage music Lunar Strings, police radio chatter; Tune-up only for owned cars; name Hightail and app icon; economy pass: cars unlock by level, level bonus and level-up cash, 7-8 h to unlock everything; privacy policy in Settings → Privacy and at https://kevaldhol24.github.io/Getaway/privacy.html, Delete my stats; music and sound effects, all made in code; Night Shift look, scales to any device; experiments locked; drift smoke and turbo flame; shield dome; nine cars, upgrades per car; Moon world at level 14; calm camera on spins; nine worlds (Frozen Lake, Volcano, Beach, Junkyard added); worlds bought after their level; air bonus; missions claimed in the garage; handbrake experiment) |
 | Ops / admin | Worker `getaway-ops` in `server/`, admin at https://getaway-ops.keval-dhol08.workers.dev/admin once deployed (needs repo secrets CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, ADMIN_KEY, then a push to `deploy/ops`) |
 | Android | Capacitor app `com.kditlabs.hightail` (Hightail), signed APK + AAB from the `release` branch (`docs/ANDROID.md`); needs the 4 signing secrets; Hightail icon |
 | Kill gate | Passed 7 Dec 2026 ("it is fun", 90 fps on his phone) |
@@ -49,7 +49,7 @@ Keval's plan (8 Dec 2026), one at a time (ROADMAP Phase 2). Done: checkpoint are
 smash (v0.14.0), power-ups (v0.15.0), XP levels (v0.16.0), longer runs (v0.17.0),
 economy (v0.18.0), UI step 1: game look and HUD (v0.19.0, landscape locked). UI step 2: neon garage with a 3D turntable (v0.20.0).
 UI step 3: results and pause, auto full screen + landscape on phones (v0.21.0). Graphics: Kenney cars, debris, cones (v0.22-0.23), Nature Kit world (v0.24.0). Clear HUD, siren glows, two turbos, busted cinematic (v0.25.0). Worlds (v0.28.0). Loading screen, effects, telemetry + admin page with live tuning (v0.29.0). Three-step garage (v0.30.0). Pebble bumps (v0.31.0). Night Shift look for every screen (v0.32.0).
-Sound first pass (v0.44.0). Next: Keval listens and gives feedback on music and sounds; deploy the ops Worker when he adds the secrets. Launch phase (icons, screenshots, trailer, Android, portals) waits for his go; cloud save = Play Games after the Play release.
+Sound first pass (v0.44.0). First-run tutorial and credits (v0.50.0). Next: Keval tries the tutorial on his phone; Keval listens and gives feedback on music and sounds; deploy the ops Worker when he adds the secrets. Launch phase (icons, screenshots, trailer, Android, portals) waits for his go; cloud save = Play Games after the Play release.
 
 ## Known gaps / risks
 

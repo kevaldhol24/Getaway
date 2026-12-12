@@ -32,6 +32,7 @@
 <div id="loading"><div class="l-siren"><i></i><i></i></div><div class="l-title">HIGHTAIL</div><div class="l-bar"><div class="l-fill"></div></div><div class="l-label">LOADING THE GETAWAY CAR</div><div class="l-tip"></div></div>
 <div id="game"></div>
 <div id="touch-hint"><div class="half left"><span>Hold to turn left</span></div><div class="half right"><span>Hold to turn right</span></div></div>
+<div id="tutorial"><div class="t-side left"></div><div class="t-side right"></div><div class="t-thumb steer-r"></div><div class="t-thumb steer-l"></div><div class="t-thumb turbo-l"></div><div class="t-thumb turbo-r"></div><div class="t-text"><b class="t-big"></b><span class="t-small"></span></div></div>
 <div id="hud" class="hidden">
   <div class="top fit">
     <div class="left">
@@ -116,7 +117,7 @@
 <div class="screen hidden" id="pause">
   <div class="p-wrap fit">
     <h1 class="pause-title">Paused</h1>
-    <nav class="p-tabs"><button data-tab="camera" class="on">Camera</button><button data-tab="sound">Sound</button><button data-tab="game">Game</button><button data-tab="exp">Experiments</button><button data-tab="progress">Progress</button><button data-tab="privacy">Privacy</button></nav>
+    <nav class="p-tabs"><button data-tab="camera" class="on">Camera</button><button data-tab="sound">Sound</button><button data-tab="game">Game</button><button data-tab="exp">Experiments</button><button data-tab="progress">Progress</button><button data-tab="privacy">Privacy</button><button data-tab="credits">Credits</button></nav>
     <div class="settings">
       <div class="p-panel" data-tab="camera">
         <div class="row"><span>Camera tilt</span><div class="seg" data-key="tilt"><button data-v="90">Top</button><button data-v="60">60°</button><button data-v="45">45°</button></div></div>
@@ -133,6 +134,7 @@
       <div class="p-panel" data-tab="game">
         <div class="row"><span>Graphics</span><div class="seg" data-key="quality"><button data-v="high">High</button><button data-v="low">Low</button></div></div>
         <div class="row"><span>Performance stats</span><div class="seg" data-key="stats"><button data-v="false">Off</button><button data-v="true">On</button></div></div>
+        <div class="row"><span>Controls tutorial (thumb hints at the start of the next run)</span><button class="secondary small" id="btn-tutorial">Show again</button></div>
         <div class="row"><span>Share anonymous play stats</span><div class="seg" data-key="share"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
       </div>
       <div class="p-panel" data-tab="exp">
@@ -154,6 +156,9 @@
       <div class="p-panel privacy" data-tab="privacy">
         <div class="row"><span>Your stats ID <small id="pp-id">none yet</small></span><button class="secondary small" id="btn-forget">Delete my stats</button></div>
         <div class="pp-text" id="pp-text"></div>
+      </div>
+      <div class="p-panel" data-tab="credits">
+        <div class="pp-text" id="credits-text"></div>
       </div>
     </div>
     <div class="r-buttons"><button class="secondary" id="btn-quit">End run</button><span class="r-gap"></span><button class="primary" id="btn-resume">Resume</button></div>

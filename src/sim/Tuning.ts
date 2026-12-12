@@ -488,3 +488,24 @@ export function openExperimentWorlds(on: boolean): void {
     if (!on && at >= 0) WORLD_ORDER.splice(at, 1);
   }
 }
+
+/**
+ * First-run controls tutorial (Keval, 12 Dec 2026; src/sim/tutorial.ts). The very first run starts on an empty field;
+ * the game slows down and shows a thumb for each control in turn (right, left, turbo); pressing it plays on at full
+ * speed. Then the checkpoints and the rocks and trees start as in any run.
+ */
+export const TUTORIAL = {
+  /** Seconds of plain driving before the first hint. */
+  lead: 1.4,
+  /** Seconds at full speed after each control is pressed, before the next hint. */
+  gap: 2,
+  /** How slow the world runs while a hint waits for its press (1 = normal speed). */
+  slowmo: 0.12,
+  /** How fast the slow-down eases in, and back out after the press (speed change per second). */
+  easeIn: 3,
+  easeOut: 6,
+  /** Seconds the last press is held before the run starts for real (lets the turbo kick in). */
+  outro: 1.2,
+  /** When it ends, chunks farther than this from the car (m, nearest edge) are made again with rocks and trees in. */
+  refill: 75,
+};

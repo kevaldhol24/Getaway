@@ -13,6 +13,21 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-12: First-run tutorial and credits (v0.50.0)
+
+- Done: first-run controls tutorial (`src/sim/tutorial.ts`, view `src/ui/tutorialHint.ts`). The first run starts on
+  an empty field; after 1.4 s the world slows to 12% and a thumb pulses on the right half ("Hold right side"); a press
+  brings full speed back, 2 s later the left half, 2 s later thumbs on both turbo buttons. Then chunks more than 75 m
+  away are made again with rocks, trees, pebbles and ramps (none pop up in view) and the first checkpoint appears.
+  No lakes in that run. Saved as `Profile.tutorial` once finished (quitting mid-way shows it again); Settings → Game →
+  Controls tutorial "Show again". `run.tutorial.scale` is how fast main.ts steps the sim. Fingerprint unchanged
+  (5fe5b1c8...), tutorial is off in the bots.
+- Also: Settings → Credits tab with every third-party track, sound, model and font (`src/legal/credits.ts`).
+- Decided: "both thumbs" = the two turbo buttons; lakes off in the tutorial run (DECISIONS).
+- Unfinished: nobody has tried it on a phone yet. With `?exp` the pause menu has 7 tabs and the last one may sit low.
+- Build: PR on branch claude/project-thread-9yf51v.
+- Pick up here: Keval tries the first run on his phone (every existing save sees the tutorial once).
+
 ## 2026-12-11: Sound board 3 picks and garage music (still v0.49.0)
 
 - Done: sound board 3 (https://claude.ai/artifact/5xYFEgU7EdrvmcfjgPX6j7; script in
