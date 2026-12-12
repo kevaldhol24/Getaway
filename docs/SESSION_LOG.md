@@ -13,6 +13,14 @@ Template:
 - Pick up here: …
 ```
 
+## 2026-12-12: Smooth tutorial slow motion, turbo step fix (v0.50.1)
+
+- Keval: slow motion looked like lag, and the both-thumbs (turbo) step didn't show. Slow motion now keeps 60 sim
+  steps a second, each a shorter slice of game time (`step(run, STEP * scale)` in main.ts) instead of fewer steps.
+  Each hint now needs a fresh press (`Tutorial.armed`): a thumb already resting on turbo skipped the turbo step unseen.
+- Build: merged to main at Keval's ask.
+- Pick up here: Keval tries the tutorial again (Settings → Game → Show again).
+
 ## 2026-12-12: First-run tutorial and credits (v0.50.0)
 
 - Done: first-run controls tutorial (`src/sim/tutorial.ts`, view `src/ui/tutorialHint.ts`). The first run starts on

@@ -22,13 +22,17 @@ export function tutorial(run: Run, dt: number): void {
   const tu = run.tutorial;
   if (!tu) return;
   tu.t += dt;
-  const pressed = tu.stage === 'right' ? run.steer > 0 : tu.stage === 'left' ? run.steer < 0 : tu.stage === 'turbo' ? run.boost : false;
+  const down = tu.stage === 'right' ? run.steer > 0 : tu.stage === 'left' ? run.steer < 0 : tu.stage === 'turbo' ? run.boost : false;
+  // Only a fresh press counts: a thumb already on turbo (or on that side) when the hint comes up would skip it unseen.
+  if (!down) tu.armed = true;
+  const pressed = down && tu.armed;
   const wait = WAIT[tu.stage];
   if (pressed || (wait !== undefined && tu.t >= wait)) {
     const next = NEXT[tu.stage];
     if (!next) return finish(run);
     tu.stage = next;
     tu.t = 0;
+    tu.armed = false;
   }
   // Eases into slow motion while a hint waits (dt is sim time, so it settles gently, ~0.7 s of real time), and back
   // out fast once pressed (dt / scale is about a real-time second, so that takes ~0.15 s).
